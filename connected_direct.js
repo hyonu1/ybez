@@ -71,11 +71,21 @@
         for (const [id, entity] of Object.entries(db.master.search_entities))
             if (entity.search_visible) register(entity.label, id);
         const origins = new Set();
+        const localBusSearchIds = new Set(db.master.route_sim_origin_scope?.lv4_origins || []);
+        const localTrunkLinks = new Set();
         for (const [pairId, record] of Object.entries(db.connected.routes)) {
             const [a, b] = pairId.split("__");
             origins.add(a);
             register(record.origin, a);
             register(record.destination, b);
+            if (record.status === "APPROVED" && localBusSearchIds.has(a) && localBusSearchIds.has(b)) {
+                for (const choice of [record.primary, ...(record.alternates || [])]) {
+                    for (const leg of choice?.semantic_legs || []) {
+                        if (leg.edge_type === "BUS" && leg.from_node_id && leg.to_node_id)
+                            localTrunkLinks.add(key(leg.from_node_id, leg.to_node_id));
+                    }
+                }
+            }
         }
         for (const [id, item] of Object.entries(db.islands.search_entities)) {
             register(item.label || item.search_name, item.search_id || id);
@@ -109,7 +119,6 @@
             }
         }
         const representativesBySearch = new Map();
-        const localBusSearchIds = new Set(db.master.route_sim_origin_scope?.lv4_origins || []);
         const localBusCandidates = new Map();
         const addLocalBusRepresentative = (searchId, facilityId) => {
             if (!localBusSearchIds.has(searchId) || db.facilities.facilities[facilityId]?.mode !== "BUS") return;
@@ -144,7 +153,7 @@
         facilityCatalog = Object.freeze({facilities:db.facilities.facilities, nodes:db.nodes.nodes,
             routes:db.connected.routes, display:db.display, islandRoutes:db.islands.routes, masterNodes:db.master.nodes, searchNames:names.keys.bind(names), resolveId:(id,type) => displayId(db,id,type)});
         return { names, edges, islandPairs, origins, references, representativesBySearch,
-            islandParents, localBusSearchIds, localBusRepresentatives, countyByFacility: new Map() };
+            islandParents, localBusSearchIds, localBusRepresentatives, localTrunkLinks, countyByFacility: new Map() };
     }
 
     function load() {
@@ -685,7 +694,27 @@
             node_path: joinPaths(parts, "node_path"),
             final_path: joinPaths(parts, "final_path")
         };
-        return materialize(db, choice, origin, destination, false, recordKey, grade, alternates, parts);
+        const result = materialize(db, choice, origin, destination, false, recordKey, grade, alternates, parts);
+        if (recordKey.split("__").every(id => db.master.search_entities[id]?.geo_macro === "전남광주")) {
+            const legs = result.areaSegments;
+            const trunks = [];
+            let start = 0;
+            // Identify the bus legs inside a composition even when a stored part also contains port access.
+            for (let i = 0; i <= legs.length; i++) {
+                const leg = legs[i];
+                if (leg?.edge_type === "BUS") {
+                    const from = leg.connected_from_node_id, to = leg.connected_to_node_id;
+                    if (db.localTrunkLinks.has(key(from, to)) || db.localTrunkLinks.has(key(to, from))) continue;
+                }
+                if (i - start > 1) {
+                    const route = legs[start].terminalFrom + " → " + legs[i - 1].terminalTo;
+                    trunks.push({ start, end: i, route });
+                }
+                start = i + 1;
+            }
+            if (trunks.length) result.localTrunkDisplays = trunks;
+        }
+        return result;
     }
 
     function composeIslandRoute(db, from, to, origin, destination, grade) {
@@ -729,7 +758,8 @@
             alternates.push({ choice: "ALT", routeKey: alt.__connectedRuntime.routeKey,
                 nodePath: alt.__connectedRuntime.nodePath, routeLabel: alt.routeLabel,
                 terminalRouteLabel: alt.terminalRouteLabel, fare: alt.cost,
-                gradeProfile: choice.grade_snapshot, areaSegments: alt.areaSegments, sources: alt.sources });
+                gradeProfile: choice.grade_snapshot, areaSegments: alt.areaSegments, sources: alt.sources,
+                ...(alt.localTrunkDisplays ? { localTrunkDisplays: alt.localTrunkDisplays } : {}) });
         }
         const result = materializeComposition(db, parts, origin, destination, recordKey, grade, alternates);
         result.__ybezConnectedDirect.rejectedAlternates = rejectedAlternates;

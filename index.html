@@ -29600,9 +29600,18 @@ function facilityChain(legs, catalog) {
 function facilityRouteText(route, catalog, separator = " → ") {
     return String(route || "").split(/\s*→\s*/).map(s => facilityDisplayName(s, catalog)).join(separator);
 }
+function facilityDisplaySteps(view, catalog) {
+    const { steps } = facilityChain(view?.areaSegments || [], catalog);
+    for (const trunk of view?.localTrunkDisplays || []) {
+        for (let i = trunk.start; i < trunk.end - 1; i++) {
+            steps[i].to = null;
+            steps[i + 1].from = null;
+        }
+    }
+    return steps;
+}
 function facilityTitle(view, fallback, catalog) {
-    const legs = view?.areaSegments || [];
-    const points = facilityChain(legs, catalog).steps.flatMap(s => [s.from,s.to]).filter(p => p?.raw);
+    const points = facilityDisplaySteps(view, catalog).flatMap(s => [s.from,s.to]).filter(p => p?.raw);
     const full = points.length ? points.map(p => p.raw) : String(fallback || "").split(/\s*→\s*/).filter(Boolean);
     return React.createElement("span", {className:"ybez-facility-title", title:full.join(" → ")},
         full.map((raw,i) => React.createElement(React.Fragment, {key:i}, i ? " " : null,
@@ -43447,16 +43456,21 @@ const App = () => {
         ? activeJneGradePair.gradeChoiceSegments.filter(Boolean) : [];
     const multiGradeChoice = activeGradeChoiceSegments.length > 1;
     const viaMultiGradeChoice = !!(result && result.via) && multiGradeChoice;
+    const trunkForLeg = i => result?.localTrunkDisplays?.find(trunk => i >= trunk.start && i < trunk.end);
     const fullGradeRoute = (seg,idx) => {
-        const leg = result?.areaSegments?.[seg?.segmentIndex ?? (seg?.synthetic ? result?.gradeSegmentOverride?.segmentIndex : undefined)];
+        const i = seg?.segmentIndex ?? (seg?.synthetic ? result?.gradeSegmentOverride?.segmentIndex : undefined);
+        const trunk = trunkForLeg(i);
+        if (trunk) return trunk.route;
+        const leg = result?.areaSegments?.[i];
         return [leg?.terminalFrom || seg?.from, leg?.terminalTo || seg?.to].filter(Boolean).join(" → ");
     };
     const localGradeRoute = localBusDisplay ? [localBusDisplay.terminalFrom,localBusDisplay.terminalTo].filter(Boolean).join(" → ") || localBusDisplay.label : "";
     const gradeRoutes = hasLocalBusGradeChoice ? [localGradeRoute] : hasGradeChoice
         ? (activeGradeChoiceSegments.length ? activeGradeChoiceSegments : [activeJneGradePair]).map(fullGradeRoute) : [];
-    const gradeFullTitle = gradeRoutes.join(" / ");
-    const activeGradeSegmentLabel = gradeRoutes.length
-        ? gradeRoutes.map(route => facilityRouteText(route,facilityNames)).join(" / ") + " 구간" : "";
+    const displayGradeRoutes = result?.localTrunkDisplays ? [...new Set(gradeRoutes)] : gradeRoutes;
+    const gradeFullTitle = displayGradeRoutes.join(" / ");
+    const activeGradeSegmentLabel = displayGradeRoutes.length
+        ? displayGradeRoutes.map(route => facilityRouteText(route,facilityNames)).join(" / ") + " 구간" : "";
     const gradeGuideRouteKey = hasGradeChoice
         ? (multiGradeChoice
             ? activeGradeChoiceSegments.map(x => `${x.from}→${x.to}|${x.gen}|${x.pre}`).join("||")
@@ -45228,6 +45242,18 @@ const App = () => {
             const manualById = new Map(connectedManualRows.map(item => [item.leg.legId, item]));
             const observedIds = new Set((result.mapSegments || []).filter(ybezObservedAccess).map(leg => leg.leg_id));
             rows.forEach((row, index) => {
+                const trunk = trunkForLeg(index);
+                if (trunk) {
+                    if (index === trunk.start) {
+                        const busRows = rows.slice(trunk.start, trunk.end);
+                        const counted = busRows.filter(leg => leg.fare_counted && Number.isFinite(leg.fare));
+                        const amount = counted.reduce((sum, leg) => sum + leg.fare, 0);
+                        terminalRows.push({ key: "local-trunk-" + index, connected: true, terminalRoute: trunk.route,
+                            line: connectedFacilityRoute(trunk.route) + (counted.length ? " · " + fmt(amount) + "원" : ""),
+                            sourceTags: sourceTag(busRows.flatMap(leg => leg.displaySources || [])) });
+                    }
+                    return;
+                }
                 const km = nationwideDisplay && observedIds.has(row.leg_id) ? null : row.distanceKm;
                 const sources = (row.displaySources || []).filter(label => row.edge_type !== "EXTERNAL_ACCESS"
                     || !/^(?:경기도청 일반 시내버스 카드 기본요금|Route_Sim(?:\s+사용자 지정 접근축)?)$/i.test(label));
@@ -45766,7 +45792,7 @@ const App = () => {
     };
     const renderActiveCardTitle = () => {
         if (savedRouteIndex <= 0) return primaryLabel;
-        const {steps} = facilityChain(result.areaSegments, facilityNames);
+        const steps = facilityDisplaySteps(result, facilityNames);
         return React.createElement("span", {className:"ybez-facility-title ybez-selected-alt-title"},
             React.createElement("span", {className:"ybez-saved-alt-tag"}, "ALT" + savedRouteIndex),
             renderAltChain(result, savedRouteIndex, steps, connectedManualRows));
@@ -45782,7 +45808,7 @@ const App = () => {
         return React.createElement("div", {className:"ybez-saved-alts"}, primary, routeChoices.slice(1).map((view, n) => {
             const index = n + 1, selected = index === savedRouteIndex;
             const segments = view.areaSegments;
-            const {steps} = facilityChain(segments, facilityNames);
+            const steps = facilityDisplaySteps(view, facilityNames);
             const entries = selected ? connectedManualRows : savedOptionRows(view);
             const select = () => selectConnectedAxis(index);
             const pair = view.gradeSegmentOverride;
@@ -46310,7 +46336,7 @@ const App = () => {
     };
     const PairQuickChoiceRow = ({ desktop = false } = {}) => {
         if (!result) return null;
-        const stepHActive = !!localBusDisplay || desktop || !!mobilePagerEnabledM6A2 || connectedUpperAccess.length > 0;
+        const stepHActive = !!localBusDisplay || !!result.localTrunkDisplays || desktop || !!mobilePagerEnabledM6A2 || connectedUpperAccess.length > 0;
         if (!stepHActive) return React.createElement(PairQuickChoiceRowLegacy, { desktop });
 
         const slots = [];
@@ -46381,8 +46407,39 @@ const App = () => {
         // 대표구간 선정 및 각 상자 구성은 기존 등급 규칙을 따른다.
         const gradeAvailable = !!(hasGradeChoice && activeJneGradePair && gradeSegmentsForUi.length);
         let representativeIndex = -1;
-        if (gradeAvailable) {
-            representativeIndex = gradeSegmentsForUi.reduce((best, seg, idx) => {
+        const gradeItems = gradeSegmentsForUi.map((seg, idx) => ({ seg, idx }));
+        for (const trunk of result.localTrunkDisplays || []) {
+            const trunkItems = gradeItems.filter(({seg}) => trunkForLeg(seg.segmentIndex) === trunk);
+            if (!gradeAvailable || !trunkItems.length) continue;
+            const choicesByLeg = new Map(trunkItems.map(item => [item.seg.segmentIndex, item]));
+            const busLegs = result.areaSegments.slice(trunk.start, trunk.end);
+            const choices = ["gen", "pre"].map(g => {
+                const available = item => effectiveGradeFare(item.seg, item.idx, g) > 0;
+                const amount = busLegs.reduce((sum, leg, offset) => {
+                    if (!leg.fare_counted) return sum;
+                    const item = choicesByLeg.get(trunk.start + offset);
+                    return sum + (item ? effectiveGradeFare(item.seg, item.idx, available(item) ? g : "gen") : leg.fare);
+                }, 0);
+                const eligible = trunkItems.filter(available);
+                const selected = eligible.filter(({seg,idx}) => gradeChoiceForUiSegment(seg, idx) === g).length;
+                const label = nationwideGradeLabel(trunkItems.map(item => item.idx), g, g === "gen" ? "일반" : "우등");
+                return { label, amountText: fmt(amount) + "원", className: "ybez-choice-" + g, disabled: !eligible.length,
+                    state: choiceState(eligible.length > 0 && selected === eligible.length, selected > 0),
+                    action: () => {
+                        setGradeSelectionsFromUi(prev => {
+                            const next = { ...prev };
+                            for (const {seg,idx} of eligible) next[gradeSegmentKey(seg,idx)] = g;
+                            return next;
+                        });
+                        setGradeGuideShown(true);
+                    } };
+            });
+            slots.push({key:"local-trunk-grade-" + trunk.start, type:"grade", route:facilityRouteText(trunk.route, facilityNames),
+                headerTitle:trunk.route, choices});
+        }
+        const otherGrades = result.localTrunkDisplays ? gradeItems.filter(({seg}) => !trunkForLeg(seg.segmentIndex)) : gradeItems;
+        if (gradeAvailable && otherGrades.length) {
+            representativeIndex = otherGrades.reduce((best, {seg, idx}) => {
                 if (best < 0) return idx;
                 const curDelta = Math.abs(effectiveGradeFare(seg, idx, "pre") - effectiveGradeFare(seg, idx, "gen"));
                 const bestSeg = gradeSegmentsForUi[best];
@@ -46406,7 +46463,7 @@ const App = () => {
             });
 
             // 나머지 등급구간은 기존대로 통합한다. 표시 위치만 경로 순서를 따른다.
-            const rest = gradeSegmentsForUi.map((seg, idx) => ({ seg, idx })).filter(x => x.idx !== representativeIndex);
+            const rest = otherGrades.filter(x => x.idx !== representativeIndex);
             if (rest.length) {
                 const aggregate = rest.length > 1;
                 const selectedGrades = rest.map(x => gradeChoiceForUiSegment(x.seg, x.idx));

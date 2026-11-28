@@ -55,7 +55,8 @@
             layer.className = "ybez-winter-snow";
             layer.dataset.season = current;
             layer.setAttribute("aria-hidden", "true");
-            for (let i = 0; i < 22; i++) {
+            const particleCount = snow ? 22 : 5;
+            for (let i = 0; i < particleCount; i++) {
                 const particle = document.createElement("span");
                 const speed = snow ? random(18, 29) : random(45, 72);
                 const duration = (window.innerHeight + 40) / speed;
