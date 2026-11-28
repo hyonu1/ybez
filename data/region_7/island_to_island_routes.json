@@ -1,0 +1,3282 @@
+{
+  "schema": "route_sim_fixed_island_lookup_v1",
+  "source_sha256": "b65097150864253dc36000f92a167dd114aeb75240961f0bb41afcd5ae2dbfd2",
+  "ports": {
+    "ISLAND_FERRY:DAMUL": {
+      "facility_id": "ISLAND_FERRY:DAMUL",
+      "name": "다물도 선착장",
+      "mode": "FERRY",
+      "address": "전남 신안군 흑산면 다물도리",
+      "county": "신안군",
+      "emd": "흑산면",
+      "node_id": "FERRY_AREA:신안군:흑산면",
+      "provider_codes": [
+        "ksa:3203_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "다물도",
+        "provider_code": "3203",
+        "provider_subcode": "0",
+        "address_raw": "전남 신안군 흑산면 다물도리",
+        "sido": "전남",
+        "sigungu": "신안군",
+        "eupmyeondong": "흑산면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "다물도",
+          "portid": "3203",
+          "portsubid": "0",
+          "note": "전남 신안군 흑산면 다물도리",
+          "portcho": "ㄷㅁㄷㅎ|ㄷㅁㄷ|",
+          "seq": 49
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:DANGMOK": {
+      "facility_id": "ISLAND_FERRY:DANGMOK",
+      "name": "당목항",
+      "mode": "FERRY",
+      "address": "전라남도 완도군 약산면 약산로 1438-42",
+      "county": "완도군",
+      "emd": "약산면",
+      "node_id": "FERRY_AREA:완도군:약산면",
+      "provider_codes": [],
+      "original_port": null,
+      "location_source": "G:\\내 드라이브\\01\\ybez\\route_sim\\_hand\\api_csv_xlsx_정보.zip / api_축_항구정보.xlsx"
+    },
+    "ISLAND_FERRY:DANGSA_WANDO": {
+      "facility_id": "ISLAND_FERRY:DANGSA_WANDO",
+      "name": "당사도 선착장",
+      "mode": "FERRY",
+      "address": null,
+      "county": "완도군",
+      "emd": "소안면",
+      "node_id": "FERRY_AREA:완도군:소안면",
+      "provider_codes": [],
+      "original_port": null,
+      "location_source": "https://www.wando.go.kr/health/sub.cs?m=45"
+    },
+    "ISLAND_FERRY:DEOKU": {
+      "facility_id": "ISLAND_FERRY:DEOKU",
+      "name": "덕우항",
+      "mode": "FERRY",
+      "address": "전남 완도군 생일면 봉선리",
+      "county": "완도군",
+      "emd": "생일면",
+      "node_id": "FERRY_AREA:완도군:생일면",
+      "provider_codes": [
+        "ksa:3241_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "덕우도",
+        "provider_code": "3241",
+        "provider_subcode": "0",
+        "address_raw": "전남 완도군 생일면 봉선리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "생일면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "덕우도",
+          "portid": "3241",
+          "portsubid": "0",
+          "note": "전남 완도군 생일면 봉선리",
+          "portcho": "ㄷㅇㅎ|ㄷㅇㄷ|",
+          "seq": 65
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:DOCHEONG": {
+      "facility_id": "ISLAND_FERRY:DOCHEONG",
+      "name": "도청항",
+      "mode": "FERRY",
+      "address": "전남 완도군 청산면 도청리",
+      "county": "완도군",
+      "emd": "청산면",
+      "node_id": "FERRY_AREA:완도군:청산면",
+      "provider_codes": [
+        "ksa:3556_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "청산도",
+        "provider_code": "3556",
+        "provider_subcode": "0",
+        "address_raw": "전남 완도군 청산면 도청리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "청산면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "청산도",
+          "portid": "3556",
+          "portsubid": "0",
+          "note": "전남 완도군 청산면 도청리",
+          "portcho": "ㅊㅅㄷㅎ|ㅊㅅㄷ|",
+          "seq": 266
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:DOCHO": {
+      "facility_id": "ISLAND_FERRY:DOCHO",
+      "name": "화도항",
+      "mode": "FERRY",
+      "address": "전남 신안군 도초면 발매리",
+      "county": "신안군",
+      "emd": "도초면",
+      "node_id": "FERRY_AREA:신안군:도초면",
+      "provider_codes": [
+        "ksa:3243_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "도초도",
+        "provider_code": "3243",
+        "provider_subcode": "0",
+        "address_raw": "전남 신안군 도초면 발매리",
+        "sido": "전남",
+        "sigungu": "신안군",
+        "eupmyeondong": "도초면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "도초도",
+          "portid": "3243",
+          "portsubid": "0",
+          "note": "전남 신안군 도초면 발매리",
+          "portcho": "ㄷㅊㅇㄱㅅㅌㅁㄴ|ㄷㅊㄷ|",
+          "seq": 69
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:DONGCHEON": {
+      "facility_id": "ISLAND_FERRY:DONGCHEON",
+      "name": "동천항",
+      "mode": "FERRY",
+      "address": "전남 완도군 노화읍 동천리",
+      "county": "완도군",
+      "emd": "노화읍",
+      "node_id": "FERRY_AREA:완도군:노화읍",
+      "provider_codes": [
+        "ksa:3189_1"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "노화_동천 보길",
+        "provider_code": "3189",
+        "provider_subcode": "1",
+        "address_raw": "전남 완도군 노화읍 동천리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "노화읍",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "노화_동천 보길",
+          "portid": "3189",
+          "portsubid": "1",
+          "note": "전남 완도군 노화읍 동천리",
+          "portcho": "ㄷㅊㅎㅌㅁㄴ|ㄴㅎㄷ|",
+          "seq": 42
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json",
+      "schedule_evidence_ids": [
+        "koreacharts_202611:ferry:137:139",
+        "koreacharts_202611:ferry:139:137"
+      ]
+    },
+    "ISLAND_FERRY:GAGEO": {
+      "facility_id": "ISLAND_FERRY:GAGEO",
+      "name": "가거도항",
+      "mode": "FERRY",
+      "address": "전남 신안군 흑산면 가거도리",
+      "county": "신안군",
+      "emd": "흑산면",
+      "node_id": "FERRY_AREA:신안군:흑산면",
+      "provider_codes": [
+        "ksa:3386_3"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "소흑산_가거도",
+        "provider_code": "3386",
+        "provider_subcode": "3",
+        "address_raw": "전남 신안군 흑산면 가거도리",
+        "sido": "전남",
+        "sigungu": "신안군",
+        "eupmyeondong": "흑산면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "소흑산_가거도",
+          "portid": "3386",
+          "portsubid": "3",
+          "note": "전남 신안군 흑산면 가거도리",
+          "portcho": "ㄱㄱㄷㅎ|ㄱㄱㄷ|",
+          "seq": 165
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:GAHAK": {
+      "facility_id": "ISLAND_FERRY:GAHAK",
+      "name": "가학항",
+      "mode": "FERRY",
+      "address": "전라남도 완도군 금당면 가학리 산68-1",
+      "county": "완도군",
+      "emd": "금당면",
+      "node_id": "FERRY_AREA:완도군:금당면",
+      "provider_codes": [],
+      "original_port": null,
+      "location_source": "G:\\내 드라이브\\01\\ybez\\route_sim\\_hand\\api_csv_xlsx_정보.zip / api_축_항구정보.xlsx"
+    },
+    "ISLAND_FERRY:GASAN": {
+      "facility_id": "ISLAND_FERRY:GASAN",
+      "name": "가산항",
+      "mode": "FERRY",
+      "address": "전남 신안군 비금면 가산리",
+      "county": "신안군",
+      "emd": "비금면",
+      "node_id": "FERRY_AREA:신안군:비금면",
+      "provider_codes": [
+        "ksa:3319_2"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "비금_가산",
+        "provider_code": "3319",
+        "provider_subcode": "2",
+        "address_raw": "전남 신안군 비금면 가산리",
+        "sido": "전남",
+        "sigungu": "신안군",
+        "eupmyeondong": "비금면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "비금_가산",
+          "portid": "3319",
+          "portsubid": "2",
+          "note": "전남 신안군 비금면 가산리",
+          "portcho": "ㅂㄱㄱㅅㅇㄱㅅㅌㅁㄴ|ㅂㄱㄷ|",
+          "seq": 113
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:HATAE": {
+      "facility_id": "ISLAND_FERRY:HATAE",
+      "name": "하태항",
+      "mode": "FERRY",
+      "address": "전남 신안군 흑산면 태도리",
+      "county": "신안군",
+      "emd": "흑산면",
+      "node_id": "FERRY_AREA:신안군:흑산면",
+      "provider_codes": [
+        "ksa:3583_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "하태도",
+        "provider_code": "3583",
+        "provider_subcode": "0",
+        "address_raw": "전남 신안군 흑산면 태도리",
+        "sido": "전남",
+        "sigungu": "신안군",
+        "eupmyeondong": "흑산면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "하태도",
+          "portid": "3583",
+          "portsubid": "0",
+          "note": "전남 신안군 흑산면 태도리",
+          "portcho": "ㅎㅌㅎ|ㅎㅌㄷ|",
+          "seq": 288
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:HEUKIL": {
+      "facility_id": "ISLAND_FERRY:HEUKIL",
+      "name": "흑일도 선착장",
+      "mode": "FERRY",
+      "address": null,
+      "county": "완도군",
+      "emd": "군외면",
+      "node_id": "FERRY_AREA:완도군:군외면",
+      "provider_codes": [],
+      "original_port": null,
+      "location_source": "https://www.wando.go.kr/wando/sub.cs?m=794"
+    },
+    "ISLAND_FERRY:HEUKSAN": {
+      "facility_id": "ISLAND_FERRY:HEUKSAN",
+      "name": "흑산도항",
+      "mode": "FERRY",
+      "address": "전남 신안군 흑산면 예리",
+      "county": "신안군",
+      "emd": "흑산면",
+      "node_id": "FERRY_AREA:신안군:흑산면",
+      "provider_codes": [
+        "ksa:3239_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "대흑산도",
+        "provider_code": "3239",
+        "provider_subcode": "0",
+        "address_raw": "전남 신안군 흑산면 예리",
+        "sido": "전남",
+        "sigungu": "신안군",
+        "eupmyeondong": "흑산면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "대흑산도",
+          "portid": "3239",
+          "portsubid": "0",
+          "note": "전남 신안군 흑산면 예리",
+          "portcho": "ㅎㅅㅇㄱㅅㅌㅁㄴ|ㄷㅎㅅㄷ|",
+          "seq": 64
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json",
+      "schedule_evidence_ids": [
+        "koreacharts_202611:ferry:165:378"
+      ]
+    },
+    "ISLAND_FERRY:HOENGGAN_WANDO": {
+      "facility_id": "ISLAND_FERRY:HOENGGAN_WANDO",
+      "name": "횡간항",
+      "mode": "FERRY",
+      "address": null,
+      "county": "완도군",
+      "emd": "소안면",
+      "node_id": "FERRY_AREA:완도군:소안면",
+      "provider_codes": [],
+      "original_port": null,
+      "location_source": "https://www.wando.go.kr/health/sub.cs?m=45"
+    },
+    "ISLAND_FERRY:HONGDO": {
+      "facility_id": "ISLAND_FERRY:HONGDO",
+      "name": "홍도항",
+      "mode": "FERRY",
+      "address": "전남 신안군 흑산면 홍도리",
+      "county": "신안군",
+      "emd": "흑산면",
+      "node_id": "FERRY_AREA:신안군:흑산면",
+      "provider_codes": [
+        "ksa:3596_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "홍도",
+        "provider_code": "3596",
+        "provider_subcode": "0",
+        "address_raw": "전남 신안군 흑산면 홍도리",
+        "sido": "전남",
+        "sigungu": "신안군",
+        "eupmyeondong": "흑산면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "홍도",
+          "portid": "3596",
+          "portsubid": "0",
+          "note": "전남 신안군 흑산면 홍도리",
+          "portcho": "ㅎㄷㅇㄱㅅㅌㅁㄴ|ㅎㄷ|",
+          "seq": 301
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json",
+      "schedule_evidence_ids": [
+        "koreacharts_202611:ferry:165:378"
+      ]
+    },
+    "ISLAND_FERRY:HWANGJE": {
+      "facility_id": "ISLAND_FERRY:HWANGJE",
+      "name": "황제항",
+      "mode": "FERRY",
+      "address": "전남 완도군 금일읍 동백리",
+      "county": "완도군",
+      "emd": "금일읍",
+      "node_id": "FERRY_AREA:완도군:금일읍",
+      "provider_codes": [
+        "ksa:3601_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "황제도",
+        "provider_code": "3601",
+        "provider_subcode": "0",
+        "address_raw": "전남 완도군 금일읍 동백리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "금일읍",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "황제도",
+          "portid": "3601",
+          "portsubid": "0",
+          "note": "전남 완도군 금일읍 동백리",
+          "portcho": "ㅎㅈㅎ|ㅎㅈㄷ|",
+          "seq": 303
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:ILJEONG": {
+      "facility_id": "ISLAND_FERRY:ILJEONG",
+      "name": "일정항",
+      "mode": "FERRY",
+      "address": "전라남도 완도군 금일읍 금일로 34-11",
+      "county": "완도군",
+      "emd": "금일읍",
+      "node_id": "FERRY_AREA:완도군:금일읍",
+      "provider_codes": [],
+      "original_port": null,
+      "location_source": "G:\\내 드라이브\\01\\ybez\\route_sim\\_hand\\api_csv_xlsx_정보.zip / api_축_항구정보.xlsx"
+    },
+    "ISLAND_FERRY:JAEUN_GOGYO": {
+      "facility_id": "ISLAND_FERRY:JAEUN_GOGYO",
+      "name": "자은 고교선착장",
+      "mode": "FERRY",
+      "address": null,
+      "county": "신안군",
+      "emd": "자은면",
+      "node_id": "FERRY_AREA:신안군:자은면",
+      "provider_codes": [],
+      "original_port": null,
+      "location_source": "https://jp.shinan.go.kr/images/www/contents/pdf_260305.pdf"
+    },
+    "ISLAND_FERRY:JEUNGDO_WANGBAWI": {
+      "facility_id": "ISLAND_FERRY:JEUNGDO_WANGBAWI",
+      "name": "증도 왕바위선착장",
+      "mode": "FERRY",
+      "address": null,
+      "county": "신안군",
+      "emd": "증도면",
+      "node_id": "FERRY_AREA:신안군:증도면",
+      "provider_codes": [],
+      "original_port": null,
+      "location_source": "https://jp.shinan.go.kr/images/www/contents/pdf_260305.pdf"
+    },
+    "ISLAND_FERRY:JUNGTAE": {
+      "facility_id": "ISLAND_FERRY:JUNGTAE",
+      "name": "중태도 선착장",
+      "mode": "FERRY",
+      "address": "전라남도 신안군 흑산면 태도리",
+      "county": "신안군",
+      "emd": "흑산면",
+      "node_id": "FERRY_AREA:신안군:흑산면",
+      "provider_codes": [],
+      "original_port": null,
+      "location_source": "https://www.ktriptips.com/kor/tourspot/127754"
+    },
+    "ISLAND_FERRY:MANJAE": {
+      "facility_id": "ISLAND_FERRY:MANJAE",
+      "name": "만재항",
+      "mode": "FERRY",
+      "address": "전남 신안군 흑산면 만재리",
+      "county": "신안군",
+      "emd": "흑산면",
+      "node_id": "FERRY_AREA:신안군:흑산면",
+      "provider_codes": [
+        "ksa:3276_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "만재도",
+        "provider_code": "3276",
+        "provider_subcode": "0",
+        "address_raw": "전남 신안군 흑산면 만재리",
+        "sido": "전남",
+        "sigungu": "신안군",
+        "eupmyeondong": "흑산면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "만재도",
+          "portid": "3276",
+          "portsubid": "0",
+          "note": "전남 신안군 흑산면 만재리",
+          "portcho": "ㅁㅈㄷㅎ|ㅁㅈㄷ|",
+          "seq": 87
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:MODONG": {
+      "facility_id": "ISLAND_FERRY:MODONG",
+      "name": "모동항",
+      "mode": "FERRY",
+      "address": "전남 완도군 청산면 모도리",
+      "county": "완도군",
+      "emd": "청산면",
+      "node_id": "FERRY_AREA:완도군:청산면",
+      "provider_codes": [
+        "ksa:3223_2"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "대모도_모동",
+        "provider_code": "3223",
+        "provider_subcode": "2",
+        "address_raw": "전남 완도군 청산면 모도리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "청산면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "대모도_모동",
+          "portid": "3223",
+          "portsubid": "2",
+          "note": "전남 완도군 청산면 모도리",
+          "portcho": "ㅁㄷㅎ|ㄷㅁㄷ|",
+          "seq": 54
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json",
+      "schedule_evidence_ids": [
+        "koreacharts_202611:ferry:90:159",
+        "koreacharts_202611:ferry:159:90",
+        "koreacharts_202611:ferry:158:159"
+      ]
+    },
+    "ISLAND_FERRY:MOHWANG": {
+      "facility_id": "ISLAND_FERRY:MOHWANG",
+      "name": "모황도 선착장",
+      "mode": "FERRY",
+      "address": "전남 완도군 신지면 월양리",
+      "county": "완도군",
+      "emd": "신지면",
+      "node_id": "FERRY_AREA:완도군:신지면",
+      "provider_codes": [
+        "ksa:3286_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "모황도",
+        "provider_code": "3286",
+        "provider_subcode": "0",
+        "address_raw": "전남 완도군 신지면 월양리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "신지면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "모황도",
+          "portid": "3286",
+          "portsubid": "0",
+          "note": "전남 완도군 신지면 월양리",
+          "portcho": "ㅁㅎㄷㅎ|ㅁㅎㄷ|",
+          "seq": 94
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:MOSEO": {
+      "facility_id": "ISLAND_FERRY:MOSEO",
+      "name": "모서항",
+      "mode": "FERRY",
+      "address": "전남 완도군 청산면 모도리",
+      "county": "완도군",
+      "emd": "청산면",
+      "node_id": "FERRY_AREA:완도군:청산면",
+      "provider_codes": [
+        "ksa:3223_1"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "대모도_모서",
+        "provider_code": "3223",
+        "provider_subcode": "1",
+        "address_raw": "전남 완도군 청산면 모도리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "청산면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "대모도_모서",
+          "portid": "3223",
+          "portsubid": "1",
+          "note": "전남 완도군 청산면 모도리",
+          "portcho": "ㅁㅅㅎ|ㄷㅁㄷ|",
+          "seq": 55
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json",
+      "schedule_evidence_ids": [
+        "koreacharts_202611:ferry:158:159"
+      ]
+    },
+    "ISLAND_FERRY:NEOPDO": {
+      "facility_id": "ISLAND_FERRY:NEOPDO",
+      "name": "넙도항",
+      "mode": "FERRY",
+      "address": "전남 완도군 노화읍 내리",
+      "county": "완도군",
+      "emd": "노화읍",
+      "node_id": "FERRY_AREA:완도군:노화읍",
+      "provider_codes": [
+        "ksa:3181_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "넙도_노화",
+        "provider_code": "3181",
+        "provider_subcode": "0",
+        "address_raw": "전남 완도군 노화읍 내리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "노화읍",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "넙도_노화",
+          "portid": "3181",
+          "portsubid": "0",
+          "note": "전남 완도군 노화읍 내리",
+          "portcho": "ㄴㄷㅎ|ㄴㄷㄴㅎㅇ|",
+          "seq": 41
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json",
+      "schedule_evidence_ids": [
+        "koreacharts_202611:ferry:139:133",
+        "koreacharts_202611:ferry:133:139",
+        "koreacharts_202611:ferry:133:226",
+        "koreacharts_202611:ferry:226:133"
+      ]
+    },
+    "ISLAND_FERRY:SANGTAE": {
+      "facility_id": "ISLAND_FERRY:SANGTAE",
+      "name": "상태도 선착장",
+      "mode": "FERRY",
+      "address": "전남 신안군 흑산면 태도리",
+      "county": "신안군",
+      "emd": "흑산면",
+      "node_id": "FERRY_AREA:신안군:흑산면",
+      "provider_codes": [
+        "ksa:3333_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "상태도",
+        "provider_code": "3333",
+        "provider_subcode": "0",
+        "address_raw": "전남 신안군 흑산면 태도리",
+        "sido": "전남",
+        "sigungu": "신안군",
+        "eupmyeondong": "흑산면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "상태도",
+          "portid": "3333",
+          "portsubid": "0",
+          "note": "전남 신안군 흑산면 태도리",
+          "portcho": "ㅅㅌㄷㅎ|ㅅㅌㄷㅎㅅㅁ|",
+          "seq": 144
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:SANYANGJIN": {
+      "facility_id": "ISLAND_FERRY:SANYANGJIN",
+      "name": "산양진항",
+      "mode": "FERRY",
+      "address": "전남 완도군 노화읍 신양리",
+      "county": "완도군",
+      "emd": "노화읍",
+      "node_id": "FERRY_AREA:완도군:노화읍",
+      "provider_codes": [
+        "ksa:3189_2"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "노화_산양 보길",
+        "provider_code": "3189",
+        "provider_subcode": "2",
+        "address_raw": "전남 완도군 노화읍 신양리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "노화읍",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "노화_산양 보길",
+          "portid": "3189",
+          "portsubid": "2",
+          "note": "전남 완도군 노화읍 신양리",
+          "portcho": "ㅅㅇㅎ|ㄴㅎㄷ|",
+          "seq": 43
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:SEONEOPDO": {
+      "facility_id": "ISLAND_FERRY:SEONEOPDO",
+      "name": "서넙도항",
+      "mode": "FERRY",
+      "address": "전남 완도군 노화읍 방서리",
+      "county": "완도군",
+      "emd": "노화읍",
+      "node_id": "FERRY_AREA:완도군:노화읍",
+      "provider_codes": [
+        "ksa:3346_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "서넙도_노화",
+        "provider_code": "3346",
+        "provider_subcode": "0",
+        "address_raw": "전남 완도군 노화읍 방서리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "노화읍",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "서넙도_노화",
+          "portid": "3346",
+          "portsubid": "0",
+          "note": "전남 완도군 노화읍 방서리",
+          "portcho": "ㅅㄴㄷㅎ|ㅅㄴㄷ|",
+          "seq": 151
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json",
+      "schedule_evidence_ids": [
+        "koreacharts_202611:ferry:139:226",
+        "koreacharts_202611:ferry:226:139",
+        "koreacharts_202611:ferry:133:226",
+        "koreacharts_202611:ferry:226:133"
+      ]
+    },
+    "ISLAND_FERRY:SOAN": {
+      "facility_id": "ISLAND_FERRY:SOAN",
+      "name": "소안항",
+      "mode": "FERRY",
+      "address": "전남 완도군 소안면 이월리 ",
+      "county": "완도군",
+      "emd": "소안면",
+      "node_id": "FERRY_AREA:완도군:소안면",
+      "provider_codes": [
+        "ksa:3383_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "소안도",
+        "provider_code": "3383",
+        "provider_subcode": "0",
+        "address_raw": "전남 완도군 소안면 이월리 ",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "소안면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "소안도",
+          "portid": "3383",
+          "portsubid": "0",
+          "note": "전남 완도군 소안면 이월리 ",
+          "portcho": "ㅅㅇㅎㅇㄱㅌㅁㄴ|ㅅㅇㄷ|",
+          "seq": 161
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:SOMO": {
+      "facility_id": "ISLAND_FERRY:SOMO",
+      "name": "소모도 선착장",
+      "mode": "FERRY",
+      "address": "전남 완도군 청산면 모도리",
+      "county": "완도군",
+      "emd": "청산면",
+      "node_id": "FERRY_AREA:완도군:청산면",
+      "provider_codes": [
+        "ksa:3373_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "소모도",
+        "provider_code": "3373",
+        "provider_subcode": "0",
+        "address_raw": "전남 완도군 청산면 모도리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "청산면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "소모도",
+          "portid": "3373",
+          "portsubid": "0",
+          "note": "전남 완도군 청산면 모도리",
+          "portcho": "ㅅㅁㄷㅎ|ㅅㅁㄷ|",
+          "seq": 160
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:SUCHI": {
+      "facility_id": "ISLAND_FERRY:SUCHI",
+      "name": "수치선착장",
+      "mode": "FERRY",
+      "address": "전남 신안군 비금면 수치리",
+      "county": "신안군",
+      "emd": "비금면",
+      "node_id": "FERRY_AREA:신안군:비금면",
+      "provider_codes": [
+        "ksa:3403_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "수치도",
+        "provider_code": "3403",
+        "provider_subcode": "0",
+        "address_raw": "전남 신안군 비금면 수치리",
+        "sido": "전남",
+        "sigungu": "신안군",
+        "eupmyeondong": "비금면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "수치도",
+          "portid": "3403",
+          "portsubid": "0",
+          "note": "전남 신안군 비금면 수치리",
+          "portcho": "ㅅㅊㅎ|ㅅㅊㄷ|",
+          "seq": 170
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:YEOSEO": {
+      "facility_id": "ISLAND_FERRY:YEOSEO",
+      "name": "여서항",
+      "mode": "FERRY",
+      "address": "전남 완도군 청산면 여서리",
+      "county": "완도군",
+      "emd": "청산면",
+      "node_id": "FERRY_AREA:완도군:청산면",
+      "provider_codes": [
+        "ksa:3439_0"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "여서도",
+        "provider_code": "3439",
+        "provider_subcode": "0",
+        "address_raw": "전남 완도군 청산면 여서리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "청산면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "여서도",
+          "portid": "3439",
+          "portsubid": "0",
+          "note": "전남 완도군 청산면 여서리",
+          "portcho": "ㅇㅅㄷㅎ|ㅇㅅㄷ|",
+          "seq": 188
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    },
+    "ISLAND_FERRY:YONGCHUL": {
+      "facility_id": "ISLAND_FERRY:YONGCHUL",
+      "name": "용출항",
+      "mode": "FERRY",
+      "address": "전남 완도군 생일면 봉선리",
+      "county": "완도군",
+      "emd": "생일면",
+      "node_id": "FERRY_AREA:완도군:생일면",
+      "provider_codes": [
+        "ksa:3341_1"
+      ],
+      "original_port": {
+        "transport_mode": "ferry",
+        "provider": "ksa",
+        "raw_name": "생일_용출",
+        "provider_code": "3341",
+        "provider_subcode": "1",
+        "address_raw": "전남 완도군 생일면 봉선리",
+        "sido": "전남",
+        "sigungu": "완도군",
+        "eupmyeondong": "생일면",
+        "lat": null,
+        "lon": null,
+        "facility_code": null,
+        "island_name": null,
+        "node_finalized": false,
+        "source": "https://island.theksa.co.kr/booking/selectPortList",
+        "observed_at": "2026-10-02T13:00:06+09:00",
+        "raw": {
+          "port": "생일_용출",
+          "portid": "3341",
+          "portsubid": "1",
+          "note": "전남 완도군 생일면 봉선리",
+          "portcho": "ㅇㅊㅎ|ㅅㅇㄷ|",
+          "seq": 148
+        }
+      },
+      "location_source": "G:\\내 드라이브\\01\\ybez\\fare_collector\\fare_transit\\fare_data\\workspace\\ferry\\ksa\\discovery_20261005\\port_master.json"
+    }
+  },
+  "search_entities": {
+    "ISLAND_PORT_DAMUL": {
+      "search_id": "ISLAND_PORT_DAMUL",
+      "label": "다물도",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "SHINAN_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_SANGTAE": {
+      "search_id": "ISLAND_PORT_SANGTAE",
+      "label": "상·중태도",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "SHINAN_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_HATAE": {
+      "search_id": "ISLAND_PORT_HATAE",
+      "label": "하태도",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "SHINAN_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_SUCHI": {
+      "search_id": "ISLAND_PORT_SUCHI",
+      "label": "수치",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "SHINAN_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_DONGCHEON": {
+      "search_id": "ISLAND_PORT_DONGCHEON",
+      "label": "동천",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_SANYANGJIN": {
+      "search_id": "ISLAND_PORT_SANYANGJIN",
+      "label": "산양",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_HEUKIL": {
+      "search_id": "ISLAND_PORT_HEUKIL",
+      "label": "흑일",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_HOENGGAN_WANDO": {
+      "search_id": "ISLAND_PORT_HOENGGAN_WANDO",
+      "label": "횡간",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_DANGMOK": {
+      "search_id": "ISLAND_PORT_DANGMOK",
+      "label": "당목",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_ILJEONG": {
+      "search_id": "ISLAND_PORT_ILJEONG",
+      "label": "일정",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_SOMO": {
+      "search_id": "ISLAND_PORT_SOMO",
+      "label": "소모",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_MOSEO": {
+      "search_id": "ISLAND_PORT_MOSEO",
+      "label": "모서",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_MOHWANG": {
+      "search_id": "ISLAND_PORT_MOHWANG",
+      "label": "모황",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_YONGCHUL": {
+      "search_id": "ISLAND_PORT_YONGCHUL",
+      "label": "생일(용출)",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_DEOKU": {
+      "search_id": "ISLAND_PORT_DEOKU",
+      "label": "덕우",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_HWANGJE": {
+      "search_id": "ISLAND_PORT_HWANGJE",
+      "label": "황제",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    },
+    "ISLAND_PORT_DANGSA_WANDO": {
+      "search_id": "ISLAND_PORT_DANGSA_WANDO",
+      "label": "당사",
+      "entity_type": "ISLAND",
+      "geo_macro": "전남광주",
+      "macro": "전남광주",
+      "search_visible": true,
+      "display_group": "WANDO_ISLANDS",
+      "direct_eligible": false
+    }
+  },
+  "routes": [
+    {
+      "route_id": "ISLAND_ISLAND_001",
+      "endpoints": [
+        {
+          "search_id": "R041",
+          "search_name": "비금",
+          "facility_ids": [
+            "ISLAND_FERRY:GASAN"
+          ],
+          "port_display": "가산항"
+        },
+        {
+          "search_id": "R042",
+          "search_name": "도초",
+          "facility_ids": [
+            "ISLAND_FERRY:DOCHO"
+          ],
+          "port_display": "화도항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_001",
+        "source_row_number": 10,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "비금",
+        "arrival_source_name": "도초",
+        "departure_port": "가산항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "가산항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "화도항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "arrival_port_reference_candidates": [
+          "화도항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "비금",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "도초",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "search_pair": "비금 → 도초",
+        "route_info_display": "가산항(비금) → 화도항(도초)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_002",
+      "endpoints": [
+        {
+          "search_id": "R041",
+          "search_name": "비금",
+          "facility_ids": [
+            "ISLAND_FERRY:GASAN"
+          ],
+          "port_display": "가산항"
+        },
+        {
+          "search_id": "R046",
+          "search_name": "흑산",
+          "facility_ids": [
+            "ISLAND_FERRY:HEUKSAN"
+          ],
+          "port_display": "흑산도항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_002",
+        "source_row_number": 11,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "비금",
+        "arrival_source_name": "흑산도",
+        "departure_port": "가산항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "가산항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "흑산도항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "비금",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "흑산",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "흑산도항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "비금 → 흑산",
+        "route_info_display": "가산항(비금) → 흑산도항(흑산)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_003",
+      "endpoints": [
+        {
+          "search_id": "R041",
+          "search_name": "비금",
+          "facility_ids": [
+            "ISLAND_FERRY:GASAN"
+          ],
+          "port_display": "가산항"
+        },
+        {
+          "search_id": "R047",
+          "search_name": "홍도",
+          "facility_ids": [
+            "ISLAND_FERRY:HONGDO"
+          ],
+          "port_display": "홍도항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_003",
+        "source_row_number": 12,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "비금",
+        "arrival_source_name": "홍도",
+        "departure_port": "가산항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "가산항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "홍도항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "비금",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "홍도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "홍도항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "비금 → 홍도",
+        "route_info_display": "가산항(비금) → 홍도항(홍도)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_004",
+      "endpoints": [
+        {
+          "search_id": "R041",
+          "search_name": "비금",
+          "facility_ids": [
+            "ISLAND_FERRY:GASAN"
+          ],
+          "port_display": "가산항"
+        },
+        {
+          "search_id": "ISLAND_PORT_DAMUL",
+          "search_name": "다물도",
+          "facility_ids": [
+            "ISLAND_FERRY:DAMUL"
+          ],
+          "port_display": "다물도 선착장"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_004",
+        "source_row_number": 13,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "비금",
+        "arrival_source_name": "다물도",
+        "departure_port": "가산항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "가산항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "다물도 선착장",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "비금",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "다물도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "다물도 선착장"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "비금 → 다물도",
+        "route_info_display": "가산항(비금) → 다물도 선착장(다물도)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_005",
+      "endpoints": [
+        {
+          "search_id": "R041",
+          "search_name": "비금",
+          "facility_ids": [
+            "ISLAND_FERRY:GASAN"
+          ],
+          "port_display": "가산항"
+        },
+        {
+          "search_id": "ISLAND_PORT_SANGTAE",
+          "search_name": "상·중태도",
+          "facility_ids": [
+            "ISLAND_FERRY:SANGTAE",
+            "ISLAND_FERRY:JUNGTAE"
+          ],
+          "port_display": "상태도 선착장 / 중태도 선착장"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_005",
+        "source_row_number": 14,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "비금",
+        "arrival_source_name": "상·중태도",
+        "departure_port": "가산항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "가산항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "상태도 선착장 / 중태도 선착장",
+        "arrival_port_match": "USER_SUPPLIED_MULTI_PORT_NAMES_NO_SINGLE_BERTH_CLAIM",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "비금",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "상·중태도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "상태도 선착장",
+          "중태도 선착장"
+        ],
+        "arrival_port_candidate_policy": "RETAIN_MULTIPLE_PORT_NAMES_WITHOUT_SPLITTING_ROUTE",
+        "search_pair": "비금 → 상·중태도",
+        "route_info_display": "가산항(비금) → 상태도 선착장 / 중태도 선착장(상·중태도)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_006",
+      "endpoints": [
+        {
+          "search_id": "R041",
+          "search_name": "비금",
+          "facility_ids": [
+            "ISLAND_FERRY:GASAN"
+          ],
+          "port_display": "가산항"
+        },
+        {
+          "search_id": "ISLAND_PORT_HATAE",
+          "search_name": "하태도",
+          "facility_ids": [
+            "ISLAND_FERRY:HATAE"
+          ],
+          "port_display": "하태항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_006",
+        "source_row_number": 15,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "비금",
+        "arrival_source_name": "하태도",
+        "departure_port": "가산항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "가산항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "하태항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "비금",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "하태도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "하태항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "비금 → 하태도",
+        "route_info_display": "가산항(비금) → 하태항(하태도)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_007",
+      "endpoints": [
+        {
+          "search_id": "R041",
+          "search_name": "비금",
+          "facility_ids": [
+            "ISLAND_FERRY:GASAN"
+          ],
+          "port_display": "가산항"
+        },
+        {
+          "search_id": "R048",
+          "search_name": "만재도",
+          "facility_ids": [
+            "ISLAND_FERRY:MANJAE"
+          ],
+          "port_display": "만재항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_007",
+        "source_row_number": 16,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "비금",
+        "arrival_source_name": "만재도",
+        "departure_port": "가산항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "가산항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "만재항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "비금",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "만재도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "만재항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "비금 → 만재도",
+        "route_info_display": "가산항(비금) → 만재항(만재도)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_008",
+      "endpoints": [
+        {
+          "search_id": "R041",
+          "search_name": "비금",
+          "facility_ids": [
+            "ISLAND_FERRY:GASAN"
+          ],
+          "port_display": "가산항"
+        },
+        {
+          "search_id": "R049",
+          "search_name": "가거도",
+          "facility_ids": [
+            "ISLAND_FERRY:GAGEO"
+          ],
+          "port_display": "가거도항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_008",
+        "source_row_number": 17,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "비금",
+        "arrival_source_name": "가거도",
+        "departure_port": "가산항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "가산항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "가거도항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "비금",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "가거도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "가거도항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "비금 → 가거도",
+        "route_info_display": "가산항(비금) → 가거도항(가거도)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_009",
+      "endpoints": [
+        {
+          "search_id": "R042",
+          "search_name": "도초",
+          "facility_ids": [
+            "ISLAND_FERRY:DOCHO"
+          ],
+          "port_display": "화도항"
+        },
+        {
+          "search_id": "R046",
+          "search_name": "흑산",
+          "facility_ids": [
+            "ISLAND_FERRY:HEUKSAN"
+          ],
+          "port_display": "흑산도항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_009",
+        "source_row_number": 18,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "도초",
+        "arrival_source_name": "흑산도",
+        "departure_port": "화도항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "화도항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "흑산도항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "도초",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "흑산",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "흑산도항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "도초 → 흑산",
+        "route_info_display": "화도항(도초) → 흑산도항(흑산)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_010",
+      "endpoints": [
+        {
+          "search_id": "R042",
+          "search_name": "도초",
+          "facility_ids": [
+            "ISLAND_FERRY:DOCHO"
+          ],
+          "port_display": "화도항"
+        },
+        {
+          "search_id": "R047",
+          "search_name": "홍도",
+          "facility_ids": [
+            "ISLAND_FERRY:HONGDO"
+          ],
+          "port_display": "홍도항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_010",
+        "source_row_number": 19,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "도초",
+        "arrival_source_name": "홍도",
+        "departure_port": "화도항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "화도항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "홍도항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "도초",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "홍도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "홍도항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "도초 → 홍도",
+        "route_info_display": "화도항(도초) → 홍도항(홍도)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_011",
+      "endpoints": [
+        {
+          "search_id": "R046",
+          "search_name": "흑산",
+          "facility_ids": [
+            "ISLAND_FERRY:HEUKSAN"
+          ],
+          "port_display": "흑산도항"
+        },
+        {
+          "search_id": "R047",
+          "search_name": "홍도",
+          "facility_ids": [
+            "ISLAND_FERRY:HONGDO"
+          ],
+          "port_display": "홍도항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_011",
+        "source_row_number": 25,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "흑산도",
+        "arrival_source_name": "홍도",
+        "departure_port": "흑산도항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "홍도항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "흑산",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "흑산도항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "홍도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "홍도항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "흑산 → 홍도",
+        "route_info_display": "흑산도항(흑산) → 홍도항(홍도)"
+      },
+      "source_file": "island_to_island_routes.json",
+      "schedule_crosscheck": {
+        "forward": {
+          "source": "공공데이터포털",
+          "via": "KoreaCharts",
+          "url": "https://info.koreacharts.com/shiptime/165/378/contents.html",
+          "source_tag": "koreacharts_202611",
+          "collected_month": "2026.11",
+          "evidence_id": "koreacharts_202611:ferry:165:378",
+          "service_date": null,
+          "facility_ids": [
+            "ISLAND_FERRY:HEUKSAN",
+            "ISLAND_FERRY:HONGDO"
+          ]
+        }
+      }
+    },
+    {
+      "route_id": "ISLAND_ISLAND_012",
+      "endpoints": [
+        {
+          "search_id": "R046",
+          "search_name": "흑산",
+          "facility_ids": [
+            "ISLAND_FERRY:HEUKSAN"
+          ],
+          "port_display": "흑산도항"
+        },
+        {
+          "search_id": "ISLAND_PORT_DAMUL",
+          "search_name": "다물도",
+          "facility_ids": [
+            "ISLAND_FERRY:DAMUL"
+          ],
+          "port_display": "다물도 선착장"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_012",
+        "source_row_number": 26,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "흑산도",
+        "arrival_source_name": "다물도",
+        "departure_port": "흑산도항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "다물도 선착장",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "흑산",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "흑산도항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "다물도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "다물도 선착장"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "흑산 → 다물도",
+        "route_info_display": "흑산도항(흑산) → 다물도 선착장(다물도)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_013",
+      "endpoints": [
+        {
+          "search_id": "R046",
+          "search_name": "흑산",
+          "facility_ids": [
+            "ISLAND_FERRY:HEUKSAN"
+          ],
+          "port_display": "흑산도항"
+        },
+        {
+          "search_id": "R048",
+          "search_name": "만재도",
+          "facility_ids": [
+            "ISLAND_FERRY:MANJAE"
+          ],
+          "port_display": "만재항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_013",
+        "source_row_number": 29,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "흑산도",
+        "arrival_source_name": "만재도",
+        "departure_port": "흑산도항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "만재항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "흑산",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "흑산도항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "만재도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "만재항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "흑산 → 만재도",
+        "route_info_display": "흑산도항(흑산) → 만재항(만재도)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_014",
+      "endpoints": [
+        {
+          "search_id": "R046",
+          "search_name": "흑산",
+          "facility_ids": [
+            "ISLAND_FERRY:HEUKSAN"
+          ],
+          "port_display": "흑산도항"
+        },
+        {
+          "search_id": "R049",
+          "search_name": "가거도",
+          "facility_ids": [
+            "ISLAND_FERRY:GAGEO"
+          ],
+          "port_display": "가거도항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_014",
+        "source_row_number": 30,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "흑산도",
+        "arrival_source_name": "가거도",
+        "departure_port": "흑산도항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "가거도항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "흑산",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "흑산도항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "가거도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "가거도항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "흑산 → 가거도",
+        "route_info_display": "흑산도항(흑산) → 가거도항(가거도)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_015",
+      "endpoints": [
+        {
+          "search_id": "R041",
+          "search_name": "비금",
+          "facility_ids": [
+            "ISLAND_FERRY:GASAN"
+          ],
+          "port_display": "가산항"
+        },
+        {
+          "search_id": "ISLAND_PORT_SUCHI",
+          "search_name": "수치",
+          "facility_ids": [
+            "ISLAND_FERRY:SUCHI"
+          ],
+          "port_display": "수치선착장"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_015",
+        "source_row_number": 53,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "가산",
+        "arrival_source_name": "수치",
+        "departure_port": "가산항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "수치선착장",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "비금",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "가산항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "수치",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "수치선착장"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "비금 → 수치",
+        "route_info_display": "가산항(비금) → 수치선착장(수치)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_016",
+      "endpoints": [
+        {
+          "search_id": "R034",
+          "search_name": "증도",
+          "facility_ids": [
+            "ISLAND_FERRY:JEUNGDO_WANGBAWI"
+          ],
+          "port_display": "증도 왕바위선착장"
+        },
+        {
+          "search_id": "R037",
+          "search_name": "자은",
+          "facility_ids": [
+            "ISLAND_FERRY:JAEUN_GOGYO"
+          ],
+          "port_display": "자은 고교선착장"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_016",
+        "source_row_number": 102,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "증도",
+        "arrival_source_name": "자은",
+        "departure_port": "증도 왕바위선착장",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "arrival_port": "자은 고교선착장",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "증도",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "증도 왕바위선착장"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "자은",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "자은 고교선착장"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "증도 → 자은",
+        "route_info_display": "증도 왕바위선착장(증도) → 자은 고교선착장(자은)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_017",
+      "endpoints": [
+        {
+          "search_id": "R042",
+          "search_name": "도초",
+          "facility_ids": [
+            "ISLAND_FERRY:DOCHO"
+          ],
+          "port_display": "화도항"
+        },
+        {
+          "search_id": "R046",
+          "search_name": "흑산",
+          "facility_ids": [
+            "ISLAND_FERRY:HEUKSAN"
+          ],
+          "port_display": "흑산도항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_017",
+        "source_row_number": 105,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "도초",
+        "arrival_source_name": "흑산",
+        "departure_port": "화도항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "화도항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "흑산도항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "도초",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "흑산",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "흑산도항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "도초 → 흑산",
+        "route_info_display": "화도항(도초) → 흑산도항(흑산)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_018",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_DONGCHEON",
+          "search_name": "동천",
+          "facility_ids": [
+            "ISLAND_FERRY:DONGCHEON"
+          ],
+          "port_display": "동천항"
+        },
+        {
+          "search_id": "R066",
+          "search_name": "소안",
+          "facility_ids": [
+            "ISLAND_FERRY:SOAN"
+          ],
+          "port_display": "소안항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_018",
+        "source_row_number": 810,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "동천",
+        "arrival_source_name": "소안",
+        "departure_port": "동천항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "소안항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "동천",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "동천항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "소안",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "소안항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "동천 → 소안",
+        "route_info_display": "동천항(동천) → 소안항(소안)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_019",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_SANYANGJIN",
+          "search_name": "산양",
+          "facility_ids": [
+            "ISLAND_FERRY:SANYANGJIN"
+          ],
+          "port_display": "산양진항"
+        },
+        {
+          "search_id": "ISLAND_PORT_HEUKIL",
+          "search_name": "흑일",
+          "facility_ids": [
+            "ISLAND_FERRY:HEUKIL"
+          ],
+          "port_display": "흑일도 선착장"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_019",
+        "source_row_number": 816,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "산양",
+        "arrival_source_name": "흑일",
+        "departure_port": "산양진항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "흑일도 선착장",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "산양",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "산양진항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "흑일",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "흑일도 선착장"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "산양 → 흑일",
+        "route_info_display": "산양진항(산양) → 흑일도 선착장(흑일)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_020",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_SANYANGJIN",
+          "search_name": "산양",
+          "facility_ids": [
+            "ISLAND_FERRY:SANYANGJIN"
+          ],
+          "port_display": "산양진항"
+        },
+        {
+          "search_id": "ISLAND_WANDO_서넙도",
+          "search_name": "서넙도",
+          "facility_ids": [
+            "ISLAND_FERRY:SEONEOPDO"
+          ],
+          "port_display": "서넙도항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_020",
+        "source_row_number": 819,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "산양",
+        "arrival_source_name": "서넙도",
+        "departure_port": "산양진항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "서넙도항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "산양",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "산양진항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "서넙도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "서넙도항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "산양 → 서넙도",
+        "route_info_display": "산양진항(산양) → 서넙도항(서넙도)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_021",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_HOENGGAN_WANDO",
+          "search_name": "횡간",
+          "facility_ids": [
+            "ISLAND_FERRY:HOENGGAN_WANDO"
+          ],
+          "port_display": "횡간항"
+        },
+        {
+          "search_id": "ISLAND_WANDO_서넙도",
+          "search_name": "서넙도",
+          "facility_ids": [
+            "ISLAND_FERRY:SEONEOPDO"
+          ],
+          "port_display": "서넙도항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_021",
+        "source_row_number": 824,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "횡간",
+        "arrival_source_name": "서넙도",
+        "departure_port": "횡간항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "arrival_port": "서넙도항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "횡간",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "횡간항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "departure_port_admin": "전라남도 완도군",
+        "departure_other_homonym_port_admin": "전라남도 여수시",
+        "arrival_search_name": "서넙도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "서넙도항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "횡간 → 서넙도",
+        "route_info_display": "횡간항(횡간·완도군) → 서넙도항(서넙도)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_022",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_WANDO_넙도",
+          "search_name": "넙도",
+          "facility_ids": [
+            "ISLAND_FERRY:NEOPDO"
+          ],
+          "port_display": "넙도항"
+        },
+        {
+          "search_id": "ISLAND_WANDO_서넙도",
+          "search_name": "서넙도",
+          "facility_ids": [
+            "ISLAND_FERRY:SEONEOPDO"
+          ],
+          "port_display": "서넙도항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_022",
+        "source_row_number": 825,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "넙도",
+        "arrival_source_name": "서넙도",
+        "departure_port": "넙도항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "서넙도항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "넙도",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "넙도항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "서넙도",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "서넙도항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "넙도 → 서넙도",
+        "route_info_display": "넙도항(넙도) → 서넙도항(서넙도)"
+      },
+      "source_file": "island_to_island_routes.json",
+      "schedule_crosscheck": {
+        "forward": {
+          "source": "공공데이터포털",
+          "via": "KoreaCharts",
+          "url": "https://info.koreacharts.com/shiptime/133/226/contents.html?date=2026-09-19",
+          "source_tag": "koreacharts_202611",
+          "collected_month": "2026.11",
+          "evidence_id": "koreacharts_202611:ferry:133:226",
+          "service_date": "2026-09-19",
+          "facility_ids": [
+            "ISLAND_FERRY:NEOPDO",
+            "ISLAND_FERRY:SEONEOPDO"
+          ]
+        },
+        "reverse": {
+          "source": "공공데이터포털",
+          "via": "KoreaCharts",
+          "url": "https://info.koreacharts.com/shiptime/226/133/contents.html?date=2026-09-12",
+          "source_tag": "koreacharts_202611",
+          "collected_month": "2026.11",
+          "evidence_id": "koreacharts_202611:ferry:226:133",
+          "service_date": "2026-09-12",
+          "facility_ids": [
+            "ISLAND_FERRY:SEONEOPDO",
+            "ISLAND_FERRY:NEOPDO"
+          ]
+        }
+      }
+    },
+    {
+      "route_id": "ISLAND_ISLAND_023",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_DANGMOK",
+          "search_name": "당목",
+          "facility_ids": [
+            "ISLAND_FERRY:DANGMOK"
+          ],
+          "port_display": "당목항"
+        },
+        {
+          "search_id": "ISLAND_PORT_ILJEONG",
+          "search_name": "일정",
+          "facility_ids": [
+            "ISLAND_FERRY:ILJEONG"
+          ],
+          "port_display": "일정항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_023",
+        "source_row_number": 826,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "당목",
+        "arrival_source_name": "일정",
+        "departure_port": "당목항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "일정항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "당목",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "당목항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "일정",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "일정항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "당목 → 일정",
+        "route_info_display": "당목항(당목) → 일정항(일정)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_024",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_SOMO",
+          "search_name": "소모",
+          "facility_ids": [
+            "ISLAND_FERRY:SOMO"
+          ],
+          "port_display": "소모도 선착장"
+        },
+        {
+          "search_id": "ISLAND_PORT_MOSEO",
+          "search_name": "모서",
+          "facility_ids": [
+            "ISLAND_FERRY:MOSEO"
+          ],
+          "port_display": "모서항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_024",
+        "source_row_number": 830,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "소모",
+        "arrival_source_name": "모서",
+        "departure_port": "소모도 선착장",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "arrival_port": "모서항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "소모",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "소모도 선착장"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "모서",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "모서항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "소모 → 모서",
+        "route_info_display": "소모도 선착장(소모) → 모서항(모서)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_025",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_SOMO",
+          "search_name": "소모",
+          "facility_ids": [
+            "ISLAND_FERRY:SOMO"
+          ],
+          "port_display": "소모도 선착장"
+        },
+        {
+          "search_id": "ISLAND_WANDO_대모도",
+          "search_name": "모동",
+          "facility_ids": [
+            "ISLAND_FERRY:MODONG"
+          ],
+          "port_display": "모동항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_025",
+        "source_row_number": 831,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "소모",
+        "arrival_source_name": "모동",
+        "departure_port": "소모도 선착장",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "arrival_port": "모동항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "소모",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "소모도 선착장"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "모동",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "모동항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "소모 → 모동",
+        "route_info_display": "소모도 선착장(소모) → 모동항(모동)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_026",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_MOSEO",
+          "search_name": "모서",
+          "facility_ids": [
+            "ISLAND_FERRY:MOSEO"
+          ],
+          "port_display": "모서항"
+        },
+        {
+          "search_id": "ISLAND_WANDO_대모도",
+          "search_name": "모동",
+          "facility_ids": [
+            "ISLAND_FERRY:MODONG"
+          ],
+          "port_display": "모동항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_026",
+        "source_row_number": 832,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "모서",
+        "arrival_source_name": "모동",
+        "departure_port": "모서항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "모동항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "모서",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "모서항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "모동",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "모동항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "모서 → 모동",
+        "route_info_display": "모서항(모서) → 모동항(모동)"
+      },
+      "source_file": "island_to_island_routes.json",
+      "schedule_crosscheck": {
+        "forward": {
+          "source": "공공데이터포털",
+          "via": "KoreaCharts",
+          "url": "https://info.koreacharts.com/shiptime/158/159/contents.html",
+          "source_tag": "koreacharts_202611",
+          "collected_month": "2026.11",
+          "evidence_id": "koreacharts_202611:ferry:158:159",
+          "service_date": null,
+          "facility_ids": [
+            "ISLAND_FERRY:MOSEO",
+            "ISLAND_FERRY:MODONG"
+          ]
+        }
+      }
+    },
+    {
+      "route_id": "ISLAND_ISLAND_027",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_MOHWANG",
+          "search_name": "모황",
+          "facility_ids": [
+            "ISLAND_FERRY:MOHWANG"
+          ],
+          "port_display": "모황도 선착장"
+        },
+        {
+          "search_id": "ISLAND_PORT_YONGCHUL",
+          "search_name": "생일(용출)",
+          "facility_ids": [
+            "ISLAND_FERRY:YONGCHUL"
+          ],
+          "port_display": "용출항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_027",
+        "source_row_number": 837,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "모황",
+        "arrival_source_name": "생일(용출)",
+        "departure_port": "모황도 선착장",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "arrival_port": "용출항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "모황",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "모황도 선착장"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "departure_regular_ferry_service_confirmed": false,
+        "arrival_search_name": "생일(용출)",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "용출항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "모황 → 생일(용출)",
+        "route_info_display": "모황도 선착장(모황) → 용출항(생일(용출))"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_028",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_YONGCHUL",
+          "search_name": "생일(용출)",
+          "facility_ids": [
+            "ISLAND_FERRY:YONGCHUL"
+          ],
+          "port_display": "용출항"
+        },
+        {
+          "search_id": "ISLAND_PORT_DEOKU",
+          "search_name": "덕우",
+          "facility_ids": [
+            "ISLAND_FERRY:DEOKU"
+          ],
+          "port_display": "덕우항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_028",
+        "source_row_number": 840,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "생일(용출)",
+        "arrival_source_name": "덕우",
+        "departure_port": "용출항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "arrival_port": "덕우항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "생일(용출)",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "용출항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "덕우",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "덕우항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "생일(용출) → 덕우",
+        "route_info_display": "용출항(생일(용출)) → 덕우항(덕우)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_029",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_YONGCHUL",
+          "search_name": "생일(용출)",
+          "facility_ids": [
+            "ISLAND_FERRY:YONGCHUL"
+          ],
+          "port_display": "용출항"
+        },
+        {
+          "search_id": "ISLAND_PORT_HWANGJE",
+          "search_name": "황제",
+          "facility_ids": [
+            "ISLAND_FERRY:HWANGJE"
+          ],
+          "port_display": "황제항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_029",
+        "source_row_number": 841,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "생일(용출)",
+        "arrival_source_name": "황제",
+        "departure_port": "용출항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "arrival_port": "황제항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "생일(용출)",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "용출항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "황제",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "황제항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "생일(용출) → 황제",
+        "route_info_display": "용출항(생일(용출)) → 황제항(황제)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_030",
+      "endpoints": [
+        {
+          "search_id": "R066",
+          "search_name": "소안",
+          "facility_ids": [
+            "ISLAND_FERRY:SOAN"
+          ],
+          "port_display": "소안항"
+        },
+        {
+          "search_id": "ISLAND_PORT_DANGSA_WANDO",
+          "search_name": "당사",
+          "facility_ids": [
+            "ISLAND_FERRY:DANGSA_WANDO"
+          ],
+          "port_display": "당사도 선착장"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_030",
+        "source_row_number": 844,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "소안",
+        "arrival_source_name": "당사",
+        "departure_port": "소안항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "당사도 선착장",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "소안",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "소안항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "당사",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "당사도 선착장"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "소안 → 당사",
+        "route_info_display": "소안항(소안) → 당사도 선착장(당사)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_031",
+      "endpoints": [
+        {
+          "search_id": "R066",
+          "search_name": "소안",
+          "facility_ids": [
+            "ISLAND_FERRY:SOAN"
+          ],
+          "port_display": "소안항"
+        },
+        {
+          "search_id": "ISLAND_PORT_HOENGGAN_WANDO",
+          "search_name": "횡간",
+          "facility_ids": [
+            "ISLAND_FERRY:HOENGGAN_WANDO"
+          ],
+          "port_display": "횡간항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_031",
+        "source_row_number": 857,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "소안",
+        "arrival_source_name": "횡간",
+        "departure_port": "소안항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "횡간항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "소안",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "소안항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "횡간",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "횡간항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port_admin": "전라남도 완도군",
+        "arrival_other_homonym_port_admin": "전라남도 여수시",
+        "search_pair": "소안 → 횡간",
+        "route_info_display": "소안항(소안) → 횡간항(횡간·완도군)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_032",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_DONGCHEON",
+          "search_name": "동천",
+          "facility_ids": [
+            "ISLAND_FERRY:DONGCHEON"
+          ],
+          "port_display": "동천항"
+        },
+        {
+          "search_id": "ISLAND_PORT_HOENGGAN_WANDO",
+          "search_name": "횡간",
+          "facility_ids": [
+            "ISLAND_FERRY:HOENGGAN_WANDO"
+          ],
+          "port_display": "횡간항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_032",
+        "source_row_number": 864,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "동천",
+        "arrival_source_name": "횡간",
+        "departure_port": "동천항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "횡간항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "동천",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "동천항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "횡간",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "횡간항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port_admin": "전라남도 완도군",
+        "arrival_other_homonym_port_admin": "전라남도 여수시",
+        "search_pair": "동천 → 횡간",
+        "route_info_display": "동천항(동천) → 횡간항(횡간·완도군)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_033",
+      "endpoints": [
+        {
+          "search_id": "ISLAND_PORT_DONGCHEON",
+          "search_name": "동천",
+          "facility_ids": [
+            "ISLAND_FERRY:DONGCHEON"
+          ],
+          "port_display": "동천항"
+        },
+        {
+          "search_id": "ISLAND_PORT_SANYANGJIN",
+          "search_name": "산양",
+          "facility_ids": [
+            "ISLAND_FERRY:SANYANGJIN"
+          ],
+          "port_display": "산양진항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_033",
+        "source_row_number": 865,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "동천",
+        "arrival_source_name": "산양",
+        "departure_port": "동천항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "arrival_port": "산양진항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "동천",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "departure_port_reference_candidates": [
+          "동천항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_search_name": "산양",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "산양진항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "동천 → 산양",
+        "route_info_display": "동천항(동천) → 산양진항(산양)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_034",
+      "endpoints": [
+        {
+          "search_id": "R063",
+          "search_name": "청산",
+          "facility_ids": [
+            "ISLAND_FERRY:DOCHEONG"
+          ],
+          "port_display": "도청항"
+        },
+        {
+          "search_id": "R070",
+          "search_name": "여서",
+          "facility_ids": [
+            "ISLAND_FERRY:YEOSEO"
+          ],
+          "port_display": "여서항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_034",
+        "source_row_number": 902,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "청산",
+        "arrival_source_name": "여서",
+        "departure_port": "도청항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "도청항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "여서항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": "https://docs.google.com/spreadsheets/d/17uoZt64WE_vbBdEyU3Vlc5xfjItV3e2n/edit",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "청산",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "여서",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_port_reference_candidates": [
+          "여서항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "search_pair": "청산 → 여서",
+        "route_info_display": "도청항(청산) → 여서항(여서)"
+      },
+      "source_file": "island_to_island_routes.json"
+    },
+    {
+      "route_id": "ISLAND_ISLAND_035",
+      "endpoints": [
+        {
+          "search_id": "R069",
+          "search_name": "금당",
+          "facility_ids": [
+            "ISLAND_FERRY:GAHAK"
+          ],
+          "port_display": "가학항"
+        },
+        {
+          "search_id": "R067",
+          "search_name": "금일",
+          "facility_ids": [
+            "ISLAND_FERRY:ILJEONG"
+          ],
+          "port_display": "일정항"
+        }
+      ],
+      "fare": null,
+      "source_record": {
+        "route_id": "ISLAND_ISLAND_035",
+        "source_row_number": 907,
+        "level_connection": "LV4_TO_LV4",
+        "departure_source_name": "금당",
+        "arrival_source_name": "금일",
+        "departure_port": "가학항",
+        "departure_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "departure_port_reference": null,
+        "departure_port_reference_candidates": [
+          "가학항"
+        ],
+        "departure_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "arrival_port": "일정항",
+        "arrival_port_match": "USER_APPROVED_REPRESENTATIVE_PORT_NAME",
+        "arrival_port_reference": null,
+        "arrival_port_reference_candidates": [
+          "일정항"
+        ],
+        "arrival_port_candidate_policy": "DISPLAY_REPRESENTATIVE_PORT",
+        "fare_krw": null,
+        "fare_status": "UNKNOWN_PRESERVED",
+        "source_type": "LEGACY_1688_LIST_NOT_KOREACHARTS_DIRECT_OBSERVATION",
+        "actual_nonstop_service_confirmed": false,
+        "registry_applied": false,
+        "operational_edge_created": false,
+        "departure_search_name": "금당",
+        "departure_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "arrival_search_name": "금일",
+        "arrival_port_name_source": "USER_SUPPLIED_AND_EXISTING_YBEZ_PORT_NAME_MAPPING",
+        "search_pair": "금당 → 금일",
+        "route_info_display": "가학항(금당) → 일정항(금일)"
+      },
+      "source_file": "island_to_island_routes.json"
+    }
+  ],
+  "location_review": []
+}

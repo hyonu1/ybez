@@ -1,0 +1,994 @@
+(() => {
+    "use strict";
+
+    const base = "./data/region_7/";
+    const typeLabels = {
+        BUS: "버스", FERRY: "여객선", AIR: "항공", RAIL: "철도", TRANSFER: "환승",
+        RURAL: "농어촌버스", LOCAL_LONG: "관내원거리", EXTERNAL_ACCESS: "관외접근",
+        UNCLASSIFIED_ACCESS: "접근(미분류)"
+    };
+    const modeForEdge = {
+        BUS: "BUS", RAIL: "RAIL",
+        "직행": "BUS", "시외버스": "BUS", "고속버스": "BUS", "농어촌": "RURAL", "농어촌/항구": "RURAL",
+        "선박": "FERRY", "항구": "FERRY", "항공": "AIR", "철도": "RAIL",
+        "관외접근": "EXTERNAL_ACCESS", "관내원거리": "LOCAL_LONG"
+    };
+    const key = (a, b) => a + "__" + b;
+    const isMoney = value => Number.isFinite(value) && value >= 0;
+    const facilityName = label => String(label || "").replace(/\s*\([^()]+\)\s*$/, "").trim();
+    const airportPrefix = "AIRPORT_IATA_";
+    let pendingData;
+    let facilityCatalog;
+    let displayAliases = new Map();
+
+    async function read(file) {
+        const response = await fetch(base + file, { cache: "no-store" });
+        if (!response.ok) throw new Error(file + " HTTP " + response.status);
+        return response.json();
+    }
+
+    function coordinates(db, id, edgeType, label) {
+        if (!id) return null;
+        const aliases = db.facilities.legacy_aliases?.[id];
+        const displayId = aliases && (aliases[edgeType] ||
+            (edgeType === "LOCAL_LONG" ? aliases["LOCAL_LONG:display_endpoint"] : null));
+        const isSplit = Boolean(aliases);
+        const facilityId = displayId || id;
+        const reviewed = db.coordinates.facility_coordinates?.[facilityId];
+        const facility = db.facilities.facilities[facilityId];
+        const fixed = db.registry.nodes?.[facilityId] || db.registry.display_points?.[facilityId];
+        const port = db.islands.ports?.[facilityId]?.original_port;
+        const master = isSplit && !displayId ? null : db.master.nodes[facilityId];
+        const node = facility && db.nodes.nodes[facility.node_id];
+        for (const source of [reviewed, facility, fixed, master, port]) {
+            const lat = source?.lat ?? source?.coordinate?.[0];
+            const lng = source?.lng ?? source?.lon ?? source?.coordinate?.[1];
+            if (Number.isFinite(lat) && Number.isFinite(lng)
+                && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat !== 0 || lng !== 0)) {
+                return { node_id: facilityId, administrative_node_id: node?.node_id,
+                    name: label, lat, lng, svg: reviewed?.xy || null };
+            }
+        }
+        return null;
+    }
+
+    function displayId(db, id, type) {
+        const aliases = db.facilities.legacy_aliases?.[id];
+        return aliases?.[type] ||
+            (type === "LOCAL_LONG" ? aliases?.["LOCAL_LONG:display_endpoint"] : null) || id;
+    }
+
+    const displayFareKey = (type, from, to) => type + "|" + key(from, to);
+    const routeTextKey = route => String(route || "").split(/\s*→\s*/)
+        .map(part => facilityName(part).replace(/\s+/g, "")).join("→");
+
+    function buildIndexes(db) {
+        const names = new Map();
+        const register = (name, id) => {
+            if (typeof name === "string" && name.trim() && id && !names.has(name.trim()))
+                names.set(name.trim(), id);
+        };
+        for (const [id, entity] of Object.entries(db.master.search_entities))
+            if (entity.search_visible) register(entity.label, id);
+        const origins = new Set();
+        for (const [pairId, record] of Object.entries(db.connected.routes)) {
+            const [a, b] = pairId.split("__");
+            origins.add(a);
+            register(record.origin, a);
+            register(record.destination, b);
+        }
+        for (const [id, item] of Object.entries(db.islands.search_entities)) {
+            register(item.label || item.search_name, item.search_id || id);
+        }
+
+        for (const [id, entity] of Object.entries(db.master.search_entities)) {
+            if (!entity.search_visible) continue;
+            for (const alias of entity.display_aliases || []) register(alias, id);
+        }
+
+        const edges = new Map();
+        for (const edge of db.edges) {
+            const k = key(edge.from_facility_id, edge.to_facility_id);
+            if (!edges.has(k)) edges.set(k, []);
+            edges.get(k).push(edge);
+        }
+
+        const islandPairs = new Map();
+        for (const route of db.islands.routes) {
+            const [from, to] = route.endpoints;
+            register(from.search_name, from.search_id);
+            register(to.search_name, to.search_id);
+            islandPairs.set(key(from.search_id, to.search_id), route);
+        }
+        const references = new Map();
+        displayAliases = new Map();
+        for (const entry of db.display.reference_fares) {
+            references.set(displayFareKey(entry.type, entry.from, entry.to), entry);
+            for (const alias of entry.aliases || []) {
+                displayAliases.set(entry.type + "|" + routeTextKey(alias), entry);
+            }
+        }
+        const representativesBySearch = new Map();
+        const localBusSearchIds = new Set(db.master.route_sim_origin_scope?.lv4_origins || []);
+        const localBusCandidates = new Map();
+        const addLocalBusRepresentative = (searchId, facilityId) => {
+            if (!localBusSearchIds.has(searchId) || db.facilities.facilities[facilityId]?.mode !== "BUS") return;
+            if (!localBusCandidates.has(searchId)) localBusCandidates.set(searchId, new Set());
+            localBusCandidates.get(searchId).add(facilityId);
+        };
+        for (const node of Object.values(db.nodes.nodes)) {
+            for (const { search_id: searchId, facility_id: facilityId } of node.representatives || []) {
+                const name = db.facilities.facilities[facilityId]?.name;
+                if (!name) continue;
+                if (!representativesBySearch.has(searchId)) representativesBySearch.set(searchId, new Set());
+                representativesBySearch.get(searchId).add(name);
+                if (node.mode === "BUS") addLocalBusRepresentative(searchId, facilityId);
+            }
+        }
+        const declaredLocalBusIds = new Set(localBusCandidates.keys());
+        for (const review of db.registry.location_review || []) {
+            if (review.mode !== "BUS") continue;
+            for (const searchId of review.representative_for || []) {
+                if (!declaredLocalBusIds.has(searchId)) addLocalBusRepresentative(searchId, review.facility_id);
+            }
+        }
+        const localBusRepresentatives = new Map();
+        for (const [searchId, ids] of localBusCandidates) {
+            if (ids.size === 1) localBusRepresentatives.set(searchId, ids.values().next().value);
+        }
+        const islandParents = new Map(Object.keys(db.master.island_rules)
+            .map(id => [id, db.master.search_entities[id]])
+            .filter(([, entity]) => entity?.parent_role_id && entity.geo_macro === "전남광주")
+            .map(([id, entity]) => [id, entity.parent_role_id]));
+        // Display uses the same registry and resolved facility IDs as the loaded route.
+        facilityCatalog = Object.freeze({facilities:db.facilities.facilities, nodes:db.nodes.nodes,
+            routes:db.connected.routes, display:db.display, islandRoutes:db.islands.routes, masterNodes:db.master.nodes, searchNames:names.keys.bind(names), resolveId:(id,type) => displayId(db,id,type)});
+        return { names, edges, islandPairs, origins, references, representativesBySearch,
+            islandParents, localBusSearchIds, localBusRepresentatives, countyByFacility: new Map() };
+    }
+
+    function load() {
+        if (!pendingData) {
+            pendingData = Promise.all([
+                read("connected_7.json"), read("edge_7.json"), read("island_to_island_routes.json"),
+                read("sim_master.json"), read("nodes_7.json"), read("facilities.json"),
+                read("map_coordinates.json"), read("fix04_facility_registry.json"),
+                read("air_reference.json").catch(() => null), read("edge_display.json")
+            ]).then(([connected, edges, islands, master, nodes, facilities, coordinates, registry, air, display]) => {
+                const db = { connected, edges, islands, master, nodes, facilities, coordinates, registry, air, display };
+                return Object.assign(db, buildIndexes(db));
+            }).catch(error => {
+                pendingData = null;
+                throw error;
+            });
+        }
+        return pendingData;
+    }
+
+    function edgeReferences(db, leg) {
+        const candidates = db.edges.get(key(leg.from_node_id, leg.to_node_id)) || [];
+        const evidence = leg.fare_provenance?.source_evidence_ids || leg.source_context?.source_evidence_ids || [];
+        const matched = candidates.filter(edge =>
+            leg.route_ref === edge.edge_id || evidence.includes(edge.evidence_id));
+        if (matched.length) return matched.map(edge => edge.edge_id);
+        const byMode = candidates.filter(edge => modeForEdge[edge.type] === leg.edge_type);
+        return byMode.length === 1 ? [byMode[0].edge_id] : [];
+    }
+
+    const provinceNames = [
+        ["전남", /^(?:전남광주통합특별시|전라남도|전남)/],
+        ["전북", /^(?:전북특별자치도|전라북도|전북)/],
+        ["충남", /^(?:충청남도|충남)/], ["충북", /^(?:충청북도|충북)/],
+        ["경남", /^(?:경상남도|경남)/], ["경북", /^(?:경상북도|경북)/],
+        ["경기", /^경기(?:도)?/], ["강원", /^강원(?:특별자치도|도)?/],
+        ["제주", /^제주(?:특별자치도|도)?/],
+        ["서울", /^서울(?:특별시)?/], ["부산", /^부산(?:광역시)?/],
+        ["대구", /^대구(?:광역시)?/], ["인천", /^인천(?:광역시)?/],
+        ["광주", /^광주(?:광역시)?/], ["대전", /^대전(?:광역시)?/],
+        ["울산", /^울산(?:광역시)?/], ["세종", /^세종(?:특별자치시)?/]
+    ];
+    const metros = new Set(["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종"]);
+    function countyKey(province, locality) {
+        const text = String(province || "").trim();
+        const match = provinceNames.find(([, pattern]) => pattern.test(text));
+        if (!match) return null;
+        const [area, pattern] = match;
+        const city = String(locality || text.replace(pattern, "")).trim().split(/(?<=[시군])\s/)[0]
+            .replace(/\s/g, "").replace(/[시군]$/, "");
+        if (metros.has(area) && (!city || city === area || city.endsWith("구")))
+            return area;
+        return city ? area + "|" + city : null;
+    }
+
+    function county(db, id) {
+        if (!id) return null;
+        if (!db.countyByFacility.has(id)) {
+            const facility = db.facilities.facilities[id];
+            const node = db.nodes.nodes[facility?.node_id];
+            const area = db.master.nodes[id]?.admin_area;
+            db.countyByFacility.set(id, countyKey(area) || countyKey(node?.province, node?.municipality));
+        }
+        return db.countyByFacility.get(id);
+    }
+
+    function reverseLeg(leg) {
+        return { ...leg, from_node_id: leg.to_node_id, to_node_id: leg.from_node_id,
+            from_label: leg.to_label, to_label: leg.from_label,
+            from_search_id: leg.to_search_id, to_search_id: leg.from_search_id };
+    }
+
+    const islandReverseTypes = new Set(["BUS", "TRANSFER", "RURAL", "FERRY", "AIR",
+        "EXTERNAL_ACCESS", "LOCAL_LONG", "UNCLASSIFIED_ACCESS"]);
+    function reverseIsSupported(choice, islandComposition = false) {
+        const legs = choice?.semantic_legs || [];
+        return legs.length > 0 && legs.every(leg => islandComposition
+            ? islandReverseTypes.has(leg.edge_type)
+            : (leg.edge_type === "BUS" || leg.edge_type === "TRANSFER") && leg.settle_bucket === "MAIN_FARE");
+    }
+
+    const providerLabels = {
+        tmoney: "티머니", tmoneygo: "티머니GO", bustago: "버스타고",
+        kobus: "코버스", korail: "코레일"
+    };
+
+    function fareProviders(providers) {
+        return [...new Set((providers || []).filter(value => typeof value === "string")
+            .map(value => value.trim()).filter(Boolean)
+            .map(value => providerLabels[value.toLowerCase()] || value))];
+    }
+
+    function legSources(leg, providers) {
+        if (providers.length) return providers;
+        if (leg.source === "Route_Sim 사용자 지정 접근축") return ["Route_Sim"];
+        const evidenceIds = [
+            ...(leg.fare_provenance?.source_evidence_ids || []),
+            ...(leg.source_context?.source_evidence_ids || [])
+        ];
+        const evidenceProviders = fareProviders(evidenceIds
+            .map(id => String(id).split("_")[0].toLowerCase())
+            .filter(id => Object.hasOwn(providerLabels, id)));
+        if (evidenceProviders.length) return evidenceProviders;
+        if (leg.edge_type === "TRANSFER" && leg.policy_ref === "YBEZ_HUB_TRANSFER")
+            return ["여비이지 환승 기준"];
+        const names = [];
+        for (const source of String(leg.source || "").split(/\s*(?:\||·)\s*/)) {
+            if (/^https?:\/\/bus\.jeju\.go\.kr\//i.test(source)) names.push("제주버스정보");
+            else if (/^https?:\/\/(?:www\.)?komsa\.or\.kr\//i.test(source)) names.push("한국해양교통안전공단");
+            else if (/^(?:공공데이터포털|경기도청|여수시|완도군|신안군|영광군|진도군|고흥군|목포연안여객선터미널|울릉크루즈|한국해운조합|한국해양교통안전공단|남해고속)(?=\s|$)/.test(source)) names.push(source);
+        }
+        return [...new Set(names)];
+    }
+
+    function routePlaces(db, labels, segments, origin, destination) {
+        const canonical = value => {
+            const id = db.names.get(value);
+            return id ? (db.master.search_entities[id]?.label || db.islands.search_entities[id]?.label || value) : null;
+        };
+        const fromLabel = label => {
+            const text = String(label || "").trim();
+            const group = text.match(/\(([^()]+)\)$/)?.[1];
+            const area = facilityName(text).replace(/(?:(?:종합|공용|공영|고속|시외|여객|국제)*(?:버스)?터미널|정류장|정류소|선착장|(?:국제)?공항|항|역)$/, "");
+            return canonical(text) || (group && (canonical(group) || (/^[가-힣]+[읍면동리]$/.test(group) ? group : null)))
+                || canonical(area);
+        };
+        const fromNode = id => {
+            const master = db.master.nodes[id];
+            const facility = db.facilities.facilities[id];
+            const node = facility && db.nodes.nodes[facility.node_id];
+            const area = String(master?.admin_area || "");
+            const district = area.replace(/^(?:서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|경기도|강원도|전라남도|전라북도|충청남도|충청북도|경상남도|경상북도|제주특별자치도|경기|충북|충남|전북|전남|경북|경남|강원|제주)\s*/, "");
+            const emd = String(node?.emd || "");
+            const municipality = String(node?.municipality || "");
+            const province = String(node?.province || "").replace(/(?:특별시|광역시|특별자치시|특별자치도)$/, "");
+            const city = municipality.match(/^(.+)시(?:\s+.+)?$/)?.[1];
+            const knownMetro = /^(서울|부산|대구|인천|광주|대전|울산|세종|제주)$/.test(province);
+            return fromLabel(master?.display_name) || canonical(emd) || canonical(emd.replace(/[읍면동]$/, ""))
+                || canonical(municipality) || canonical(city) || canonical(municipality.replace(/군$/, ""))
+                || canonical(area) || canonical(district) || (knownMetro ? canonical(province) : null);
+        };
+        const indexed = new Map();
+        const endpoints = segments.flatMap(leg => [
+            { label: leg.terminalFrom, node: leg.connected_from_node_id, leg, property: "fromPlace" },
+            { label: leg.terminalTo, node: leg.connected_to_node_id, leg, property: "toPlace" }
+        ]);
+        for (const {label} of endpoints) {
+            const name = fromLabel(label);
+            if (name && !indexed.has(facilityName(label))) indexed.set(facilityName(label), name);
+        }
+        const originPlace = canonical(origin) || origin;
+        const destinationPlace = canonical(destination) || destination;
+        endpoints.forEach(({label, node, leg, property}, i) => {
+            const endPlace = i === 0 ? originPlace : (i === endpoints.length - 1 ? destinationPlace : null);
+            const name = (endPlace === "남악" ? endPlace : null) || fromLabel(label)
+                || indexed.get(facilityName(label)) || endPlace || fromNode(node);
+            leg[property] = name || null;
+            if (name && !indexed.has(facilityName(label))) indexed.set(facilityName(label), name);
+        });
+        const names = labels.length ? labels.map((label, i) => {
+            const terminalPlace = i === 0 ? originPlace : (i === labels.length - 1 ? destinationPlace : null);
+            return (terminalPlace === "남악" ? terminalPlace : null) || fromLabel(label)
+                || indexed.get(facilityName(label)) || terminalPlace;
+        }) : [originPlace, destinationPlace];
+        return names.map(name => name || "—").filter((name, i, list) => i === 0 || name !== list[i - 1]);
+    }
+
+    function mapSegmentsForRoute(db, segments, recordKey, combinedFare, reverse) {
+        if (combinedFare && segments.length > 1) {
+            const first = segments[0], last = segments.at(-1);
+            return [{ ...first, to_node_id: last.to_node_id, toCoordinate: last.toCoordinate, toPlace: last.toPlace }];
+        }
+        if (reverse) return segments;
+        if (recordKey === "R050__ISLAND_JN_03") {
+            const ferry = segments.find(segment => segment.edge_type === "FERRY"
+                && segment.connected_from_node_id === "ISLAND_FERRY:EORANJIN");
+            if (ferry?.fromCoordinate) {
+                // The collected access fare uses the Sanjeong stop. The map uses the named harbor.
+                return segments.map(segment => segment.edge_type === "LOCAL_LONG"
+                    && segment.connected_to_node_id === "NODE_0629" && facilityName(segment.terminalTo) === "어란진항"
+                    ? { ...segment, toCoordinate: ferry.fromCoordinate, toPlace: ferry.fromPlace }
+                    : segment);
+            }
+        }
+        if (recordKey === "R022__R034") {
+            const jido = coordinates(db, "NODE_0186", "RURAL", "지도터미널");
+            if (jido) return segments.flatMap(segment => segment.edge_type === "RURAL"
+                && segment.displayRoute?.split(" → ").includes("지도터미널") && segment.fromCoordinate && segment.toCoordinate
+                ? [{ ...segment, toCoordinate: jido, toPlace: "지도" },
+                    { ...segment, fromCoordinate: jido, fromPlace: "지도" }]
+                : [segment]);
+        }
+        return segments;
+    }
+
+    function airReferenceFare(db, leg) {
+        const { connected_from_node_id: fromId, connected_to_node_id: toId } = leg;
+        if (!fromId?.startsWith(airportPrefix) || !toId?.startsWith(airportPrefix)) return null;
+        const from = fromId.slice(airportPrefix.length), to = toId.slice(airportPrefix.length);
+        const reference = db.air?.routes?.find(route => route.origin_iata === from && route.destination_iata === to
+            && route.reference_only === true && route.settlement === "USER_INPUT");
+        return isMoney(reference?.reference_fare) ? reference.reference_fare : null;
+    }
+
+    const busGradePairs = [["고속일반", "고속우등"], ["시외일반", "시외우등"]];
+
+    function gradeChoice(leg, index) {
+        const label = leg.default_option_label || leg.fare_class;
+        const family = busGradePairs.find(pair => pair.includes(label));
+        if (!family) return null;
+        const defaultGrade = label === family[0] ? "gen" : "pre";
+        const otherIndex = defaultGrade === "gen" ? 1 : 0;
+        const options = (leg.fare_options || []).filter(option => isMoney(option.amount) && option.amount > 0);
+        // Keep the saved choice and prefer its paired grade in the existing option order.
+        const other = options.find(option => option.label === family[otherIndex]) ||
+            options.find(option => busGradePairs.some(pair => option.label === pair[otherIndex]));
+        if (!other) return null;
+        const selected = { label, amount: leg.amount, providers: leg.fare_provenance?.providers };
+        const gen = defaultGrade === "gen" ? selected : other;
+        const pre = defaultGrade === "pre" ? selected : other;
+        return {
+            segmentIndex: index, from: leg.from_label, to: leg.to_label, defaultGrade,
+            gen: gen.amount, pre: pre.amount, genLabel: gen.label, preLabel: pre.label,
+            genProviders: fareProviders(gen.providers), preProviders: fareProviders(pre.providers),
+            sourceLabel: leg.source || "Connected"
+        };
+    }
+
+    function countedLeg(leg, seen) {
+        if (leg.autosum_allowed !== true || !isMoney(leg.amount) || leg.edge_type === "FERRY" ||
+            leg.amount_role === "REFERENCE_ONLY" || leg.amount_role === "REVIEW_REFERENCE") return false;
+        const from = leg.from_node_id || leg.from_label;
+        const to = leg.to_node_id || leg.to_label;
+        const legKey = from && to ? key(from, to) : leg.leg_id;
+        if (legKey && seen.has(legKey)) return false;
+        if (legKey) seen.add(legKey);
+        return true;
+    }
+
+    function storedDistance(leg) {
+        const distance = leg.edge_type === "EXTERNAL_ACCESS"
+            ? leg.policy_straight_distance_km
+            : leg.distance_km ?? leg.source_context?.distance_km;
+        return Number.isFinite(distance) && distance >= 0 ? distance : null;
+    }
+
+    function jejuLocalAccess(leg) {
+        return leg.edge_type === "BUS" && leg.amount_role === "VERIFIED_LOCAL_ACCESS"
+            && leg.transport_mode === "LOCAL_BUS" && leg.leg_role === "LAND_ACCESS"
+            && leg.settle_bucket === "ACCESS_FARE";
+    }
+
+    function accessDestination(db, leg) {
+        if (leg.edge_type !== "EXTERNAL_ACCESS" || leg.fare_rule !== "USER_INPUT") return null;
+        const id = leg.to_node_id || leg.policy_distance_target_node;
+        const search = db.master.search_entities[leg.to_search_id];
+        const savedTerminal = search?.destination_terminal;
+        const savedName = db.facilities.facilities[id]?.name || db.master.nodes[id]?.display_name
+            || (typeof savedTerminal === "string" ? savedTerminal : savedTerminal?.name);
+        if (savedName && (id || savedName !== leg.to_label)) return savedName;
+
+        const representativeNames = db.representativesBySearch.get(leg.to_search_id);
+        if (representativeNames?.size === 1) return representativeNames.values().next().value;
+        return db.display.access_destinations?.[leg.to_search_id]?.name || leg.to_label;
+    }
+
+    function toSegment(db, leg, originalLeg, reverse, counted) {
+        const kind = ({ FERRY: "ferry", AIR: "air", RAIL: "rail", TRANSFER: "hub_transfer", BUS: "bus" })[leg.edge_type] || "access";
+        const amount = leg.edge_type !== "FERRY" && isMoney(leg.amount) ? leg.amount : null;
+        const actualExpense = leg.edge_type === "FERRY" || leg.actual_expense_input_required === true || leg.fare_rule === "USER_INPUT";
+        const isReference = !counted && leg.edge_type !== "FERRY" && isMoney(leg.reference_amount ?? leg.amount);
+        const fromId = displayId(db, leg.from_node_id, leg.edge_type);
+        // Some saved access legs have a separate policy target. Use its point only
+        // when a facility registry record verifies that exact destination.
+        const policyTarget = leg.edge_type === "EXTERNAL_ACCESS" ? leg.policy_distance_target_node : null;
+        const verifiedTarget = db.facilities.facilities[policyTarget]?.location_status === "REGISTRY_VERIFIED"
+            ? policyTarget : null;
+        const toNode = leg.to_node_id || verifiedTarget;
+        const toId = displayId(db, toNode, leg.edge_type);
+        const fromCoordinate = coordinates(db, leg.from_node_id, leg.edge_type, leg.from_label);
+        const mappedTarget = leg.edge_type === "EXTERNAL_ACCESS"
+            ? db.coordinates.external_access_targets?.[leg.to_search_id] : null;
+        const toCoordinate = coordinates(db, toNode || mappedTarget, leg.edge_type, leg.to_label);
+        const fareKind = typeLabels[leg.edge_type] || leg.edge_type;
+        const source = leg.source || "Connected";
+        const recordedProviders = fareProviders(leg.fare_provenance?.providers);
+        const providers = recordedProviders.length ? recordedProviders
+            : (Object.hasOwn(providerLabels, source.toLowerCase()) ? fareProviders([source]) : []);
+        const savedReferenceFare = leg.reference_amount ?? leg.amount;
+        return {
+            from: leg.from_label, to: leg.to_label, terminalFrom: leg.from_label, terminalTo: leg.to_label,
+            from_node: fromId, to_node: toId, from_node_id: fromId, to_node_id: toId,
+            connected_from_node_id: leg.from_node_id, connected_to_node_id: leg.to_node_id,
+            fromCoordinate, toCoordinate, leg_id: leg.leg_id, route_ref: leg.route_ref,
+            edge_ids: edgeReferences(db, originalLeg), edge_type: leg.edge_type, fare_rule: leg.fare_rule,
+            transport_mode: leg.transport_mode,
+            settle_bucket: leg.settle_bucket, kind,
+            segment_type: kind === "hub_transfer" ? kind : leg.edge_type === "FERRY" ? "ferry" : "fare",
+            fare: amount, gen: amount, pre: amount, fare_counted: counted,
+            fareClass: leg.fare_class, fareType: leg.fare_class || fareKind,
+            grade: leg.canonical_grade, gradeSelectable: false, referenceReverse: reverse,
+            actual_expense_input_required: actualExpense,
+            distanceKm: storedDistance(leg),
+            distanceRequired: !["BUS", "AIR", "RAIL"].includes(leg.edge_type) || jejuLocalAccess(leg),
+            jejuLocalAccess: jejuLocalAccess(leg),
+            externalReview: leg.edge_type === "EXTERNAL_ACCESS" && leg.fare_rule === "USER_INPUT",
+            recommendationFare: isMoney(leg.policy_recommendation_krw) ? leg.policy_recommendation_krw : null,
+            accessDestination: accessDestination(db, leg),
+            referenceFare: isReference ? savedReferenceFare : null,
+            savedReferenceFare: isMoney(savedReferenceFare) ? savedReferenceFare : null,
+            freeWandoRural: leg.fare_basis === "FARE_WANDO_RURAL_FREE_ALL",
+            countyResidentFare: isMoney(leg.county_resident_amount) ? leg.county_resident_amount : null,
+            displaySources: legSources(leg, providers),
+            edgeLabel: leg.amount_role === "OBSERVED_BUS_FARE" ? "버스" : fareKind,
+            evidence: leg.fare_provenance?.source_evidence_ids || [],
+            source, sourceLabel: source,
+            providers,
+            note: isReference ? fareKind + " 참고 운임" : (actualExpense ? fareKind + " 실비 입력" : null)
+        };
+    }
+
+    function reverseDisplaySegment(segment) {
+        return {
+            ...segment,
+            from: segment.to, to: segment.from,
+            terminalFrom: segment.terminalTo, terminalTo: segment.terminalFrom,
+            from_node: segment.to_node, to_node: segment.from_node,
+            from_node_id: segment.to_node_id, to_node_id: segment.from_node_id,
+            connected_from_node_id: segment.connected_to_node_id,
+            connected_to_node_id: segment.connected_from_node_id,
+            fromCoordinate: segment.toCoordinate, toCoordinate: segment.fromCoordinate,
+            accessDestination: segment.externalReview ? segment.terminalFrom : segment.accessDestination
+        };
+    }
+
+    const bridgeGroups = [
+        ["노화", "보길"], ["장산", "하의"], ["자은", "암태", "팔금", "안좌"],
+        ["완도", "군외", "신지", "고금", "약산"]
+    ];
+
+    function localAccessControl(db, leg, origin, destination) {
+        if (!["UNCLASSIFIED_ACCESS", "LOCAL_LONG", "RURAL"].includes(leg.edge_type)) return null;
+        if (leg.edge_type === "RURAL" && leg.savedReferenceFare === 0 && leg.freeWandoRural)
+            return { mode: "none" };
+        const start = leg.connected_from_node_id;
+        const end = leg.connected_to_node_id;
+        const admin = id => db.nodes.nodes[db.facilities.facilities[id]?.node_id];
+        const left = admin(start), right = admin(end);
+        const price = db.display.registered_local_fares?.[key(start, end)]?.fare;
+        const sameCounty = left?.municipality && right?.municipality
+            ? left.municipality === right.municipality && countyKey(left.province, left.municipality) === countyKey(right.province, right.municipality)
+            : county(db, start) && county(db, start) === county(db, end);
+        if (!sameCounty && !price) return null;
+        const district = value => String(value || "").replace(/[읍면]$/, "");
+        const bridged = bridgeGroups.some(group => (group.includes(origin) || group.includes(destination))
+            && group.includes(district(left?.emd)) && group.includes(district(right?.emd))
+            && left.emd !== right.emd);
+        if (bridged) return { mode: "none" };
+        const saved = leg.savedReferenceFare;
+        const fare = saved > 0 ? saved : leg.edge_type === "UNCLASSIFIED_ACCESS" ? price : null;
+        if (!(fare > 0)) return { mode: "none" };
+        return leg.edge_type === "RURAL" ? null : { mode: "box", fare };
+    }
+
+    function materialize(db, choice, origin, destination, reverse, recordKey, grade, alternates, parts) {
+        const savedLegs = choice.semantic_legs || [];
+        const ordered = parts
+            ? parts.flatMap(part => (part.reverse ? [...part.choice.semantic_legs].reverse() : part.choice.semantic_legs)
+                .map(original => ({ original, backward: part.reverse })))
+            : (reverse ? [...savedLegs].reverse() : savedLegs).map(original => ({ original, backward: reverse }));
+        const seen = new Set();
+        const gradeChoiceSegments = [];
+        const areaSegments = ordered.map(({ original, backward }, index) => {
+            const leg = backward ? reverseLeg(original) : original;
+            const counted = countedLeg(leg, seen);
+            const pair = counted ? gradeChoice(leg, index) : null;
+            if (pair) gradeChoiceSegments.push(pair);
+            if (parts && backward) return reverseDisplaySegment(toSegment(db, original, original, true, counted));
+            return toSegment(db, leg, original, backward, counted);
+        });
+        const charged = areaSegments.filter(segment => segment.fare_counted);
+        const oneWayFare = charged.length ? charged.reduce((sum, segment) => sum + segment.fare, 0) : null;
+        const firstPair = gradeChoiceSegments[0];
+        const gradeSegmentOverride = firstPair ? {
+            ...firstPair,
+            gen: oneWayFare + gradeChoiceSegments.reduce((sum, seg) => sum + seg.gen - areaSegments[seg.segmentIndex].fare, 0),
+            pre: oneWayFare + gradeChoiceSegments.reduce((sum, seg) => sum + seg.pre - areaSegments[seg.segmentIndex].fare, 0),
+            segmentGen: firstPair.gen, segmentPre: firstPair.pre,
+            areaPairKey: reverse ? key(destination, origin) + "|reverse" : recordKey,
+            fixedExtra: 0, r5WholeRouteGradeTotal: true, gradeChoiceSegments
+        } : null;
+        const path = reverse ? [...(choice.node_path || [])].reverse() : (choice.node_path || []);
+        const savedLabels = choice.final_path || [];
+        const labels = reverse ? [...savedLabels].reverse() : savedLabels;
+        const terminal = labels.join(" → ") || origin + " → " + destination;
+        const lastFacility = areaSegments.at(-1)?.terminalTo;
+        const displayedTerminal = lastFacility && labels.at(-1) === destination
+            ? [...labels.slice(0, -1), lastFacility].join(" → ") : terminal;
+        for (const segment of areaSegments) {
+            if (segment.edge_type !== "RURAL") continue;
+            const from = labels.indexOf(segment.terminalFrom);
+            const to = labels.indexOf(segment.terminalTo, from + 1);
+            if (from >= 0 && to > from) segment.displayRoute = labels.slice(from, to + 1).join(" → ");
+        }
+        const localQuery = [origin, destination].every(name =>
+            db.master.search_entities[db.names.get(name)]?.geo_macro === "전남광주");
+        if (localQuery) {
+            for (const leg of areaSegments) {
+                const control = localAccessControl(db, leg, origin, destination);
+                if (control) leg.localAccessControl = control;
+            }
+        }
+        const combinedFare = recordKey === "R050__R023" && !reverse;
+        const placeNames = routePlaces(db, labels, areaSegments, origin, destination);
+        if (combinedFare) placeNames.splice(1, placeNames.length - 2);
+        for (const leg of areaSegments) {
+            const originalDirection = parts && leg.referenceReverse
+                ? { connected_from_node_id: leg.connected_to_node_id, connected_to_node_id: leg.connected_from_node_id }
+                : leg;
+            if (leg.edge_type === "AIR" && leg.savedReferenceFare == null)
+                leg.displayReferenceFare = airReferenceFare(db, originalDirection);
+            const reference = db.references.get(displayFareKey(leg.edge_type,
+                originalDirection.connected_from_node_id, originalDirection.connected_to_node_id));
+            if (reference) leg.displayReferenceValues = reference.referenceValues;
+        }
+        // Keep the carrier evidence on the map copy only. Fare rows keep their saved source and type.
+        const mapLegs = areaSegments.map((segment, index) => {
+            const { original } = ordered[index];
+            if (original.edge_type !== "EXTERNAL_ACCESS" || original.amount_role !== "OBSERVED_BUS_FARE") return segment;
+            const ids = [...(original.source_context?.source_evidence_ids || []),
+                ...(original.fare_provenance?.source_evidence_ids || [])];
+            return ids.some(id => /^(tmoney|bustago)_.+/i.test(id))
+                ? { ...segment, observedBusFareEvidence: true } : segment;
+        });
+        let legOffset = 0;
+        const mapSegments = parts ? parts.flatMap(part => {
+            const end = legOffset + part.choice.semantic_legs.length;
+            const partSegments = mapLegs.slice(legOffset, end);
+            legOffset = end;
+            return mapSegmentsForRoute(db, partSegments, part.key, part.key === "R050__R023" && !part.reverse, part.reverse);
+        }) : mapSegmentsForRoute(db, mapLegs, recordKey, combinedFare, reverse);
+        const main = charged.map(segment => ({
+            ...segment, kind: "main", side: "main", included_in_main_fare: true,
+            segment_key: segment.leg_id || key(segment.from_node_id, segment.to_node_id)
+        }));
+        const missingMapNodes = [...new Set(mapSegments.flatMap(segment => [
+            !segment.fromCoordinate && segment.from_node_id, !segment.toCoordinate && segment.to_node_id
+        ]).filter(Boolean))];
+        return {
+            routeLabel: terminal, mainRouteLabel: terminal, displayRouteLabel: displayedTerminal,
+            terminalRouteLabel: terminal, dr: terminal, origin, dest: destination,
+            placeNames, placeRouteLabel: placeNames.join("-"), mapSegments, combinedFare,
+            userOrigin: origin, userDest: destination, via: null, areaRoute: true,
+            cost: oneWayFare, gen: oneWayFare, pre: null, partialRoute: false,
+            needsManualFare: oneWayFare === null,
+            manualFareLabel: oneWayFare === null ? (areaSegments.some(seg => seg.referenceFare !== null) ? "참고 운임" : "실비 입력") : null,
+            gradeSelectable: !!gradeSegmentOverride, gradeSegmentOverride, runtimeFareOverride: null,
+            fareAuthority: "connected_7.json", fareExcludesFerry: true, areaSegments,
+            sources: [...new Set(areaSegments.map(segment => segment.source))],
+            fare_components: { main, transfer: [], access: [], port_access: [] },
+            ybezAccessPlan: null, ybezAccessPlans: [], islandLegs: [],
+            connectedChoice: "PRIMARY", connectedAlternates: alternates,
+            __ybezConnectedDirect: { key: recordKey, reverse, missingMapNodes, ...(parts ? {
+                composition: parts.map(part => ({ key: part.key, reverse: part.reverse }))
+            } : {}) },
+            __connectedRuntime: {
+                version: "connected-direct-index-1", scopeId: 7, origin, destination,
+                routeKey: choice.route_key, nodePath: path, currentFare: oneWayFare, gradePreference: grade,
+                choice: "PRIMARY", alternateCount: alternates.length
+            }
+        };
+    }
+
+    function islandResult(db, route, origin, destination, recordKey, grade) {
+        const [from, to] = route.endpoints;
+        const ids = [from.facility_ids[0], to.facility_ids[0]];
+        const labels = [from.port_display || from.search_name, to.port_display || to.search_name];
+        const amount = isMoney(route.fare) ? route.fare : null;
+        const result = materialize(db, {
+            route_key: route.route_id, node_path: ids, final_path: labels, fare_snapshot: amount,
+            semantic_legs: [{
+                leg_id: route.route_id, from_node_id: ids[0], to_node_id: ids[1],
+                from_label: labels[0], to_label: labels[1], edge_type: "FERRY", settle_bucket: "OTHER_TRANSPORT",
+                fare_rule: "USER_INPUT", amount, source: "island_to_island_routes.json", autosum_allowed: false
+            }]
+        }, origin, destination, false, recordKey, grade, []);
+        return { ...result, fareAuthority: "island_to_island_routes.json" };
+    }
+
+    function storedPart(db, from, to, allowReverse) {
+        const forward = key(from, to);
+        const exact = db.connected.routes[forward];
+        if (exact) return exact.status === "APPROVED" && exact.primary
+            ? { key: forward, choice: exact.primary, reverse: false, alternates: exact.alternates }
+            : null;
+
+        const backward = key(to, from);
+        const opposite = db.connected.routes[backward];
+        return allowReverse && opposite?.status === "APPROVED" && reverseIsSupported(opposite.primary, true)
+            ? { key: backward, choice: opposite.primary, reverse: true, alternates: opposite.alternates }
+            : null;
+    }
+
+    function checkContinuity(db, parts) {
+        const issues = [];
+        const legs = parts.flatMap(part => part.reverse
+            ? [...part.choice.semantic_legs].reverse().map(reverseLeg)
+            : part.choice.semantic_legs);
+        for (let i = 1; i < legs.length; i++) {
+            const left = legs[i - 1];
+            const right = legs[i];
+            const to = left.to_node_id || left.policy_distance_target_node;
+            const from = right.from_node_id || right.policy_distance_target_node;
+            if (to && to === from) continue;
+            if (left.to_search_id && left.to_search_id === right.from_search_id) continue;
+            const toCounty = county(db, to);
+            const fromCounty = county(db, from);
+            if (toCounty && toCounty === fromCounty) continue;
+            issues.push({ to, from, toLabel: left.to_label, fromLabel: right.from_label,
+                toCounty, fromCounty, before: left.leg_id, after: right.leg_id });
+        }
+        return issues;
+    }
+
+    function joinPaths(parts, field) {
+        const result = [];
+        for (const { choice, reverse } of parts) {
+            const saved = choice[field] || [];
+            const path = reverse ? [...saved].reverse() : saved;
+            result.push(...path.slice(result.length && result.at(-1) === path[0] ? 1 : 0));
+        }
+        return result;
+    }
+
+    function materializeComposition(db, parts, origin, destination, recordKey, grade, alternates = []) {
+        const choice = {
+            route_key: recordKey + "|" + parts.map(p => (p.reverse ? "-" : "+") + p.choice.route_key).join("|"),
+            node_path: joinPaths(parts, "node_path"),
+            final_path: joinPaths(parts, "final_path")
+        };
+        return materialize(db, choice, origin, destination, false, recordKey, grade, alternates, parts);
+    }
+
+    function composeIslandRoute(db, from, to, origin, destination, grade) {
+        const recordKey = key(from, to);
+        const unsupported = (reason, issues) => ({ status: "unsupported", key: recordKey, reason, issues });
+        if (!from || !to) return unsupported("unknown_endpoint");
+        if (from === to) return unsupported("same_endpoint");
+
+        const fromParent = db.islandParents.get(from);
+        const toParent = db.islandParents.get(to);
+        const start = fromParent || from;
+        const end = toParent || to;
+        const prefix = fromParent ? storedPart(db, fromParent, from, false) : null;
+        const suffix = toParent ? storedPart(db, toParent, to, false) : null;
+        const trunk = start === end ? null : storedPart(db, start, end, true);
+        if ((fromParent && !prefix) || (toParent && !suffix)) return unsupported("missing_island_key");
+        if (prefix && !reverseIsSupported(prefix.choice, true)) return unsupported("island_reverse_unsupported");
+        if (start !== end && !trunk) return unsupported("missing_parent_key");
+
+        const left = prefix ? { ...prefix, reverse: true } : null;
+        const parts = [left, trunk, suffix].filter(Boolean);
+        const issues = checkContinuity(db, parts);
+        if (issues.length) return unsupported("facility_discontinuity", issues);
+
+        const alternates = [];
+        const rejectedAlternates = [];
+        // Keep the saved island connections while checking each saved main-route alternative.
+        for (const choice of trunk?.alternates || []) {
+            const candidate = { key: trunk.key, routeKey: choice.route_key };
+            if (trunk.reverse && !reverseIsSupported(choice, true)) {
+                rejectedAlternates.push({ ...candidate, reason: "alternate_reverse_unsupported" });
+                continue;
+            }
+            const alternateParts = [left, { ...trunk, choice }, suffix].filter(Boolean);
+            const gaps = checkContinuity(db, alternateParts);
+            if (gaps.length) {
+                rejectedAlternates.push({ ...candidate, reason: "alternate_facility_discontinuity", issues: gaps });
+                continue;
+            }
+            const alt = materializeComposition(db, alternateParts, origin, destination, recordKey, grade);
+            alternates.push({ choice: "ALT", routeKey: alt.__connectedRuntime.routeKey,
+                nodePath: alt.__connectedRuntime.nodePath, routeLabel: alt.routeLabel,
+                terminalRouteLabel: alt.terminalRouteLabel, fare: alt.cost,
+                gradeProfile: choice.grade_snapshot, areaSegments: alt.areaSegments, sources: alt.sources });
+        }
+        const result = materializeComposition(db, parts, origin, destination, recordKey, grade, alternates);
+        result.__ybezConnectedDirect.rejectedAlternates = rejectedAlternates;
+        return { status: "connected", key: recordKey, result };
+    }
+
+    const localSourceOrder = ["KOB", "BSTG", "TMN"];
+    const localSourceAliases = { KOBUS: "KOB", "코버스": "KOB", BUSTAGO: "BSTG", "버스타고": "BSTG",
+        TMONEY: "TMN", "티머니": "TMN" };
+    const localFixedFarePairs = new Set(["R020__R084", "R027__R020", "R081__R020"]);
+
+    function localSources(rawSources) {
+        const unique = [...new Set(rawSources.map(source => localSourceAliases[source.toUpperCase()] ?? source))];
+        return [...localSourceOrder.filter(source => unique.includes(source)),
+            ...unique.filter(source => !localSourceOrder.includes(source))];
+    }
+
+    function busGrade(label) {
+        return busGradePairs.some(([general]) => label === general) ? "general"
+            : busGradePairs.some(([, deluxe]) => label === deluxe) ? "deluxe" : null;
+    }
+
+    function isSingleBusChoice(choice) {
+        return choice.semantic_legs?.length === 1 && choice.semantic_legs[0].edge_type === "BUS";
+    }
+
+    function localBusParts(view) {
+        const gradeChoices = new Map((view.gradeSegmentOverride?.gradeChoiceSegments || [])
+            .map(grade => [grade.segmentIndex, grade]));
+        return view.areaSegments.flatMap((segment, index) => {
+            if (!segment.fare_counted) return [];
+            const pair = gradeChoices.get(index);
+            const label = segment.fareClass;
+            const grade = busGrade(label);
+            const sources = segment.displaySources;
+            return [{ fare: segment.fare, label, sources,
+                general: pair?.gen ?? (grade === "general" ? segment.fare : null),
+                deluxe: pair?.pre ?? (grade === "deluxe" ? segment.fare : null),
+                generalSources: pair?.genProviders.length ? pair.genProviders : sources,
+                deluxeSources: pair?.preProviders.length ? pair.preProviders : sources }];
+        });
+    }
+
+    function localDirectEdge(db, segments) {
+        const from = segments[0].connected_from_node_id;
+        const to = segments.at(-1).connected_to_node_id;
+        const directed = db.edges.get(key(from, to)) || [];
+        const options = directed.filter(edge => edge.type === "BUS").flatMap(edge =>
+            (edge.fare_options || [edge]).filter(option => busGrade(option.grade) && isMoney(option.fare))
+                .map(option => ({ ...option, edgeId: edge.edge_id })));
+        if (!options.length) return null;
+        const first = options[0];
+        const general = options.find(option => busGrade(option.grade) === "general");
+        const deluxe = options.find(option => busGrade(option.grade) === "deluxe");
+        const amountByGrade = { general: general?.fare, deluxe: deluxe?.fare };
+        if (options.some(option => option.fare !== amountByGrade[busGrade(option.grade)])) return null;
+        const matching = chosen => chosen ? options.filter(option =>
+            option.grade === chosen.grade && option.fare === chosen.fare) : [];
+        const providers = chosen => matching(chosen).map(option => option.provider).filter(Boolean);
+        return { fare: first.fare, label: first.grade, sources: providers(first),
+            general: general?.fare ?? null, deluxe: deluxe?.fare ?? null,
+            generalSources: providers(general), deluxeSources: providers(deluxe),
+            edgeIds: [...new Set([...matching(general), ...matching(deluxe)].map(option => option.edgeId))] };
+    }
+
+    function localBusDisplay(db, from, to, record, primary, reverse, recordKey, grade) {
+        if (!db.localBusSearchIds.has(from) || !db.localBusSearchIds.has(to)) return null;
+        const representativeFrom = db.localBusRepresentatives.get(from);
+        const representativeTo = db.localBusRepresentatives.get(to);
+        const matchesRepresentatives = (facilityFrom, facilityTo) => Boolean(representativeFrom && representativeTo
+            && facilityFrom === representativeFrom && facilityTo === representativeTo);
+        const isRepresentativeDirect = choice => {
+            if (!isSingleBusChoice(choice)) return false;
+            const { from_node_id: start, to_node_id: end } = choice.semantic_legs[0];
+            return reverse ? matchesRepresentatives(end, start) : matchesRepresentatives(start, end);
+        };
+        const usePrimary = isRepresentativeDirect(record.primary);
+        const alternate = !reverse || usePrimary ? null : (record.alternates || []).find(choice =>
+            isRepresentativeDirect(choice) && (!reverse || reverseIsSupported(choice)));
+        const view = alternate ? materialize(db, alternate, primary.origin, primary.dest, reverse,
+            recordKey, grade, []) : primary;
+        const segments = view.areaSegments;
+        const sameEndsQualify = matchesRepresentatives(primary.areaSegments[0]?.connected_from_node_id,
+            primary.areaSegments.at(-1)?.connected_to_node_id);
+        const edge = reverse && !usePrimary && !alternate && sameEndsQualify ? localDirectEdge(db, primary.areaSegments) : null;
+        const direct = Boolean(usePrimary || alternate || edge);
+        if (!direct && isSingleBusChoice(record.primary)) return null;
+        const parts = edge ? [edge] : localBusParts(view);
+        const fixedFare = localFixedFarePairs.has(key(from, to));
+        const hasGeneral = !fixedFare && parts.every(part => isMoney(part.general));
+        const hasDeluxe = !fixedFare && (direct || hasGeneral) && parts.some(part => isMoney(part.deluxe));
+        const general = hasGeneral ? parts.reduce((sum, part) => sum + part.general, 0) : null;
+        const deluxe = hasDeluxe ? parts.reduce((sum, part) => sum + (part.deluxe ?? part.general), 0) : null;
+        const generalRaw = hasGeneral ? parts.flatMap(part => part.generalSources) : [];
+        const deluxeRaw = hasDeluxe ? parts.flatMap(part =>
+            part.deluxe === null ? part.generalSources : part.deluxeSources) : [];
+        const rawSources = hasGeneral && hasDeluxe ? [...generalRaw, ...deluxeRaw] : parts.flatMap(part => part.sources);
+        const origin = db.master.search_entities[from].label;
+        const destination = db.master.search_entities[to].label;
+        const first = segments[0], last = segments.at(-1);
+        const mapSegments = [{ edge_type: "BUS", kind: "bus", fromPlace: origin, toPlace: destination,
+            fromCoordinate: first.fromCoordinate && { ...first.fromCoordinate, name: origin },
+            toCoordinate: last.toCoordinate && { ...last.toCoordinate, name: destination } }];
+        return { kind: direct ? "direct" : "combo",
+            basis: usePrimary ? "primary" : alternate ? "alternate" : edge ? "edge" : "combo",
+            origin, destination, label: origin + " → " + destination,
+            terminalFromId: representativeFrom ?? first.connected_from_node_id,
+            terminalToId: representativeTo ?? last.connected_to_node_id,
+            terminalFrom: db.facilities.facilities[representativeFrom ?? first.connected_from_node_id]?.name ?? "",
+            terminalTo: db.facilities.facilities[representativeTo ?? last.connected_to_node_id]?.name ?? "",
+            fare: edge?.fare ?? view.cost, general, deluxe, fareLabel: direct ? parts[0]?.label : null,
+            sources: localSources(rawSources), rawSources,
+            generalSources: localSources(generalRaw), deluxeSources: localSources(deluxeRaw),
+            routeKey: edge ? null : view.__connectedRuntime.routeKey, edgeIds: edge?.edgeIds || [],
+            previousRouteKey: primary.__connectedRuntime.routeKey, previousFare: primary.cost,
+            distanceKm: direct && !edge ? first.distanceKm : null,
+            fixedFare, overridesPrimary: Boolean(alternate || edge), mapSegments };
+    }
+    function savedAlternate(db, choice, origin, destination, recordKey, grade) {
+        const view = materialize(db, choice, origin, destination, false, recordKey, grade, []);
+        view.connectedChoice = "ALT";
+        view.__connectedRuntime.choice = "ALT";
+        return view;
+    }
+
+    async function resolve({ origin, destination, canonicalOrigin, canonicalDestination, gradePreference }) {
+        const db = await load();
+        const from = db.names.get(origin) || db.names.get(canonicalOrigin);
+        const to = db.names.get(destination) || db.names.get(canonicalDestination);
+        const fromParent = db.islandParents.get(from);
+        const toParent = db.islandParents.get(to);
+        const keepExisting = [from, to].some(id => id === "R069"
+            || Object.hasOwn(db.islands.search_entities, id)
+            || db.master.search_entities[id]?.parent_role_id === "R248")
+            || (fromParent && toParent && fromParent !== toParent);
+        const grade = gradePreference === "gen" ? "gen" : "pre";
+        const forward = key(from, to);
+        const savedIslandPair = db.islandPairs.get(forward);
+        const savedParentToIsland = from === toParent && toParent && db.connected.routes[forward]?.primary;
+        const exact = db.connected.routes[forward];
+        const savedRegional = exact && db.master.search_entities[from]?.geo_macro === "전남광주"
+            && db.master.search_entities[to]?.geo_macro === "전남광주";
+        if (!savedRegional && (fromParent || toParent) && !keepExisting && !savedIslandPair && !savedParentToIsland) {
+            const decision = composeIslandRoute(db, from, to, origin, destination, grade);
+            if (decision.result && exact?.status === "APPROVED" && exact.alternates?.length)
+                decision.savedAlternates = exact.alternates.map(choice => savedAlternate(db, choice, origin, destination, forward, grade));
+            return decision;
+        }
+        if (!from || !to || from === to) return { status: "outside" };
+        const backward = key(to, from);
+        if (exact && exact.status !== "APPROVED") return { status: "held", key: forward };
+        const island = savedIslandPair;
+        const opposite = db.connected.routes[backward];
+        const reverse = !exact && !island && opposite?.status === "APPROVED" && reverseIsSupported(opposite.primary);
+        const record = exact || (reverse ? opposite : null);
+        if (record?.primary) {
+            const recordKey = reverse ? backward : forward;
+            const savedAlternates = [];
+            const alternates = (record.alternates || []).filter(choice => !reverse || reverseIsSupported(choice)).map(choice => {
+                const saved = reverse ? materialize(db, choice, origin, destination, true, recordKey, grade, [])
+                    : savedAlternate(db, choice, origin, destination, recordKey, grade);
+                if (!reverse) savedAlternates.push(saved);
+                return { choice: "ALT", routeKey: saved.__connectedRuntime.routeKey,
+                    nodePath: saved.__connectedRuntime.nodePath, routeLabel: saved.routeLabel,
+                    terminalRouteLabel: saved.terminalRouteLabel, fare: isMoney(choice.fare_snapshot) ? choice.fare_snapshot : null,
+                    gradeProfile: choice.grade_snapshot, areaSegments: saved.areaSegments, sources: saved.sources };
+            });
+            const result = materialize(db, record.primary, origin, destination, reverse, recordKey, grade, alternates);
+            const display = localBusDisplay(db, from, to, record, result, reverse, recordKey, grade);
+            if (display) result.localBusDisplay = display;
+            return { status: "connected", key: recordKey, result, ...(savedAlternates.length ? { savedAlternates } : {}) };
+        }
+        if (island) return { status: "island", key: forward, result: islandResult(db, island, origin, destination, forward, grade) };
+        if (exact || db.origins.has(from) || db.origins.has(to)) return { status: "unsupported", key: forward };
+        return { status: "outside" };
+    }
+
+    function storedBusSegment(db, leg, seen, includeOtherGrade) {
+        const segment = toSegment(db, leg, leg, false, countedLeg(leg, seen));
+        const label = leg.default_option_label || leg.fare_class;
+        const savedGrade = busGrade(label);
+        const options = (leg.fare_options || []).filter(option => isMoney(option.amount) && option.amount > 0);
+        const savedSources = localSources([...segment.displaySources, ...fareProviders(options
+            .filter(option => option.label === label && option.amount === segment.fare)
+            .flatMap(option => option.providers || []))]);
+        const otherGrade = savedGrade === "general" ? "deluxe" : "general";
+        const family = busGradePairs.find(pair => pair.includes(label));
+        const sameFamilyOptions = options.filter(option => family?.includes(option.label) && busGrade(option.label) === otherGrade);
+        const otherOptions = sameFamilyOptions.length ? sameFamilyOptions
+            : options.filter(option => busGrade(option.label) === otherGrade);
+        const otherAmounts = new Set(otherOptions.map(option => option.amount));
+        // The saved leg fixes its own grade. A different grade is selectable only if it has one amount.
+        const other = includeOtherGrade && savedGrade && otherAmounts.size === 1 ? otherOptions[0] : null;
+        const otherSources = other ? localSources(fareProviders(otherOptions.flatMap(option => option.providers || []))) : [];
+        const general = savedGrade === "general" ? segment.fare : other?.amount ?? null;
+        const premium = savedGrade === "deluxe" ? segment.fare : other?.amount ?? null;
+        const generalLabel = savedGrade === "general" ? label : other?.label;
+        const premiumLabel = savedGrade === "deluxe" ? label : other?.label;
+        const gradeKey = name => {
+            if (!name) return undefined;
+            const family = name.startsWith("고속") ? "express" : "intercity";
+            return family + (busGrade(name) === "general" ? "_normal" : "_deluxe");
+        };
+        const generalSources = savedGrade === "general" ? savedSources : otherSources;
+        const premiumSources = savedGrade === "deluxe" ? savedSources : otherSources;
+        return { ...segment, general, premium,
+            gen: general ?? segment.fare, pre: premium ?? segment.fare,
+            genLabel: generalLabel, preLabel: premiumLabel, generalLabel, premiumLabel,
+            generalGrade: gradeKey(generalLabel), premiumGrade: gradeKey(premiumLabel),
+            generalSources, premiumSources, fareOptions: options,
+            gradeSelectable: general != null && premium != null,
+            displaySources: savedSources, sources: savedSources,
+            sourceLabel: savedSources.join("·") };
+    }
+
+    function approvedPrimary(db, origin, destination) {
+        const localId = value => db.localBusSearchIds.has(value) ? value : db.names.get(value);
+        const from = localId(origin);
+        const to = localId(destination);
+        if (!db.localBusSearchIds.has(from) || !db.localBusSearchIds.has(to) || from === to) return null;
+        const pairKey = key(from, to);
+        const record = db.connected.routes[pairKey];
+        const choice = record?.status === "APPROVED" ? record.primary : null;
+        if (!choice?.semantic_legs?.length || !choice.semantic_legs.every(leg => leg.edge_type === "BUS")) return null;
+
+        const seen = new Set();
+        const includeOtherGrade = !localFixedFarePairs.has(pairKey);
+        const segments = choice.semantic_legs.map(leg => storedBusSegment(db, leg, seen, includeOtherGrade));
+        const placeNames = routePlaces(db, choice.final_path || [], segments, record.origin, record.destination);
+        const priced = segments.every(segment => segment.fare_counted);
+        const fare = priced ? segments.reduce((total, segment) => total + segment.fare, 0) : null;
+        const hasGeneral = priced && segments.every(segment => isMoney(segment.general));
+        const hasPremium = hasGeneral && segments.some(segment => isMoney(segment.premium));
+        const general = hasGeneral ? segments.reduce((total, segment) => total + segment.general, 0) : null;
+        const premium = hasPremium ? segments.reduce((total, segment) => total + (segment.premium ?? segment.general), 0) : null;
+        const sources = localSources(segments.flatMap(segment => hasPremium
+            ? [...segment.generalSources, ...segment.premiumSources, ...segment.sources]
+            : segment.sources));
+        return { kind: segments.length === 1 ? "direct" : "combo", fare, general, premium,
+            single: hasPremium ? null : fare, segments, sources, sourceLabel: sources.join("·"),
+            origin: record.origin, destination: record.destination, placeNames,
+            routeKey: choice.route_key, nodePath: [...choice.node_path] };
+    }
+
+    async function prepareStoredFares() {
+        const db = await load();
+        const representativeIds = new Map([...db.localBusRepresentatives].map(([id, facility]) => [facility, id]));
+        return {
+            getPrimary: (origin, destination) => approvedPrimary(db, origin, destination),
+            sortSources: localSources,
+            localSearchIdForFacility: facility => representativeIds.get(facility) ?? null
+        };
+    }
+
+    function manualFareDisplay(kind, route) {
+        const type = kind === "rural" ? "RURAL" : ["ferry", "dosun"].includes(kind) ? "FERRY" : "";
+        return displayAliases.get(type + "|" + routeTextKey(route)) || null;
+    }
+
+    globalThis.YBEZConnectedDirect = Object.freeze({ resolve, manualFareDisplay, prepareStoredFares,
+        getFacilityCatalog:() => facilityCatalog });
+})();

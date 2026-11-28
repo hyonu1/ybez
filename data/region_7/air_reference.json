@@ -1,0 +1,1173 @@
+{
+  "meta": {
+    "version": "air_reference_candidate_261005_v2",
+    "status": "PASS_REFERENCE",
+    "portable_export_status": "PASS",
+    "evidence_count": 59,
+    "raw_missing_link_count": 0,
+    "distinct_iata_routes": 9,
+    "settlement": "USER_INPUT",
+    "comparison_rule": "CURRENT_OFFICIAL_ECONOMY_OFFER 우선; 없으면 CURRENT published economy tariff 중 일반석 최저. 실제 정산은 USER_INPUT."
+  },
+  "coverage": {
+    "jejuair": [
+      {
+        "airline": "제주항공",
+        "provider": "jejuair",
+        "origin_iata": "CJJ",
+        "origin_name": "Cheongju",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "current_status": "CURRENT",
+        "route_status": "ROUTE_AND_FARE",
+        "fare_status": "FARE_OK",
+        "fare_type": "PUBLISHED_TARIFF",
+        "fare_row_count": 7,
+        "node_finalized": false
+      },
+      {
+        "airline": "제주항공",
+        "provider": "jejuair",
+        "origin_iata": "GMP",
+        "origin_name": "Seoul(Gimpo)",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "current_status": "CURRENT",
+        "route_status": "ROUTE_AND_FARE",
+        "fare_status": "FARE_OK",
+        "fare_type": "PUBLISHED_TARIFF",
+        "fare_row_count": 7,
+        "node_finalized": false
+      },
+      {
+        "airline": "제주항공",
+        "provider": "jejuair",
+        "origin_iata": "ICN",
+        "origin_name": "Seoul(Incheon)",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "current_status": "CURRENT",
+        "route_status": "ROUTE_AND_FARE",
+        "fare_status": "FARE_OK",
+        "fare_type": "PUBLISHED_TARIFF",
+        "fare_row_count": 7,
+        "node_finalized": false
+      },
+      {
+        "airline": "제주항공",
+        "provider": "jejuair",
+        "origin_iata": "KWJ",
+        "origin_name": "Gwangju",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "current_status": "CURRENT",
+        "route_status": "ROUTE_AND_FARE",
+        "fare_status": "FARE_OK",
+        "fare_type": "PUBLISHED_TARIFF",
+        "fare_row_count": 7,
+        "node_finalized": false
+      },
+      {
+        "airline": "제주항공",
+        "provider": "jejuair",
+        "origin_iata": "PUS",
+        "origin_name": "Busan",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "current_status": "CURRENT",
+        "route_status": "ROUTE_AND_FARE",
+        "fare_status": "FARE_OK",
+        "fare_type": "PUBLISHED_TARIFF",
+        "fare_row_count": 7,
+        "node_finalized": false
+      },
+      {
+        "airline": "제주항공",
+        "provider": "jejuair",
+        "origin_iata": "TAE",
+        "origin_name": "Daegu",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "current_status": "CURRENT",
+        "route_status": "ROUTE_AND_FARE",
+        "fare_status": "FARE_OK",
+        "fare_type": "PUBLISHED_TARIFF",
+        "fare_row_count": 7,
+        "node_finalized": false
+      }
+    ],
+    "koreanair": [
+      {
+        "origin_iata": "GMP",
+        "origin_name": "서울",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": true,
+        "fare_row_count": 3,
+        "coverage_status": "FARE_OK",
+        "node_finalized": false
+      },
+      {
+        "origin_iata": "PUS",
+        "origin_name": "부산",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": true,
+        "fare_row_count": 3,
+        "coverage_status": "FARE_OK",
+        "node_finalized": false
+      },
+      {
+        "origin_iata": "KWJ",
+        "origin_name": "광주",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": true,
+        "fare_row_count": 1,
+        "coverage_status": "FARE_OK",
+        "node_finalized": false
+      },
+      {
+        "origin_iata": "TAE",
+        "origin_name": "대구",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": true,
+        "fare_row_count": 2,
+        "coverage_status": "FARE_OK",
+        "node_finalized": false
+      },
+      {
+        "origin_iata": "HIN",
+        "origin_name": "진주",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": true,
+        "fare_row_count": 3,
+        "coverage_status": "FARE_OK",
+        "node_finalized": false
+      },
+      {
+        "origin_iata": "RSU",
+        "origin_name": "여수",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": true,
+        "fare_row_count": 3,
+        "coverage_status": "FARE_OK",
+        "node_finalized": false
+      },
+      {
+        "origin_iata": "CJJ",
+        "origin_name": "청주",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": false,
+        "fare_row_count": 0,
+        "coverage_status": "ROUTE_ONLY",
+        "node_finalized": false
+      },
+      {
+        "origin_iata": "USN",
+        "origin_name": "울산",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": true,
+        "fare_row_count": 2,
+        "coverage_status": "FARE_OK",
+        "node_finalized": false
+      }
+    ],
+    "asiana": [
+      {
+        "origin_iata": "GMP",
+        "origin_name": "김포",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": false,
+        "fare_row_count": 0,
+        "roundtrip_reference_count": 0,
+        "coverage_status": "ROUTE_ONLY",
+        "node_finalized": false
+      },
+      {
+        "origin_iata": "KWJ",
+        "origin_name": "광주",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": false,
+        "fare_row_count": 0,
+        "roundtrip_reference_count": 0,
+        "coverage_status": "ROUTE_ONLY",
+        "node_finalized": false
+      },
+      {
+        "origin_iata": "RSU",
+        "origin_name": "여수",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": false,
+        "fare_row_count": 0,
+        "roundtrip_reference_count": 0,
+        "coverage_status": "ROUTE_ONLY",
+        "node_finalized": false
+      },
+      {
+        "origin_iata": "TAE",
+        "origin_name": "대구",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": false,
+        "fare_row_count": 0,
+        "roundtrip_reference_count": 0,
+        "coverage_status": "ROUTE_ONLY",
+        "node_finalized": false
+      },
+      {
+        "origin_iata": "CJJ",
+        "origin_name": "청주",
+        "destination_iata": "CJU",
+        "destination_name": "제주",
+        "route_confirmed": true,
+        "reference_fare_available": false,
+        "fare_row_count": 0,
+        "roundtrip_reference_count": 0,
+        "coverage_status": "ROUTE_ONLY",
+        "node_finalized": false
+      }
+    ]
+  },
+  "routes": [
+    {
+      "origin_iata": "CJJ",
+      "destination_iata": "CJU",
+      "providers_with_route": [
+        "asiana",
+        "jejuair",
+        "koreanair"
+      ],
+      "providers_with_fare": [
+        "jejuair"
+      ],
+      "route_evidence_count": 3,
+      "fare_observations": [
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "published",
+          "service_date": null,
+          "total_fare": 105000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "published",
+          "service_date": null,
+          "total_fare": 91000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "일반석",
+          "fare_brand_raw": "Flex Fare",
+          "service_date": null,
+          "total_fare": 121000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "일반석",
+          "fare_brand_raw": "Peak Season Fare",
+          "service_date": null,
+          "total_fare": 121000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Discount Fare",
+          "service_date": null,
+          "total_fare": 147000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Normal Fare",
+          "service_date": null,
+          "total_fare": 159500,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Peak Season/Flex Fare",
+          "service_date": null,
+          "total_fare": 170100,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        }
+      ],
+      "reference_fare": 121000,
+      "reference_method": "CURRENT_PUBLISHED_ECONOMY_MIN",
+      "settlement": "USER_INPUT",
+      "reference_only": true,
+      "published_economy_fares": [
+        121000
+      ],
+      "current_official_offer_fares": [],
+      "comparison_reference_fare": 121000,
+      "comparison_reference_method": "CURRENT_PUBLISHED_ECONOMY_MIN",
+      "previous_reference_fare_v1": 121000
+    },
+    {
+      "origin_iata": "GMP",
+      "destination_iata": "CJU",
+      "providers_with_route": [
+        "asiana",
+        "jejuair",
+        "koreanair"
+      ],
+      "providers_with_fare": [
+        "jejuair",
+        "koreanair"
+      ],
+      "route_evidence_count": 3,
+      "fare_observations": [
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "published",
+          "service_date": null,
+          "total_fare": 111000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "published",
+          "service_date": null,
+          "total_fare": 96000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "일반석",
+          "fare_brand_raw": "Flex Fare",
+          "service_date": null,
+          "total_fare": 132500,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "일반석",
+          "fare_brand_raw": "Peak Season Fare",
+          "service_date": null,
+          "total_fare": 132500,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Discount Fare",
+          "service_date": null,
+          "total_fare": 155900,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Normal Fare",
+          "service_date": null,
+          "total_fare": 168400,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Peak Season/Flex Fare",
+          "service_date": null,
+          "total_fare": 183500,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": "2026-10-31",
+          "total_fare": 49900,
+          "source": "https://www.koreanair.com/flights/ko-kr/flights-to-jeju",
+          "current_status": null
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": "2026-10-27",
+          "total_fare": 49900,
+          "source": "https://www.koreanair.com/flights/ko-kr/flights-to-jeju",
+          "current_status": null
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": null,
+          "total_fare": 49900,
+          "source": "https://www.koreanair.com/flights/en-kr/flights-from-seoul-to-jeju",
+          "current_status": null
+        }
+      ],
+      "reference_fare": 49900,
+      "reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "settlement": "USER_INPUT",
+      "reference_only": true,
+      "published_economy_fares": [
+        132500
+      ],
+      "current_official_offer_fares": [
+        49900
+      ],
+      "comparison_reference_fare": 49900,
+      "comparison_reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "previous_reference_fare_v1": 132500
+    },
+    {
+      "origin_iata": "HIN",
+      "destination_iata": "CJU",
+      "providers_with_route": [
+        "koreanair"
+      ],
+      "providers_with_fare": [
+        "koreanair"
+      ],
+      "route_evidence_count": 1,
+      "fare_observations": [
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": "2026-10-18",
+          "total_fare": 66900,
+          "source": "https://www.koreanair.com/flights/ko-kr/flights-to-jeju",
+          "current_status": null
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": "2026-10-11",
+          "total_fare": 100900,
+          "source": "https://www.koreanair.com/flights/ko-kr/flights-to-jeju",
+          "current_status": null
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": null,
+          "total_fare": 66900,
+          "source": "https://www.koreanair.com/flights/en-kr/flights-from-jinju-to-jeju",
+          "current_status": null
+        }
+      ],
+      "reference_fare": 66900,
+      "reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "settlement": "USER_INPUT",
+      "reference_only": true,
+      "published_economy_fares": [],
+      "current_official_offer_fares": [
+        66900,
+        100900
+      ],
+      "comparison_reference_fare": 66900,
+      "comparison_reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "previous_reference_fare_v1": 66900
+    },
+    {
+      "origin_iata": "ICN",
+      "destination_iata": "CJU",
+      "providers_with_route": [
+        "jejuair"
+      ],
+      "providers_with_fare": [
+        "jejuair"
+      ],
+      "route_evidence_count": 1,
+      "fare_observations": [
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "published",
+          "service_date": null,
+          "total_fare": 112000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "published",
+          "service_date": null,
+          "total_fare": 97000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "일반석",
+          "fare_brand_raw": "Flex Fare",
+          "service_date": null,
+          "total_fare": 133500,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "일반석",
+          "fare_brand_raw": "Peak Season Fare",
+          "service_date": null,
+          "total_fare": 133500,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Discount Fare",
+          "service_date": null,
+          "total_fare": 156900,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Normal Fare",
+          "service_date": null,
+          "total_fare": 169400,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Peak Season/Flex Fare",
+          "service_date": null,
+          "total_fare": 184500,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        }
+      ],
+      "reference_fare": 133500,
+      "reference_method": "CURRENT_PUBLISHED_ECONOMY_MIN",
+      "settlement": "USER_INPUT",
+      "reference_only": true,
+      "published_economy_fares": [
+        133500
+      ],
+      "current_official_offer_fares": [],
+      "comparison_reference_fare": 133500,
+      "comparison_reference_method": "CURRENT_PUBLISHED_ECONOMY_MIN",
+      "previous_reference_fare_v1": 133500
+    },
+    {
+      "origin_iata": "KWJ",
+      "destination_iata": "CJU",
+      "providers_with_route": [
+        "asiana",
+        "jejuair",
+        "koreanair"
+      ],
+      "providers_with_fare": [
+        "jejuair",
+        "koreanair"
+      ],
+      "route_evidence_count": 3,
+      "fare_observations": [
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "published",
+          "service_date": null,
+          "total_fare": 90500,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "published",
+          "service_date": null,
+          "total_fare": 76500,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "일반석",
+          "fare_brand_raw": "Flex Fare",
+          "service_date": null,
+          "total_fare": 99000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "일반석",
+          "fare_brand_raw": "Peak Season Fare",
+          "service_date": null,
+          "total_fare": 99000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Discount Fare",
+          "service_date": null,
+          "total_fare": 131900,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Normal Fare",
+          "service_date": null,
+          "total_fare": 142500,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Peak Season/Flex Fare",
+          "service_date": null,
+          "total_fare": 149700,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": null,
+          "total_fare": 45900,
+          "source": "https://www.koreanair.com/flights/en-kr/flights-from-gwangju-to-jeju",
+          "current_status": null
+        }
+      ],
+      "reference_fare": 45900,
+      "reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "settlement": "USER_INPUT",
+      "reference_only": true,
+      "published_economy_fares": [
+        99000
+      ],
+      "current_official_offer_fares": [
+        45900
+      ],
+      "comparison_reference_fare": 45900,
+      "comparison_reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "previous_reference_fare_v1": 99000
+    },
+    {
+      "origin_iata": "PUS",
+      "destination_iata": "CJU",
+      "providers_with_route": [
+        "jejuair",
+        "koreanair"
+      ],
+      "providers_with_fare": [
+        "jejuair",
+        "koreanair"
+      ],
+      "route_evidence_count": 2,
+      "fare_observations": [
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "published",
+          "service_date": null,
+          "total_fare": 99000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "published",
+          "service_date": null,
+          "total_fare": 91000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "일반석",
+          "fare_brand_raw": "Flex Fare",
+          "service_date": null,
+          "total_fare": 113000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "일반석",
+          "fare_brand_raw": "Peak Season Fare",
+          "service_date": null,
+          "total_fare": 113000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Discount Fare",
+          "service_date": null,
+          "total_fare": 141700,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Normal Fare",
+          "service_date": null,
+          "total_fare": 149700,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Peak Season/Flex Fare",
+          "service_date": null,
+          "total_fare": 159500,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": "2026-10-20",
+          "total_fare": 45900,
+          "source": "https://www.koreanair.com/flights/ko-kr/flights-to-jeju",
+          "current_status": null
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": "2026-10-19",
+          "total_fare": 45900,
+          "source": "https://www.koreanair.com/flights/ko-kr/flights-to-jeju",
+          "current_status": null
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": null,
+          "total_fare": 45900,
+          "source": "https://www.koreanair.com/flights/en-kr/flights-from-busan-to-jeju",
+          "current_status": null
+        }
+      ],
+      "reference_fare": 45900,
+      "reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "settlement": "USER_INPUT",
+      "reference_only": true,
+      "published_economy_fares": [
+        113000
+      ],
+      "current_official_offer_fares": [
+        45900
+      ],
+      "comparison_reference_fare": 45900,
+      "comparison_reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "previous_reference_fare_v1": 113000
+    },
+    {
+      "origin_iata": "RSU",
+      "destination_iata": "CJU",
+      "providers_with_route": [
+        "asiana",
+        "koreanair"
+      ],
+      "providers_with_fare": [
+        "koreanair"
+      ],
+      "route_evidence_count": 2,
+      "fare_observations": [
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": "2026-10-26",
+          "total_fare": 84900,
+          "source": "https://www.koreanair.com/flights/ko-kr/flights-to-jeju",
+          "current_status": null
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": "2026-10-07",
+          "total_fare": 54900,
+          "source": "https://www.koreanair.com/flights/ko-kr/flights-to-jeju",
+          "current_status": null
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": null,
+          "total_fare": 54900,
+          "source": "https://www.koreanair.com/flights/en-kr/flights-from-yeosu-to-jeju",
+          "current_status": null
+        }
+      ],
+      "reference_fare": 54900,
+      "reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "settlement": "USER_INPUT",
+      "reference_only": true,
+      "published_economy_fares": [],
+      "current_official_offer_fares": [
+        54900,
+        84900
+      ],
+      "comparison_reference_fare": 54900,
+      "comparison_reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "previous_reference_fare_v1": 54900
+    },
+    {
+      "origin_iata": "TAE",
+      "destination_iata": "CJU",
+      "providers_with_route": [
+        "asiana",
+        "jejuair",
+        "koreanair"
+      ],
+      "providers_with_fare": [
+        "jejuair",
+        "koreanair"
+      ],
+      "route_evidence_count": 3,
+      "fare_observations": [
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "published",
+          "service_date": null,
+          "total_fare": 101000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "published",
+          "service_date": null,
+          "total_fare": 93000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "일반석",
+          "fare_brand_raw": "Flex Fare",
+          "service_date": null,
+          "total_fare": 116000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "일반석",
+          "fare_brand_raw": "Peak Season Fare",
+          "service_date": null,
+          "total_fare": 116000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Discount Fare",
+          "service_date": null,
+          "total_fare": 147000,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Normal Fare",
+          "service_date": null,
+          "total_fare": 157700,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "jejuair",
+          "fare_type": "published_tariff",
+          "cabin_class_raw": "BIZ LITE",
+          "fare_brand_raw": "Peak Season/Flex Fare",
+          "service_date": null,
+          "total_fare": 167500,
+          "source": "https://www.jejuair.net/en/prepare/fare/domesticBenefit.do?index=4&option=1",
+          "current_status": "CURRENT"
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": "2026-11-02",
+          "total_fare": 45900,
+          "source": "https://www.koreanair.com/flights/ko-kr/flights-to-jeju",
+          "current_status": null
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": null,
+          "total_fare": 45900,
+          "source": "https://www.koreanair.com/flights/en-kr/flights-from-daegu-to-jeju",
+          "current_status": null
+        }
+      ],
+      "reference_fare": 45900,
+      "reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "settlement": "USER_INPUT",
+      "reference_only": true,
+      "published_economy_fares": [
+        116000
+      ],
+      "current_official_offer_fares": [
+        45900
+      ],
+      "comparison_reference_fare": 45900,
+      "comparison_reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "previous_reference_fare_v1": 116000
+    },
+    {
+      "origin_iata": "USN",
+      "destination_iata": "CJU",
+      "providers_with_route": [
+        "koreanair"
+      ],
+      "providers_with_fare": [
+        "koreanair"
+      ],
+      "route_evidence_count": 1,
+      "fare_observations": [
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": "2026-10-07",
+          "total_fare": 74900,
+          "source": "https://www.koreanair.com/flights/ko-kr/flights-to-jeju",
+          "current_status": null
+        },
+        {
+          "provider": "koreanair",
+          "fare_type": "official_reference_offer",
+          "cabin_class_raw": "Economy",
+          "fare_brand_raw": "One Way/Economy Class",
+          "service_date": null,
+          "total_fare": 58900,
+          "source": "https://www.koreanair.com/flights/en-kr/flights-from-ulsan-to-jeju",
+          "current_status": null
+        }
+      ],
+      "reference_fare": 66900,
+      "reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "settlement": "USER_INPUT",
+      "reference_only": true,
+      "published_economy_fares": [],
+      "current_official_offer_fares": [
+        58900,
+        74900
+      ],
+      "comparison_reference_fare": 66900,
+      "comparison_reference_method": "CURRENT_OFFICIAL_ECONOMY_OFFER_MEDIAN",
+      "previous_reference_fare_v1": 66900
+    }
+  ],
+  "endpoint_overlay": [
+    {
+      "provider_namespace": "IATA",
+      "provider_code": "CJJ",
+      "status": "NEW_SPECIAL_AIRPORT_NODE_REQUIRED",
+      "node_id": null,
+      "node_name": null,
+      "note": "버스 공항정류소와 실제 공항 허브를 자동 병합하지 않음"
+    },
+    {
+      "provider_namespace": "IATA",
+      "provider_code": "CJU",
+      "status": "NEW_SPECIAL_AIRPORT_NODE_REQUIRED",
+      "node_id": null,
+      "node_name": null,
+      "note": "버스 공항정류소와 실제 공항 허브를 자동 병합하지 않음"
+    },
+    {
+      "provider_namespace": "IATA",
+      "provider_code": "GMP",
+      "status": "NEW_SPECIAL_AIRPORT_NODE_REQUIRED",
+      "node_id": null,
+      "node_name": null,
+      "note": "버스 공항정류소와 실제 공항 허브를 자동 병합하지 않음"
+    },
+    {
+      "provider_namespace": "IATA",
+      "provider_code": "HIN",
+      "status": "MAPPED_EXISTING_PHYSICAL_AIRPORT",
+      "node_id": "NODE_0500",
+      "node_name": "사천공항",
+      "note": "버스 공항정류소와 실제 공항 허브를 자동 병합하지 않음"
+    },
+    {
+      "provider_namespace": "IATA",
+      "provider_code": "ICN",
+      "status": "NEW_SPECIAL_AIRPORT_NODE_REQUIRED",
+      "node_id": null,
+      "node_name": null,
+      "note": "버스 공항정류소와 실제 공항 허브를 자동 병합하지 않음"
+    },
+    {
+      "provider_namespace": "IATA",
+      "provider_code": "KWJ",
+      "status": "NEW_SPECIAL_AIRPORT_NODE_REQUIRED",
+      "node_id": null,
+      "node_name": null,
+      "note": "버스 공항정류소와 실제 공항 허브를 자동 병합하지 않음"
+    },
+    {
+      "provider_namespace": "IATA",
+      "provider_code": "PUS",
+      "status": "MAPPED_EXISTING_PHYSICAL_AIRPORT",
+      "node_id": "NODE_0639",
+      "node_name": "김해국제공항",
+      "note": "버스 공항정류소와 실제 공항 허브를 자동 병합하지 않음"
+    },
+    {
+      "provider_namespace": "IATA",
+      "provider_code": "RSU",
+      "status": "NEW_SPECIAL_AIRPORT_NODE_REQUIRED",
+      "node_id": null,
+      "node_name": null,
+      "note": "버스 공항정류소와 실제 공항 허브를 자동 병합하지 않음"
+    },
+    {
+      "provider_namespace": "IATA",
+      "provider_code": "TAE",
+      "status": "NEW_SPECIAL_AIRPORT_NODE_REQUIRED",
+      "node_id": null,
+      "node_name": null,
+      "note": "버스 공항정류소와 실제 공항 허브를 자동 병합하지 않음"
+    },
+    {
+      "provider_namespace": "IATA",
+      "provider_code": "USN",
+      "status": "NEW_SPECIAL_AIRPORT_NODE_REQUIRED",
+      "node_id": null,
+      "node_name": null,
+      "note": "버스 공항정류소와 실제 공항 허브를 자동 병합하지 않음"
+    }
+  ]
+}

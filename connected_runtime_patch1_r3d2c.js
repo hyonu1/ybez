@@ -23,15 +23,27 @@ function aliases(name){const raw=nz(name), out=new Set([raw,compact(raw)]);if(!r
   return out;
 }
 function statusUsable(s){s=nz(s);return !!s&&!new Set(["NO_FARE","RAW_ONLY"]).has(s);}
-function normSourceLabel(v){const t=nz(v);if(!t)return"";const low=t.toLowerCase();if(low==="bustago")return"BUSTAGO";if(low==="kobus")return"KOBUS";if(low==="tmoney"||low==="tmoneygo")return"TMONEY";if(low==="jne2026"||low==="jne2026_anchor"||/jne_official/i.test(t))return"JNE2026";if(low==="asamaru")return"ASAMARU";return t;}
-function fareSourceInfo(route,row,fare){const evs=Array.isArray(row&&row.evidence)?row.evidence:[];const matched=evs.filter(e=>Number(e&&e.amount||0)===Number(fare||0));const pick=matched.length?matched:evs;const src=[];const add=v=>{const x=normSourceLabel(v);if(x&&!src.includes(x))src.push(x);};
+function isJneSource(value) {
+  return /JNE2026|JNE[_ -]?(?:CANONICAL|OFFICIAL|ANCHOR)|전남광주시외버스요금표|전남광주여비기준/i.test(nz(value));
+}
+function jneEvidence(evidence) {
+  return Boolean(evidence && [
+    evidence.provider, evidence.authority, ...(Array.isArray(evidence.sources) ? evidence.sources : [evidence.sources])
+  ].some(isJneSource));
+}
+function jneFare(route, row, fare) {
+  return [route.authority, row.baseline_basis, row.current_fare_basis].some(isJneSource)
+    || (row.evidence || []).some(e => Number(e?.amount) === fare && jneEvidence(e));
+}
+function normSourceLabel(v){const t=nz(v);if(!t||isJneSource(t))return"";const low=t.toLowerCase();if(low==="bustago")return"BUSTAGO";if(low==="kobus")return"KOBUS";if(low==="tmoney"||low==="tmoneygo")return"TMONEY";if(low==="asamaru")return"ASAMARU";return t;}
+function fareSourceInfo(route,row,fare){const evs=Array.isArray(row&&row.evidence)?row.evidence.filter(e=>!jneEvidence(e)):[];const matched=evs.filter(e=>Number(e&&e.amount||0)===Number(fare||0));const pick=matched.length?matched:evs;const src=[];const add=v=>{const x=normSourceLabel(v);if(x&&!src.includes(x))src.push(x);};
   for(const e of pick){if(!e)continue;add(e.provider);for(const x of e.sources||[])add(x);}
   if(!src.length){for(const x of (((route||{}).provider_route_evidence||{}).providers||[]))add(x);}
   if(!src.length){for(const x of (((route||{}).legacy_snapshot||{}).sources||[]))add(x);}
   if(!src.length)add((route||{}).authority);
   return{sourceLabel:src.join(" · ")||"routes.json",sources:src,evidence:pick};}
 function fareHitForKeys(route,keys=[]){if(!route||route.active!==true)return null;const grades=route.grades||{};
-  for(let i=0;i<keys.length;i++){const g=keys[i],row=grades[g]||{},fare=Number(row.current_fare||0);if(fare>0&&statusUsable(row.status)){const si=fareSourceInfo(route,row,fare);return{grade:g,label:row.label||GRADE_LABEL[g]||g,fare,rank:i+1,status:row.status,reviewPending:nz(row.status).startsWith("REVIEW"),...si};}}
+  for(let i=0;i<keys.length;i++){const g=keys[i],row=grades[g]||{},fare=Number(row.current_fare||0);if(fare>0&&statusUsable(row.status)&&!jneFare(route,row,fare)){const si=fareSourceInfo(route,row,fare);return{grade:g,label:row.label||GRADE_LABEL[g]||g,fare,rank:i+1,status:row.status,reviewPending:nz(row.status).startsWith("REVIEW"),...si};}}
   return null;
 }
 function currentFare(route,gradePreference="pre"){const order=gradePreference==="gen"?GRADE_ORDER_GEN:GRADE_ORDER;return fareHitForKeys(route,order);}
@@ -42,9 +54,11 @@ function isPreferredGrade(g){return g==="express_deluxe"||g==="intercity_deluxe"
 function exactGeneralFare(route){return fareHitForKeys(route,["express_normal","intercity_normal"]);}
 function exactPreferredFare(route){return fareHitForKeys(route,["express_deluxe","intercity_deluxe"]);}
 function segmentGradeChoice(d,seg,index){if(!seg||seg.segment_type!=="fare")return null;const route=seg.route||(d.routes.routes||{})[`${seg.from_node}>${seg.to_node}`];if(!route)return null;
-  const gen=exactGeneralFare(route),pre=exactPreferredFare(route);if(!gen||!pre||Number(gen.fare||0)<=0||Number(pre.fare||0)<=0||Number(gen.fare)===Number(pre.fare))return null;
-  const src=[...new Set([...(gen.sources||[]),...(pre.sources||[]),gen.sourceLabel,pre.sourceLabel].filter(Boolean))];
-  return{segmentIndex:index,from:regionLabel(d,seg.from_node),to:regionLabel(d,seg.to_node),terminalFrom:route.from_name||nodeLabel(d,seg.from_node),terminalTo:route.to_name||nodeLabel(d,seg.to_node),from_node:seg.from_node,to_node:seg.to_node,gen:Number(gen.fare),pre:Number(pre.fare),genLabel:gen.label||GRADE_LABEL[gen.grade]||"일반",preLabel:pre.label||GRADE_LABEL[pre.grade]||"우등",genGrade:gen.grade,preGrade:pre.grade,sourceLabel:src.join(" · ")||gen.sourceLabel||pre.sourceLabel||"routes.json",sources:src};
+  const saved=seg.storedSegment;
+  const gen=saved?storedGrade(saved,"gen"):exactGeneralFare(route),pre=saved?storedGrade(saved,"pre"):exactPreferredFare(route);if(!gen||!pre||Number(gen.fare||0)<=0||Number(pre.fare||0)<=0||Number(gen.fare)===Number(pre.fare))return null;
+  const src = saved ? d.storedFares.sortSources([...gen.sources, ...pre.sources])
+    : [...new Set([...(gen.sources||[]),...(pre.sources||[]),gen.sourceLabel,pre.sourceLabel].filter(Boolean))];
+  return{segmentIndex:index,from:saved?.from||regionLabel(d,seg.from_node),to:saved?.to||regionLabel(d,seg.to_node),terminalFrom:route.from_name||nodeLabel(d,seg.from_node),terminalTo:route.to_name||nodeLabel(d,seg.to_node),from_node:seg.from_node,to_node:seg.to_node,gen:Number(gen.fare),pre:Number(pre.fare),genLabel:gen.label||GRADE_LABEL[gen.grade]||"일반",preLabel:pre.label||GRADE_LABEL[pre.grade]||"우등",genGrade:gen.grade,preGrade:pre.grade,sourceLabel:saved?src.join("·"):src.join(" · ")||gen.sourceLabel||pre.sourceLabel||"routes.json",sources:src};
 }
 function gradeChoiceBundle(d,m){const rows=(m&&m.fare&&m.fare.segments)||[];const choices=[];let genTotal=0,preTotal=0;
   for(let i=0;i<rows.length;i++){const seg=rows[i];if(!seg||seg.segment_type!=="fare")continue;const choice=segmentGradeChoice(d,seg,i);if(choice){choices.push(choice);genTotal+=choice.gen;preTotal+=choice.pre;}else{const fixed=Number(seg.amount||0);genTotal+=fixed;preTotal+=fixed;}}
@@ -74,8 +88,9 @@ function buildIndexes(c){const names={},scopeOrigins=new Set();
 async function db(){if(!DBP)DBP=Promise.all([
   fetch("./connected_7_repair_runtime_v1.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("connected_7.json "+r.status);return r.json();}),
   fetch("./routes.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("routes.json "+r.status);return r.json();}),
-  fetch("./transfer_cost_v1.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("transfer_cost_v1.json "+r.status);return r.json();})
-]).then(([connected,routes,transfer])=>{const d={connected,routes,transfer};d.idx=buildIndexes(connected);return d;});return DBP;}
+  fetch("./transfer_cost_v1.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("transfer_cost_v1.json "+r.status);return r.json();}),
+  global.YBEZConnectedDirect?.prepareStoredFares?.()
+]).then(([connected,routes,transfer,storedFares])=>{const d={connected,routes,transfer,storedFares};d.idx=buildIndexes(connected);return d;});return DBP;}
 function sidFor(d,name){for(const a of aliases(name)){if(d.idx.names[a])return d.idx.names[a];}return null;}
 function targetAxes(d,sid,side){const t=(d.connected.access_targets||{})[sid];if(t&&Array.isArray(t.axes))return[...t.axes].sort((a,b)=>Number(a.order||0)-Number(b.order||0));const lt=(d.connected.land_access_targets||{})[sid];const key=side==="origin"?"origin_axes":"destination_axes";return lt&&Array.isArray(lt[key])?[...lt[key]].sort((a,b)=>Number(a.order||0)-Number(b.order||0)):[];}
 function accessProfile(d,ref){return ref?(d.connected.access_profiles||{})[ref]||null:null;}
@@ -101,10 +116,59 @@ function repairResolvePlans(d,fromSid,toSid,decision){const e=decision&&decision
 function routeOptions(rec){if(!rec)return[];const out=[];if(rec.primary)out.push({kind:"PRIMARY",c:rec.primary});for(const a of rec.alternates||[])out.push({kind:"ALT",c:a});return out;}
 function reverseSegments(segs){return[...(segs||[])].reverse().map(x=>{if(!Array.isArray(x))return x;return x.length>2?[x[1],x[0],x[2]]:[x[1],x[0]];});}
 function normalizeCandidate(c,reverse){if(!c)return null;const x={...c,node_path:[...(c.node_path||[])],segments:(c.segments||[]).map(v=>Array.isArray(v)?[...v]:v)};if(reverse){x.node_path.reverse();x.segments=reverseSegments(x.segments);const oa=x.origin_entry_axis;x.origin_entry_axis=x.destination_entry_axis;x.destination_entry_axis=oa;}return x;}
+function storedGrade(segment, preference) {
+  const general = preference === "gen";
+  const fare = general ? segment.general : segment.premium;
+  if (!segment.gradeSelectable || !(fare > 0)) return null;
+  const grade = general ? segment.generalGrade : segment.premiumGrade;
+  const label = (general ? segment.generalLabel : segment.premiumLabel) || GRADE_LABEL[grade];
+  const sources = general ? segment.generalSources : segment.premiumSources;
+  return { fare, grade, label, sourceLabel: sources.join("·"), sources };
+}
+function storedFareHit(segment, preference) {
+  const general = storedGrade(segment, "gen");
+  const premium = storedGrade(segment, "pre");
+  if (general && premium) return preference === "gen" ? general : premium;
+  return { fare: segment.fare, grade: segment.grade, label: segment.fareClass,
+    sourceLabel: segment.sourceLabel, sources: segment.displaySources };
+}
+function storedFareSegments(primary) {
+  const gradeSelectable = primary.general > 0 && primary.premium > 0;
+  return primary.segments.map(s => [s.from_node, s.to_node, "fare", { ...s, gradeSelectable }]);
+}
+function primaryCandidate(primary) {
+  return { route_key: primary.routeKey, node_path: primary.nodePath,
+    direct: primary.kind === "direct", segments: storedFareSegments(primary) };
+}
+function applyStoredFares(d, c, plan) {
+  const stored = d.storedFares;
+  if (!stored) return c;
+  const primary = stored.getPrimary(plan.fromParent, plan.toParent);
+  if (primary) return { ...c, ...primaryCandidate(primary) };
+  let replaced = false;
+  const segments = (c.segments || []).flatMap(raw => {
+    if (!Array.isArray(raw) || (raw[2] && raw[2] !== "fare") || raw[3]) return [raw];
+    const from = stored.localSearchIdForFacility(raw[0]);
+    const to = stored.localSearchIdForFacility(raw[1]);
+    const local = from && to && from !== to ? stored.getPrimary(from, to) : null;
+    if (!local) return [raw];
+    replaced = true;
+    return storedFareSegments(local);
+  });
+  if (!replaced) return c;
+  const nodePath = segments.filter(Array.isArray).flatMap(s => s.slice(0, 2))
+    .filter((id, i, ids) => id !== ids[i - 1]);
+  return { ...c, node_path: nodePath, segments };
+}
 function fareCandidate(d,c,gradePreference="pre"){const segRows=[],grades=[];let total=0;
-  for(const raw of c.segments||[]){if(!Array.isArray(raw)||raw.length<2)continue;const [a,b,typ0]=raw,typ=typ0||"fare";
+  for(const raw of c.segments||[]){if(!Array.isArray(raw)||raw.length<2)continue;const [a,b,typ0,storedSegment]=raw,typ=typ0||"fare";
     if(typ!=="fare"){segRows.push({from_node:a,to_node:b,segment_type:typ,amount:0,grade:"관내이동"});continue;}
-    const route=pairFareRoute(d,a,b);const hit=currentFare(route,gradePreference);if(!hit)return null;total+=hit.fare;grades.push(hit.label);segRows.push({from_node:a,to_node:b,segment_type:"fare",amount:hit.fare,grade:hit.label,grade_key:hit.grade,review_pending:!!hit.reviewPending,sourceLabel:hit.sourceLabel,sources:hit.sources,evidence:hit.evidence,route});
+    const route = storedSegment
+      ? { from_name: storedSegment.terminalFrom, to_name: storedSegment.terminalTo, authority: "CONNECTED_7_PRIMARY" }
+      : pairFareRoute(d,a,b);
+    const hit = storedSegment ? storedFareHit(storedSegment, gradePreference) : currentFare(route,gradePreference);
+    if (!(hit?.fare > 0)) return null;
+    total+=hit.fare;grades.push(hit.label);segRows.push({from_node:a,to_node:b,segment_type:"fare",amount:hit.fare,grade:hit.label,grade_key:hit.grade,review_pending:!!hit.reviewPending,sourceLabel:hit.sourceLabel,sources:hit.sources,evidence:hit.evidence,route,storedSegment});
   }
   return{total,grades,segments:segRows,reviewPending:segRows.some(x=>x&&x.review_pending),gradePreference};
 }
@@ -116,6 +180,8 @@ function coreRecord(d,fromSid,toSid){
       alternates:[]
     },reverse:false,identity:true};
   }
+  const saved = d.storedFares?.getPrimary(fromSid, toSid);
+  if (saved) return { rec: { primary: primaryCandidate(saved), alternates: [] }, reverse: false };
   if(d.idx.scopeOrigins.has(fromSid)){const r=(d.connected.routes||{})[`${fromSid}__${toSid}`];if(r)return{rec:r,reverse:false};}
   if(d.idx.scopeOrigins.has(toSid)){const r=(d.connected.routes||{})[`${toSid}__${fromSid}`];if(r)return{rec:r,reverse:true};}
   return null;
@@ -151,14 +217,17 @@ function accessSegments(profile){if(!profile)return[];const out=[];for(const s o
 }
 function routeParts(db,c,originLabel,destLabel,op,dp){const parts=[];if(op&&Array.isArray(op.access_path))parts.push(...op.access_path);const path=c.node_path||[];if(!op&&originLabel)parts.push(originLabel);for(let i=0;i<path.length;i++){if(!op&&i===0)continue;if(!dp&&i===path.length-1)continue;const m=regionLabel(db,path[i]);if(m&&parts[parts.length-1]!==m)parts.push(m);}if(!dp&&destLabel&&parts[parts.length-1]!==destLabel)parts.push(destLabel);if(dp&&Array.isArray(dp.access_path)){for(const p of dp.access_path)if(p&&parts[parts.length-1]!==p)parts.push(p);}return parts;}
 function terminalParts(db,c,op,dp){const parts=[];if(op&&Array.isArray(op.access_path))parts.push(...op.access_path);for(const n of c.node_path||[]){const x=nodeLabel(db,n);if(x&&parts[parts.length-1]!==x)parts.push(x);}if(dp&&Array.isArray(dp.access_path))for(const p of dp.access_path)if(p&&parts[parts.length-1]!==p)parts.push(p);return parts;}
-function makeAreaSegments(d,c,fare,op,dp,originLabel,destLabel){const out=[];if(op)out.push(...accessSegments(op));const core=fare.segments||[];for(let i=0;i<core.length;i++){const s=core[i];if(s.segment_type!=="fare"){out.push({from:nodeLabel(d,s.from_node),to:nodeLabel(d,s.to_node),gen:0,pre:0,sourceLabel:"",terminalFrom:nodeLabel(d,s.from_node),terminalTo:nodeLabel(d,s.to_node),from_node:s.from_node,to_node:s.to_node,kind:"hub_transfer",segment_type:"hub_transfer",note:"환승"});continue;}const r=s.route||{};const fromDisplay=(!op&&i===0&&originLabel)?originLabel:regionLabel(d,s.from_node);const toDisplay=(!dp&&i===core.length-1&&destLabel)?destLabel:regionLabel(d,s.to_node);out.push({from:fromDisplay,to:toDisplay,gen:s.amount,pre:s.amount,sourceLabel:s.sourceLabel||"routes.json",source:s.sourceLabel||"routes.json",sources:Array.isArray(s.sources)?s.sources:[],evidence:Array.isArray(s.evidence)?s.evidence:[],terminalFrom:r.from_name||nodeLabel(d,s.from_node),terminalTo:r.to_name||nodeLabel(d,s.to_node),from_node:s.from_node,to_node:s.to_node,route_key:`${s.from_node}>${s.to_node}`,kind:"bus",fareClass:s.grade,grade:s.grade_key,authority:r.authority||"ROUTES_2GEN"});}if(dp)out.push(...accessSegments(dp));return out;}
-function materializeOption(d,plan,opt,originLabel,destLabel,op,dp,gradePreference="pre"){const c=normalizeCandidate(opt.c,plan.reverse);const fare=fareCandidate(d,c,gradePreference);if(!fare)return null;const rp=routeParts(d,c,originLabel,destLabel,op,dp),tp=terminalParts(d,c,op,dp),segs=makeAreaSegments(d,c,fare,op,dp,originLabel,destLabel);return{choice:opt.kind,c,fare,op,dp,routeParts:rp,terminalParts:tp,segments:segs};}
-function materialize(d,plan,originLabel,destLabel,gradePreference="pre"){const op=plan.originProfile||accessProfile(d,plan.originRef),dp=plan.destinationProfile||accessProfile(d,plan.destinationRef),opts=routeOptions(plan.rec),valid=[];for(const opt of opts){const m=materializeOption(d,plan,opt,originLabel,destLabel,op,dp,gradePreference);if(m){m._opt=opt;m.originAxis=plan.originAxis||null;m.destinationAxis=plan.destinationAxis||null;valid.push(m);}}if(!valid.length)return null;const selected=valid[0];selected.repairDecision=plan.repairDecision||null;
+function makeAreaSegments(d,c,fare,op,dp,originLabel,destLabel){const out=[];if(op)out.push(...accessSegments(op));const core=fare.segments||[];for(let i=0;i<core.length;i++){const s=core[i];if(s.segment_type!=="fare"){out.push({from:nodeLabel(d,s.from_node),to:nodeLabel(d,s.to_node),gen:0,pre:0,sourceLabel:"",terminalFrom:nodeLabel(d,s.from_node),terminalTo:nodeLabel(d,s.to_node),from_node:s.from_node,to_node:s.to_node,kind:"hub_transfer",segment_type:"hub_transfer",note:"환승"});continue;}const r=s.route||{};const fromDisplay=(!op&&i===0&&originLabel)?originLabel:s.storedSegment?.from||regionLabel(d,s.from_node);const toDisplay=(!dp&&i===core.length-1&&destLabel)?destLabel:s.storedSegment?.to||regionLabel(d,s.to_node);out.push({from:fromDisplay,to:toDisplay,gen:s.amount,pre:s.amount,sourceLabel:s.sourceLabel||"routes.json",source:s.sourceLabel||"routes.json",sources:Array.isArray(s.sources)?s.sources:[],evidence:Array.isArray(s.evidence)?s.evidence:[],terminalFrom:r.from_name||nodeLabel(d,s.from_node),terminalTo:r.to_name||nodeLabel(d,s.to_node),from_node:s.from_node,to_node:s.to_node,route_key:`${s.from_node}>${s.to_node}`,kind:"bus",fareClass:s.grade,grade:s.grade_key,authority:r.authority||"ROUTES_2GEN"});}if(dp)out.push(...accessSegments(dp));return out;}
+function materializeOption(d,plan,opt,originLabel,destLabel,op,dp,gradePreference="pre"){const c=applyStoredFares(d,normalizeCandidate(opt.c,plan.reverse),plan);const fare=fareCandidate(d,c,gradePreference);if(!fare)return null;const rp=routeParts(d,c,originLabel,destLabel,op,dp),tp=terminalParts(d,c,op,dp),segs=makeAreaSegments(d,c,fare,op,dp,originLabel,destLabel);return{choice:opt.kind,c,fare,op,dp,routeParts:rp,terminalParts:tp,segments:segs};}
+function materialize(d,plan,originLabel,destLabel,gradePreference="pre"){const op=plan.originProfile||accessProfile(d,plan.originRef),dp=plan.destinationProfile||accessProfile(d,plan.destinationRef),opts=routeOptions(plan.rec),valid=[];if (d.storedFares?.getPrimary(plan.fromParent, plan.toParent)) opts.splice(1);for(const opt of opts){const m=materializeOption(d,plan,opt,originLabel,destLabel,op,dp,gradePreference);if(m){m._opt=opt;m.originAxis=plan.originAxis||null;m.destinationAxis=plan.destinationAxis||null;valid.push(m);}}if(!valid.length)return null;const selected=valid[0];selected.repairDecision=plan.repairDecision||null;
   selected.gradePair=gradeChoiceBundle(d,selected);
   selected.alternates=valid.slice(1).map(x=>{const sourceLabels=[...new Set((x.segments||[]).map(s=>s&&s.sourceLabel).filter(Boolean))];return{choice:x.choice,routeKey:x.c.route_key,nodePath:x.c.node_path,routeLabel:x.routeParts.join(" → "),terminalRouteLabel:x.terminalParts.join(" → "),fare:Number(x.fare.total||0),gradeProfile:x.fare.grades,sourceLabel:sourceLabels.join(" · "),sources:sourceLabels,areaSegments:x.segments};});return selected;}
 function result(d,m,origin,dest){
   const total=Number(m.fare.total||0),route=m.routeParts.join(" → "),terminal=m.terminalParts.join(" → ");
-  const mainSources=[...new Set((m.segments||[]).map(s=>s&&s.sourceLabel).filter(Boolean))];
+  const fareRows = m.fare.segments.filter(s => s.segment_type === "fare");
+  const hasStoredFares = fareRows.some(s => s.storedSegment);
+  const fareAuthority = !hasStoredFares ? "routes.json"
+    : fareRows.every(s => s.storedSegment) ? "CONNECTED_7_PRIMARY" : "CONNECTED_7_PRIMARY + routes.json";
   const gp=m.gradePair||gradeChoiceBundle(d,m);const genTotal=Number(gp.gen||total),preTotal=Number(gp.pre||total),gradeSelectable=!!gp.selectable;
   const landPlans=[buildLandAccessPlan(d,m.op,m.c,"origin"),buildLandAccessPlan(d,m.dp,m.c,"destination")].filter(Boolean);
   const portAccessAudits=[buildPortAccessAudit(d,m.op,"origin"),buildPortAccessAudit(d,m.dp,"destination")].filter(Boolean);
@@ -184,7 +253,19 @@ function result(d,m,origin,dest){
       transfer:transferView,fare_pending:true,fare_included:false,linked_via_search_id:p.linked_via_search_id||null,linked_via_label:p.linked_via_label||null,source:p.source};
   });
   const choiceByPair=new Map((gp.segments||[]).map(x=>[`${x.from_node}>${x.to_node}`,x]));
-  const areaSegments=(m.segments||[]).map(seg=>{const ch=seg&&seg.from_node&&seg.to_node?choiceByPair.get(`${seg.from_node}>${seg.to_node}`):null;return ch?{...seg,gen:ch.gen,pre:ch.pre,gradeSelectable:true,gradeDefault:"pre",genLabel:ch.genLabel,preLabel:ch.preLabel,genGrade:ch.genGrade,preGrade:ch.preGrade}:seg;});
+  const areaSegments = m.segments.map(segment => {
+    const choice = choiceByPair.get(segment.from_node + ">" + segment.to_node);
+    if (!choice) return segment;
+    const view = { ...segment, gen: choice.gen, pre: choice.pre, gradeSelectable: true, gradeDefault: "pre",
+      genLabel: choice.genLabel, preLabel: choice.preLabel, genGrade: choice.genGrade, preGrade: choice.preGrade };
+    if (segment.authority === "CONNECTED_7_PRIMARY") {
+      view.sourceLabel = choice.sourceLabel;
+      view.source = choice.sourceLabel;
+      view.sources = choice.sources;
+    }
+    return view;
+  });
+  const mainSources=[...new Set(areaSegments.map(s=>s&&s.sourceLabel).filter(Boolean))];
   const uiGradeSegments=(gp.segments||[]).map(ch=>{const areaIndex=areaSegments.findIndex(seg=>seg&&seg.from_node===ch.from_node&&seg.to_node===ch.to_node);return{...ch,segmentIndex:areaIndex>=0?areaIndex:ch.segmentIndex};});
   const gradeSegmentOverride=gradeSelectable?{gen:genTotal,pre:preTotal,fixedExtra:0,from:origin,to:dest,source:mainSources.join(" · ")||"routes.json",sourceLabel:mainSources.join(" · ")||"routes.json",fareType:"구간별 일반/우등",runtime:true,r5WholeRouteGradeTotal:true,segmentGen:(uiGradeSegments[0]?Number(uiGradeSegments[0].gen||0):genTotal),segmentPre:(uiGradeSegments[0]?Number(uiGradeSegments[0].pre||0):preTotal),gradeChoiceSegments:uiGradeSegments}:null;
   const routeTransferComponents=areaSegments.filter(seg=>seg&&seg.kind==="hub_transfer"&&seg.from_node&&seg.to_node).map(seg=>{const tr=transferRecord(d,seg.from_node,seg.to_node);const fromLabel=nodeLabel(d,seg.from_node),toLabel=nodeLabel(d,seg.to_node);const fare=tr&&tr.fare!=null?Number(tr.fare):null;return{kind:"transfer",from_node_id:seg.from_node,to_node_id:seg.to_node,from_label:fromLabel,to_label:toLabel,fare,fare_display:!!(tr&&tr.fare_display),display_label:"추천요금",display_value:tr?(tr.display_value||"환승"):"환승",fare_mode:tr&&tr.fare_mode||"PENDING",fare_role:"recommended",recommended_fare:true,quick_eligible:!!(tr&&tr.fare_display),source:tr&&tr.source||"transfer_cost_v1",selectable:true,segment_key:`transfer:${seg.from_node}>${seg.to_node}`,included_in_main_fare:false,included_in_expense:false};});
@@ -194,7 +275,7 @@ function result(d,m,origin,dest){
     main:areaSegments.filter(seg=>seg&&seg.kind!=="hub_transfer").map(seg=>({kind:"main",from:seg.from,to:seg.to,fare:m.fare.gradePreference==="gen"?Number(seg.gen||0):Number(seg.pre||seg.gen||0),gen:Number(seg.gen||0),pre:Number(seg.pre||0)||null,grade_preference:m.fare.gradePreference,source:seg.sourceLabel||seg.source||"routes.json",segment_key:`${seg.from_node||seg.from}>${seg.to_node||seg.to}`})),
     port_access:portAccessCandidates.map(p=>({kind:"port_access",side:p.side,from:p.side==="origin"?p.gateway_label:p.parent_label,to:p.side==="origin"?p.parent_label:p.gateway_label,fare:p.amount==null?null:Number(p.amount),fare_pending:p.amount==null,display_label:"추천요금",fare_role:"recommended",recommended_fare:p.amount==null?null:Number(p.amount),quick_eligible:p.parent_search_id!=="R059",policy:p.parent_search_id==="R059"?"WANDO_RURAL_FREE_EXCLUDE_QUICK":(p.status==="CANDIDATE_TRUSTED_FARE"?"PORT_ACTUAL_DB_FARE_FIRST":"PORT_12KM_PLUS_TEMP_BASE"),selectable:p.parent_search_id!=="R059",segment_key:`port:${p.side}:${p.parent_node_id}>${p.gateway_node_id||p.gateway}`,included_in_main_fare:false,included_in_expense:false,source:p.sourceLabel||"routes.json",distance_km:p.distance_km_rounded,threshold_km:p.threshold_km,status:p.status,recommendation_basis:p.recommendation_basis||null})),transfer:transferComponents,access:accessComponents
   };
-  return{routeLabel:route,mainRouteLabel:route,displayRouteLabel:route,dr:route,terminalRouteLabel:terminal,gen:genTotal,pre:preTotal,cost:total,partialRoute:false,needsManualFare:false,gradeSelectable,gradeDefault:"pre",runtimeFareOverride:gradeSelectable?{gen:genTotal,pre:preTotal,area_pair_key:"CONNECTED_7",source:mainSources.join(" · ")||"routes.json",sourceLabel:mainSources.join(" · ")||"routes.json",fare_type:"구간별 일반/우등"}:null,gradeSegmentOverride,areaSegments,sources:mainSources.length?mainSources:["routes.json"],areaMethod:"Connected 7 selected NODE path + routes.json current trusted fare",fareAuthority:"routes.json",connectedChoice:m.choice,connectedAlternates:Array.isArray(m.alternates)?m.alternates:[],fareExcludesFerry:true,...(landPlans.length?{ybezAccessPlan:landPlans[0],ybezAccessPlans:landPlans}:{}),...(portAccessAudits.length?{portAccessAudits,portAccessCandidates}:{}),...(repairAccessPlans.length?{repairAccessPending:true,repairAccessPlan:repairAccessPlans[0],repairAccessPlans}:{}),...((transferComponents.length||accessComponents.length||portAccessCandidates.length)?{fare_components:fareComponents}:{}),__connectedRuntime:{version:VERSION,scopeId:7,scopeLabel:"전남광주",origin,destination:dest,routeKey:m.c.route_key,nodePath:m.c.node_path,currentFare:total,gradePreference:m.fare.gradePreference,gradeProfile:m.fare.grades,choice:m.choice,alternateCount:Array.isArray(m.alternates)?m.alternates.length:0,originAccess:m.op||null,destinationAccess:m.dp||null,landAccessPlans:landPlans,portAccessAudits,portAccessCandidates,repairPairKind:nz(m.repairDecision&&m.repairDecision.entry&&m.repairDecision.entry.route_kind)||null,repairPairKey:m.repairDecision&&m.repairDecision.key||null,repairPairReverse:!!(m.repairDecision&&m.repairDecision.reverse),repairAccessPlans}};
+  return{routeLabel:route,mainRouteLabel:route,displayRouteLabel:route,dr:route,terminalRouteLabel:terminal,gen:genTotal,pre:preTotal,cost:total,partialRoute:false,needsManualFare:false,gradeSelectable,gradeDefault:"pre",runtimeFareOverride:gradeSelectable?{gen:genTotal,pre:preTotal,area_pair_key:"CONNECTED_7",source:mainSources.join(" · ")||"routes.json",sourceLabel:mainSources.join(" · ")||"routes.json",fare_type:"구간별 일반/우등"}:null,gradeSegmentOverride,areaSegments,sources:mainSources.length?mainSources:["routes.json"],areaMethod:`Connected 7 selected NODE path + ${fareAuthority}`,fareAuthority,connectedChoice:m.choice,connectedAlternates:Array.isArray(m.alternates)?m.alternates:[],fareExcludesFerry:true,...(landPlans.length?{ybezAccessPlan:landPlans[0],ybezAccessPlans:landPlans}:{}),...(portAccessAudits.length?{portAccessAudits,portAccessCandidates}:{}),...(repairAccessPlans.length?{repairAccessPending:true,repairAccessPlan:repairAccessPlans[0],repairAccessPlans}:{}),...((transferComponents.length||accessComponents.length||portAccessCandidates.length)?{fare_components:fareComponents}:{}),__connectedRuntime:{version:VERSION,scopeId:7,scopeLabel:"전남광주",origin,destination:dest,routeKey:m.c.route_key,nodePath:m.c.node_path,currentFare:total,gradePreference:m.fare.gradePreference,gradeProfile:m.fare.grades,choice:m.choice,alternateCount:Array.isArray(m.alternates)?m.alternates.length:0,originAccess:m.op||null,destinationAccess:m.dp||null,landAccessPlans:landPlans,portAccessAudits,portAccessCandidates,repairPairKind:nz(m.repairDecision&&m.repairDecision.entry&&m.repairDecision.entry.route_kind)||null,repairPairKey:m.repairDecision&&m.repairDecision.key||null,repairPairReverse:!!(m.repairDecision&&m.repairDecision.reverse),repairAccessPlans}};
 }
 
 function r214OverlayResult(d,fromSid,toSid,origin,dest,gradePreference){

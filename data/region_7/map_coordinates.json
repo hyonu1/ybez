@@ -1,0 +1,1410 @@
+{
+  "region_id": 7,
+  "overlay": {
+    "36.569419,127.114955": [
+      273.8768,
+      283.2506
+    ]
+  },
+  "facility_coordinates": {
+    "NODE_0699": {
+      "lat": 36.5694194,
+      "lng": 127.1149546,
+      "key": "36.569419,127.114955",
+      "xy": [
+        273.8768,
+        283.2506
+      ],
+      "coordinate_role": "천안방향 버스 환승 지도 기준점",
+      "max_local_calibration_error_svg_px": 0.0009303298474510443
+    },
+    "NODE_0040": {
+      "lat": 37.47042598,
+      "lng": 126.4321025,
+      "key": "37.470426,126.432102",
+      "xy": [
+        199.2922,
+        158.4358
+      ],
+      "coordinate_role": "운영 T2 버스터미널 지도 기준점",
+      "other_coordinate": [
+        37.46924882442,
+        126.43320918812
+      ],
+      "other_coordinate_status": "동일 T2 권역의 별도 자료점, 승차홈 동일점 미입증",
+      "official_facility_role": "인천공항 T2 교통센터 B1 버스터미널",
+      "visibility": "KEEP_T2_HIDDEN"
+    },
+    "LOCAL_CANDIDATE::SHINAN_JEUNGDO": {
+      "name": "증도터미널",
+      "lat": 35.000286,
+      "lng": 126.140036,
+      "key": "35.000286,126.140036",
+      "xy": [
+        162.3936,
+        498.6007
+      ],
+      "source": "증도1·2·3 공영버스 기종점 증도 정류소 3450897",
+      "source_url": "https://citybus.tipbook.net/?cityCode=36480&routeId=TSB345000046"
+    },
+    "ISLAND_FERRY:EORANJIN": {
+      "name": "어란진항",
+      "lat": 34.3505957827997,
+      "lng": 126.475683551779,
+      "key": "34.350596,126.475684",
+      "xy": [
+        199.5724,
+        588.6075
+      ],
+      "source": "fix04_facility_registry.json",
+      "source_url": "https://place.map.kakao.com/10567220"
+    },
+    "ISLAND_FERRY:EOBUL": {
+      "name": "어불항",
+      "lat": 34.337277326836,
+      "lng": 126.473120264213,
+      "key": "34.337277,126.473120",
+      "xy": [
+        199.2607,
+        590.4403
+      ],
+      "source": "fix04_facility_registry.json",
+      "source_url": "https://place.map.kakao.com/664832963"
+    },
+    "AIRPORT_IATA_KWJ": {
+      "name": "광주공항",
+      "lat": 35.126389,
+      "lng": 126.808889,
+      "key": "35.126389,126.808889",
+      "xy": [
+        238.4159,
+        481.9973
+      ],
+      "source": "facility_coords.csv · 선택 경로의 AIR_KWJ_CJU EDGE 좌표",
+      "source_url": "https://www.data.go.kr/data/15002851/fileData.do"
+    },
+    "AIRPORT_IATA_CJU": {
+      "name": "제주국제공항",
+      "lat": 33.511111,
+      "lng": 126.492778,
+      "key": "33.511111,126.492778",
+      "xy": [
+        200.3915,
+        704.3266
+      ],
+      "source": "facility_coords.csv · 선택 경로의 AIR_KWJ_CJU EDGE 좌표",
+      "source_url": "https://www.data.go.kr/data/15002851/fileData.do"
+    },
+    "FACILITY_SEOGWIPO_BUS_TERMINAL": {
+      "name": "서귀포버스터미널",
+      "lat": 33.249087602569,
+      "lng": 126.5080310605,
+      "key": "33.249088,126.508031",
+      "xy": [
+        201.8091,
+        740.453
+      ],
+      "source": "fix04_facility_registry.json"
+    },
+    "ISLAND_FERRY:NAKWOL_LAND": {
+      "lat": 35.168664077381756,
+      "lng": 126.35982659682075,
+      "key": "35.168664,126.359827",
+      "xy": [
+        187.6019,
+        475.7019
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:NAKWOL": {
+      "lat": 35.2008340233845,
+      "lng": 126.143967558881,
+      "key": "35.200834,126.143968",
+      "xy": [
+        163.2163,
+        470.9605
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:ANMA_LAND": {
+      "lat": 35.388965351421106,
+      "lng": 126.40659042864272,
+      "key": "35.388965,126.406590",
+      "xy": [
+        193.2327,
+        445.3922
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:ANMA": {
+      "lat": 35.34552268010712,
+      "lng": 126.0179304558204,
+      "key": "35.345523,126.017930",
+      "xy": [
+        149.246,
+        450.8101
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:SWIMI_PORT": {
+      "lat": 34.50495628847533,
+      "lng": 126.20034298686745,
+      "key": "34.504956,126.200343",
+      "xy": [
+        168.3541,
+        566.9705
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:GASA": {
+      "lat": 34.470006923234294,
+      "lng": 126.05181618618384,
+      "key": "34.470007,126.051816",
+      "xy": [
+        151.3285,
+        571.5578
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:JINDO_PORT": {
+      "lat": 34.374075020013926,
+      "lng": 126.13433733557352,
+      "key": "34.374075,126.134337",
+      "xy": [
+        160.5753,
+        584.9119
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:JODO": {
+      "lat": 34.306366174451725,
+      "lng": 126.05230493238503,
+      "key": "34.306366,126.052305",
+      "xy": [
+        151.0622,
+        594.1149
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:SEOGEOCHA": {
+      "lat": 34.2499087555262,
+      "lng": 125.915707832881,
+      "key": "34.249909,125.915708",
+      "xy": [
+        135.309,
+        601.664
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:DAEMA": {
+      "lat": 34.270801361336446,
+      "lng": 125.99679046768787,
+      "key": "34.270801,125.996790",
+      "xy": [
+        144.6368,
+        598.9249
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:GWANSA": {
+      "lat": 34.309260231463135,
+      "lng": 125.97759530791083,
+      "key": "34.309260,125.977595",
+      "xy": [
+        142.5186,
+        593.5911
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:CHOPYEONG_PORT": {
+      "lat": 34.4122589314856,
+      "lng": 126.336696810194,
+      "key": "34.412259,126.336697",
+      "xy": [
+        183.7738,
+        579.9371
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:MODO": {
+      "lat": 34.407980013941035,
+      "lng": 126.35426754664792,
+      "key": "34.407980,126.354268",
+      "xy": [
+        185.7753,
+        580.5497
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:YEOSU_PORT": {
+      "lat": 34.7384659951723,
+      "lng": 127.7326081664,
+      "key": "34.738466,127.732608",
+      "xy": [
+        343.198,
+        535.7082
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:GEUMO": {
+      "lat": 34.53768482856244,
+      "lng": 127.70955739258909,
+      "key": "34.537685,127.709557",
+      "xy": [
+        340.6316,
+        563.3877
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:YEONDO": {
+      "lat": 34.452757306727136,
+      "lng": 127.80335955745838,
+      "key": "34.452757,127.803360",
+      "xy": [
+        351.3704,
+        575.0659
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:GAEDO": {
+      "lat": 34.58313340533513,
+      "lng": 127.66693361622737,
+      "key": "34.583133,127.666934",
+      "xy": [
+        335.7575,
+        557.1327
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:GEOMUN": {
+      "lat": 34.027502521116695,
+      "lng": 127.30886521949378,
+      "key": "34.027503,127.308865",
+      "xy": [
+        294.7768,
+        633.7063
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:GUKDONG_PORT": {
+      "lat": 34.7253086314072,
+      "lng": 127.721832073698,
+      "key": "34.725309,127.721832",
+      "xy": [
+        341.9753,
+        537.5245
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:DAEGYEONG": {
+      "lat": 34.7218966770516,
+      "lng": 127.722619024306,
+      "key": "34.721897,127.722619",
+      "xy": [
+        342.066,
+        537.9946
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:GUNNAE_PORT": {
+      "lat": 34.61362642783011,
+      "lng": 127.72345012953478,
+      "key": "34.613626,127.723450",
+      "xy": [
+        342.1937,
+        552.9174
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:SEOMDAL_PORT": {
+      "lat": 34.7620778358722,
+      "lng": 127.568873598481,
+      "key": "34.762078,127.568874",
+      "xy": [
+        324.5572,
+        532.4817
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:YEOJA": {
+      "lat": 34.765184936414,
+      "lng": 127.48966788837,
+      "key": "34.765185,127.489668",
+      "xy": [
+        315.5434,
+        532.0561
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:OCHEON": {
+      "lat": 34.43226039381899,
+      "lng": 127.21224993822202,
+      "key": "34.432260,127.212250",
+      "xy": [
+        283.843,
+        577.8961
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:SISAN": {
+      "lat": 34.3950787952405,
+      "lng": 127.260163117319,
+      "key": "34.395079,127.260163",
+      "xy": [
+        289.3051,
+        583.0349
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:HWAHEUNGPO": {
+      "lat": 34.30478843814148,
+      "lng": 126.67891675933423,
+      "key": "34.304788,126.678917",
+      "xy": [
+        222.765,
+        595.1322
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:DONGCHEON": {
+      "lat": 34.203212231365804,
+      "lng": 126.62488467480769,
+      "key": "34.203212,126.624885",
+      "xy": [
+        216.4616,
+        609.0806
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:IMOK": {
+      "lat": 34.176622534415,
+      "lng": 126.57404243265985,
+      "key": "34.176623,126.574042",
+      "xy": [
+        210.6034,
+        612.6939
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:WANDO_PORT": {
+      "lat": 34.3167158379483,
+      "lng": 126.76133467963503,
+      "key": "34.316716,126.761335",
+      "xy": [
+        232.208,
+        593.5606
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:MODONG": {
+      "lat": 34.19901740845599,
+      "lng": 126.76895561286636,
+      "key": "34.199017,126.768956",
+      "xy": [
+        232.9633,
+        609.7888
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:SEONEOPDO": {
+      "lat": 34.1917056867376,
+      "lng": 126.484790132274,
+      "key": "34.191706,126.484790",
+      "xy": [
+        200.3953,
+        610.5178
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:NAMGANG_PORT": {
+      "lat": 34.8024070820749,
+      "lng": 126.119922816673,
+      "key": "34.802407,126.119923",
+      "xy": [
+        159.7349,
+        525.847
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:GASAN": {
+      "lat": 34.761051028405,
+      "lng": 125.998715468058,
+      "key": "34.761051,125.998715",
+      "xy": [
+        145.8612,
+        531.3501
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:MOKPO_NORTH": {
+      "lat": 34.8048942017697,
+      "lng": 126.364777762319,
+      "key": "34.804894,126.364778",
+      "xy": [
+        187.5926,
+        525.853
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:DOCHO": {
+      "lat": 34.7155388844018,
+      "lng": 125.935771194532,
+      "key": "34.715539,125.935771",
+      "xy": [
+        138.5994,
+        537.5147
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:MOKPO_COASTAL": {
+      "lat": 34.782017851535656,
+      "lng": 126.3842787613771,
+      "key": "34.782018,126.384279",
+      "xy": [
+        189.7757,
+        529.0312
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:JANGSAN": {
+      "lat": 34.6692086247939,
+      "lng": 126.16268018827907,
+      "key": "34.669209,126.162680",
+      "xy": [
+        164.3545,
+        544.2736
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:HAUI": {
+      "lat": 34.60875481400332,
+      "lng": 126.03818593224442,
+      "key": "34.608755,126.038186",
+      "xy": [
+        150.0486,
+        552.4099
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:SINUI": {
+      "lat": 34.58938680142829,
+      "lng": 126.11047652854708,
+      "key": "34.589387,126.110477",
+      "xy": [
+        158.2547,
+        555.1961
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:HEUKSAN": {
+      "lat": 34.68384409008684,
+      "lng": 125.44164102421739,
+      "key": "34.683844,125.441641",
+      "xy": [
+        82.2354,
+        540.8712
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:HONGDO": {
+      "lat": 34.68260977276809,
+      "lng": 125.19318108703983,
+      "key": "34.682610,125.193181",
+      "xy": [
+        53.9223,
+        540.4277
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:MANJAE": {
+      "lat": 34.21029750001911,
+      "lng": 125.47171599121866,
+      "key": "34.210298,125.471716",
+      "xy": [
+        84.3536,
+        606.2224
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:GAGEO": {
+      "lat": 34.04868928577354,
+      "lng": 125.12715702733051,
+      "key": "34.048689,125.127157",
+      "xy": [
+        44.3541,
+        627.6496
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "LEDGER_PORT_FROM:PORT_54171008F90C": {
+      "lat": 34.31671584,
+      "lng": 126.76133468,
+      "key": "34.316716,126.761335",
+      "xy": [
+        232.208,
+        593.5606
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_TO:PORT_54171008F90C": {
+      "lat": 34.18127139,
+      "lng": 126.85406797,
+      "key": "34.181271,126.854068",
+      "xy": [
+        242.6993,
+        612.3004
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "ISLAND_FERRY:CHEONGBYEOL": {
+      "lat": 34.1676723337978,
+      "lng": 126.559445925823,
+      "key": "34.167672,126.559446",
+      "xy": [
+        208.9192,
+        613.9122
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "LEDGER_PORT_FROM:PORT_C5EDDC900235": {
+      "lat": 34.30478844,
+      "lng": 126.67891676,
+      "key": "34.304788,126.678917",
+      "xy": [
+        222.765,
+        595.1322
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_TO:PORT_C5EDDC900235": {
+      "lat": 34.17991415,
+      "lng": 126.634504,
+      "key": "34.179914,126.634504",
+      "xy": [
+        217.5364,
+        612.3011
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_FROM:PORT_2D628A5D6BF0": {
+      "lat": 34.37826523,
+      "lng": 126.94644096,
+      "key": "34.378265,126.946441",
+      "xy": [
+        253.4327,
+        585.2121
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_TO:PORT_2D628A5D6BF0": {
+      "lat": 34.3612647,
+      "lng": 126.98906425,
+      "key": "34.361265,126.989064",
+      "xy": [
+        258.2939,
+        587.5808
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_FROM:PORT_D9A8A0030713": {
+      "lat": 34.37826523,
+      "lng": 126.94644096,
+      "key": "34.378265,126.946441",
+      "xy": [
+        253.4327,
+        585.2121
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_FROM:PORT_A7176122809C": {
+      "lat": 34.31671584,
+      "lng": 126.76133468,
+      "key": "34.316716,126.761335",
+      "xy": [
+        232.208,
+        593.5606
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_TO:PORT_A7176122809C": {
+      "lat": 33.98752653,
+      "lng": 126.92313711,
+      "key": "33.987527,126.923137",
+      "xy": [
+        250.4636,
+        639.0498
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "NODE_0675": {
+      "lat": 37.504931,
+      "lng": 127.003216,
+      "key": "37.504931,127.003216",
+      "xy": [
+        262.1181,
+        154.1991
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "sim_master.json"
+    },
+    "NODE_0039": {
+      "lat": 37.458350533174,
+      "lng": 126.42769952089,
+      "key": "37.458351,126.427700",
+      "xy": [
+        198.7891,
+        160.0955
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 주소 검색"
+    },
+    "ISLAND_FERRY:YEONGILMAN": {
+      "lat": 36.1089968921773,
+      "lng": 129.434655011422,
+      "key": "36.108997,129.434655",
+      "xy": [
+        533.2628,
+        344.6602
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 주소 검색"
+    },
+    "ISLAND_FERRY:SADONG": {
+      "lat": 37.46122748347867,
+      "lng": 130.87891254727427,
+      "key": "37.461227,130.878913",
+      "xy": [
+        688.364,
+        153.7031
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "NODE_0693": {
+      "lat": 36.504203592508,
+      "lng": 127.26148242083,
+      "key": "36.504204,127.261482",
+      "xy": [
+        290.1581,
+        292.2949
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "sim_master.json"
+    },
+    "NODE_0650": {
+      "lat": 35.884067,
+      "lng": 128.5552201,
+      "key": "35.884067,128.555220",
+      "xy": [
+        435.1597,
+        377.1842
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 주소 검색"
+    },
+    "JEJU_PORT_FROM:PORT_MOKPO_JEJU_COAST": {
+      "lat": 34.78201785,
+      "lng": 126.38427876,
+      "key": "34.782018,126.384279",
+      "xy": [
+        189.7757,
+        529.0312
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "JEJU_PORT_TO:PORT_MOKPO_JEJU_COAST": {
+      "lat": 33.51949,
+      "lng": 126.53512,
+      "key": "33.519490,126.535120",
+      "xy": [
+        205.2927,
+        703.2184
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "FACILITY_JEJU_BUS_TERMINAL": {
+      "lat": 33.499357,
+      "lng": 126.515446,
+      "key": "33.499357,126.515446",
+      "xy": [
+        202.9943,
+        705.9716
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 주소 검색"
+    },
+    "JEJU_PORT_FROM:PORT_MOKPO_JEJU_INT": {
+      "lat": 34.78201785,
+      "lng": 126.38427876,
+      "key": "34.782018,126.384279",
+      "xy": [
+        189.7757,
+        529.0312
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "JEJU_PORT_TO:PORT_MOKPO_JEJU_INT": {
+      "lat": 33.52609,
+      "lng": 126.545608,
+      "key": "33.526090,126.545608",
+      "xy": [
+        206.5123,
+        702.32
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_FROM:PORT_8717DFA0C759": {
+      "lat": 34.29841,
+      "lng": 126.52958,
+      "key": "34.298410,126.529580",
+      "xy": [
+        205.6678,
+        595.8608
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_TO:PORT_8717DFA0C759": {
+      "lat": 34.22658377,
+      "lng": 126.57575548,
+      "key": "34.226584,126.575755",
+      "xy": [
+        210.8622,
+        605.8097
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "JEJU_PORT_FROM:PORT_WANDO_JEJU_COAST": {
+      "lat": 34.31671584,
+      "lng": 126.76133468,
+      "key": "34.316716,126.761335",
+      "xy": [
+        232.208,
+        593.5606
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "JEJU_PORT_TO:PORT_WANDO_JEJU_COAST": {
+      "lat": 33.51949,
+      "lng": 126.53512,
+      "key": "33.519490,126.535120",
+      "xy": [
+        205.2927,
+        703.2184
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_FROM:PORT_1CDCA331F13B": {
+      "lat": 34.5883,
+      "lng": 126.31155,
+      "key": "34.588300,126.311550",
+      "xy": [
+        181.1851,
+        555.6387
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_FROM:PORT_BF6B0A2FDFA9": {
+      "lat": 34.5883,
+      "lng": 126.31155,
+      "key": "34.588300,126.311550",
+      "xy": [
+        181.1851,
+        555.6387
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_TO:PORT_BF6B0A2FDFA9": {
+      "lat": 34.5893868,
+      "lng": 126.11047653,
+      "key": "34.589387,126.110477",
+      "xy": [
+        158.2547,
+        555.1961
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "JEJU_PORT_FROM:PORT_WANDO_JEJU_INT": {
+      "lat": 34.31671584,
+      "lng": 126.76133468,
+      "key": "34.316716,126.761335",
+      "xy": [
+        232.208,
+        593.5606
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "JEJU_PORT_TO:PORT_WANDO_JEJU_INT": {
+      "lat": 33.52609,
+      "lng": 126.545608,
+      "key": "33.526090,126.545608",
+      "xy": [
+        206.5123,
+        702.32
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "JEJU_PORT_FROM:PORT_JINDO_JEJU_COAST": {
+      "lat": 34.37407502,
+      "lng": 126.13433734,
+      "key": "34.374075,126.134337",
+      "xy": [
+        160.5753,
+        584.9119
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "JEJU_PORT_TO:PORT_JINDO_JEJU_COAST": {
+      "lat": 33.51949,
+      "lng": 126.53512,
+      "key": "33.519490,126.535120",
+      "xy": [
+        205.2927,
+        703.2184
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_FROM:PORT_440E3D40C59A": {
+      "lat": 34.52291,
+      "lng": 127.14453,
+      "key": "34.522910,127.144530",
+      "xy": [
+        276.1497,
+        565.3776
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_TO:PORT_440E3D40C59A": {
+      "lat": 34.02750252,
+      "lng": 127.30886522,
+      "key": "34.027503,127.308865",
+      "xy": [
+        294.7768,
+        633.7063
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "JEJU_PORT_FROM:PORT_NOKDONG_JEJU_COAST": {
+      "lat": 34.52291,
+      "lng": 127.14453,
+      "key": "34.522910,127.144530",
+      "xy": [
+        276.1497,
+        565.3776
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "JEJU_PORT_TO:PORT_NOKDONG_JEJU_COAST": {
+      "lat": 33.51949,
+      "lng": 126.53512,
+      "key": "33.519490,126.535120",
+      "xy": [
+        205.2927,
+        703.2184
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "LEDGER_PORT_FROM:PORT_4A2C694CAED9": {
+      "lat": 34.52291,
+      "lng": 127.14453,
+      "key": "34.522910,127.144530",
+      "xy": [
+        276.1497,
+        565.3776
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facilities.json"
+    },
+    "FACILITY_JEONJU_INTERCITY": {
+      "lat": 35.8344611107631,
+      "lng": 127.132668126446,
+      "key": "35.834461,127.132668",
+      "xy": [
+        275.4639,
+        384.5844
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 주소 검색"
+    },
+    "ISLAND_FERRY:HATAE": {
+      "lat": 34.3942206299422,
+      "lng": 125.298352430031,
+      "key": "34.394221,125.298352",
+      "xy": [
+        65.0388,
+        580.4546
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:JEUNGDO_WANGBAWI": {
+      "lat": 34.9473942350457,
+      "lng": 126.124023682887,
+      "key": "34.947394,126.124024",
+      "xy": [
+        160.476,
+        505.867
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:JAEUN_GOGYO": {
+      "lat": 34.91802058574224,
+      "lng": 126.08941583599172,
+      "key": "34.918021,126.089416",
+      "xy": [
+        156.4889,
+        509.8615
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:SOAN": {
+      "lat": 34.17991415031866,
+      "lng": 126.63450400266946,
+      "key": "34.179914,126.634504",
+      "xy": [
+        217.5364,
+        612.3011
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:SANYANGJIN": {
+      "lat": 34.22658377181111,
+      "lng": 126.57575548173422,
+      "key": "34.226584,126.575755",
+      "xy": [
+        210.8622,
+        605.8097
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:HOENGGAN_WANDO": {
+      "lat": 34.23658819273563,
+      "lng": 126.61100699679842,
+      "key": "34.236588,126.611007",
+      "xy": [
+        214.9118,
+        604.4668
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:DANGMOK": {
+      "lat": 34.37826523488747,
+      "lng": 126.94644096429658,
+      "key": "34.378265,126.946441",
+      "xy": [
+        253.4327,
+        585.2121
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:ILJEONG": {
+      "lat": 34.3612646963579,
+      "lng": 126.98906424898392,
+      "key": "34.361265,126.989064",
+      "xy": [
+        258.2939,
+        587.5808
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:MOSEO": {
+      "lat": 34.20233394410324,
+      "lng": 126.75183712012226,
+      "key": "34.202334,126.751837",
+      "xy": [
+        231.0054,
+        609.3174
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:MOHWANG": {
+      "lat": 34.28853,
+      "lng": 126.89607,
+      "key": "34.288530,126.896070",
+      "xy": [
+        247.6003,
+        597.5471
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "한국해양교통안전공단 항로 배치도·브이월드 영상지도 대조"
+    },
+    "ISLAND_FERRY:YONGCHUL": {
+      "lat": 34.30657202799599,
+      "lng": 126.99240643090737,
+      "key": "34.306572,126.992406",
+      "xy": [
+        258.6384,
+        595.1207
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:DEOKU": {
+      "lat": 34.249388089292374,
+      "lng": 127.01431596731126,
+      "key": "34.249388,127.014316",
+      "xy": [
+        261.1077,
+        603.0142
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:HWANGJE": {
+      "lat": 34.19114505065615,
+      "lng": 127.07557170836157,
+      "key": "34.191145,127.075572",
+      "xy": [
+        268.0882,
+        611.0728
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:DOCHEONG": {
+      "lat": 34.1812713858533,
+      "lng": 126.854067965119,
+      "key": "34.181271,126.854068",
+      "xy": [
+        242.6993,
+        612.3004
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "ISLAND_FERRY:YEOSEO": {
+      "lat": 33.98752652687964,
+      "lng": 126.9231371122239,
+      "key": "33.987527,126.923137",
+      "xy": [
+        250.4636,
+        639.0498
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "카카오 로컬 API 장소·주소 교차 확인"
+    },
+    "AIRPORT_IATA_RSU": {
+      "lat": 34.842222,
+      "lng": 127.616667,
+      "key": "34.842222,127.616667",
+      "xy": [
+        329.9833,
+        521.4301
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · 선택 경로에 연결된 EDGE 원본 · 원본 EDGE AIR_RSU_CJU"
+    },
+    "C7_FROM:1d041f401a20": {
+      "lat": 34.29841,
+      "lng": 126.52958,
+      "key": "34.298410,126.529580",
+      "xy": [
+        205.6678,
+        595.8608
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · Route_Sim 원본 시설 또는 EDGE 기록 · port_edges_261114.csv PORT_1E7C4A0FBDE0의 땅끝항. 땅끝정류소와 분리."
+    },
+    "C7_FROM:336b422b509c": {
+      "lat": 34.29841,
+      "lng": 126.52958,
+      "key": "34.298410,126.529580",
+      "xy": [
+        205.6678,
+        595.8608
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · Route_Sim 원본 시설 또는 EDGE 기록 · port_edges_261114.csv PORT_1E7C4A0FBDE0의 땅끝항. 땅끝정류소와 분리."
+    },
+    "C7_TO:1d041f401a20": {
+      "lat": 34.17991415,
+      "lng": 126.634504,
+      "key": "34.179914,126.634504",
+      "xy": [
+        217.5364,
+        612.3011
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · Route_Sim 원본 시설 또는 EDGE 기록 · fix04_facility_registry.json ISLAND_FERRY:SOAN 및 PORT_C5EDDC900235."
+    },
+    "C7_TO:336b422b509c": {
+      "lat": 34.226547,
+      "lng": 126.576112,
+      "key": "34.226547,126.576112",
+      "xy": [
+        210.903,
+        605.8152
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · 웹 위치 자료 · 산양진항 표기 확인."
+    },
+    "ISLAND_FERRY:DAEDURA": {
+      "lat": 34.5969,
+      "lng": 127.7289,
+      "key": "34.596900,127.728900",
+      "xy": [
+        342.8203,
+        555.2214
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · 선택 경로에 연결된 EDGE 원본 · 원본 EDGE PORT_91EC21E4C978"
+    },
+    "ISLAND_FERRY:DAMUL": {
+      "lat": 34.7353491,
+      "lng": 125.4467152,
+      "key": "34.735349,125.446715",
+      "xy": [
+        82.9586,
+        533.7824
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · island_air_edges_261114.csv · 원본 EDGE ISLAND_ISLAND_012 항만 코드 ksa:3203_0"
+    },
+    "ISLAND_FERRY:DANGSA_WANDO": {
+      "lat": 34.1056896,
+      "lng": 126.5939678,
+      "key": "34.105690,126.593968",
+      "xy": [
+        212.8001,
+        622.4908
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · island_air_edges_261114.csv · 원본 EDGE ISLAND_ISLAND_030 같은 항로 및 시설명"
+    },
+    "ISLAND_FERRY:HEUKIL": {
+      "lat": 34.27866,
+      "lng": 126.5556332,
+      "key": "34.278660,126.555633",
+      "xy": [
+        208.6241,
+        598.611
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · island_review_261114.csv · 원본 EDGE ISLAND_ISLAND_019 같은 항로 및 시설명"
+    },
+    "ISLAND_FERRY:NAMGANG_STOP": {
+      "lat": 34.803157,
+      "lng": 126.119488,
+      "key": "34.803157,126.119488",
+      "xy": [
+        159.6869,
+        525.7429
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · 선택 경로에 연결된 EDGE 원본 · 원본 EDGE RURAL_D699BC2D25A3"
+    },
+    "ISLAND_FERRY:SANGTAE": {
+      "lat": 34.4351216,
+      "lng": 125.2849377,
+      "key": "34.435122,125.284938",
+      "xy": [
+        63.6283,
+        574.7825
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · island_review_261114.csv · 원본 EDGE ISLAND_ISLAND_005 항만 코드 ksa:3333_0"
+    },
+    "ISLAND_FERRY:SOMO": {
+      "lat": 34.2257801,
+      "lng": 126.7741614,
+      "key": "34.225780,126.774161",
+      "xy": [
+        233.586,
+        606.1045
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · island_air_edges_261114.csv · 원본 EDGE ISLAND_ISLAND_024 항만 코드 ksa:3373_0"
+    },
+    "ISLAND_FERRY:SUCHI": {
+      "lat": 34.7444423,
+      "lng": 126.0116612,
+      "key": "34.744442,126.011661",
+      "xy": [
+        147.3007,
+        533.6615
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · island_air_edges_261114.csv · 원본 EDGE ISLAND_ISLAND_015 항만 코드 ksa:3403_0"
+    },
+    "LOCAL_CANDIDATE::SHINAN_AMTAE_NAMGANG": {
+      "lat": 34.803157,
+      "lng": 126.119488,
+      "key": "34.803157,126.119488",
+      "xy": [
+        159.6869,
+        525.7429
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · rural_edges_261114.csv / fix02_display_points.json · TAGO:3450105 정류소. 암태 남강항과 서로 다른 시설."
+    },
+    "LOCAL_CANDIDATE::SHINAN_IMJA_JINRI": {
+      "lat": 35.081493,
+      "lng": 126.121423,
+      "key": "35.081493,126.121423",
+      "xy": [
+        160.4361,
+        487.3771
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · rural_edges_261114.csv · 원본 EDGE LR_3004_03 정류장 코드 3451015"
+    },
+    "LOCAL_CANDIDATE::SHINAN_JAEUN_GUYEONG": {
+      "lat": 34.883553,
+      "lng": 126.0466211,
+      "key": "34.883553,126.046621",
+      "xy": [
+        151.5584,
+        514.5434
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · rural_edges_261114.csv · 원본 EDGE LR_1004_03 정류장 코드 3450008"
+    },
+    "LOCAL_REVIEW::WANDO_YAKSAN_OFFICE": {
+      "lat": 34.39327,
+      "lng": 126.8982349,
+      "key": "34.393270,126.898235",
+      "xy": [
+        247.9336,
+        583.1127
+      ],
+      "coordinate_role": "시설 좌표의 지도 투영",
+      "source": "facility_coords.csv · rural_edges_261114.csv · 원본 EDGE LR_WANDO_YAKSAN_01 정류장 코드 3430101"
+    },
+    "NODE_0643": {
+      "lat": 37.8809459052273,
+      "lng": 127.053136559888,
+      "key": "37.880946,127.053137",
+      "xy": [
+        267.8523,
+        102.3736
+      ],
+      "coordinate_role": "관외접근 지도용 도착 시설",
+      "address": "경기 동두천시 평화로2169번길 21",
+      "source": "fix04_facility_registry.json · location_review · facility_coords.csv 동일 주소 대조"
+    },
+    "CNODE_6c99ab51abcd": {
+      "lat": 37.5869213,
+      "lng": 127.2088149,
+      "key": "37.586921,127.208815",
+      "xy": [
+        284.7504,
+        142.9874
+      ],
+      "coordinate_role": "관외접근 지도용 도착 시설",
+      "address": "경기 남양주시 와부읍 덕소리 590-17",
+      "source": "nodes_7.json 대표 시설 · facilities.json REGISTRY_VERIFIED"
+    },
+    "EXTERNAL_ACCESS:R204": {
+      "lat": 35.99716,
+      "lng": 128.39905,
+      "key": "35.997160,128.399050",
+      "xy": [
+        417.4866,
+        361.7678
+      ],
+      "coordinate_role": "관외접근 지도용 도착 시설",
+      "address": "경상북도 칠곡군 왜관읍 중앙로 250",
+      "source": "sim_master.json · search_entities.R204.destination_terminal"
+    },
+    "CNODE_753098ce2d92": {
+      "lat": 35.6400958,
+      "lng": 128.7464817,
+      "key": "35.640096,128.746482",
+      "xy": [
+        457.0563,
+        410.5668
+      ],
+      "coordinate_role": "관외접근 지도용 도착 시설",
+      "address": "경북 청도군 청도읍 고수리 969-65",
+      "source": "nodes_7.json 대표 시설 · facilities.json REGISTRY_VERIFIED"
+    }
+  },
+  "stage": "DISPLAY_ONLY",
+  "unchanged_fare_fields": true,
+  "trial_t2_visible": false,
+  "external_access_targets": {
+    "R129": "NODE_0643",
+    "R133": "CNODE_6c99ab51abcd",
+    "R204": "EXTERNAL_ACCESS:R204",
+    "R230": "CNODE_753098ce2d92"
+  }
+}

@@ -1,0 +1,6195 @@
+{
+  "region_id": 7,
+  "stage": "7-02",
+  "status": "ISOLATED_REVIEW",
+  "nodes": {
+    "BUS:5013010200": {
+      "node_id": "BUS:5013010200",
+      "mode": "BUS",
+      "province": "제주특별자치도",
+      "municipality": "서귀포시",
+      "emd": "법환동",
+      "legal_code": "5013010200",
+      "facility_ids": [
+        "FACILITY_SEOGWIPO_BUS_TERMINAL"
+      ],
+      "representatives": []
+    },
+    "BUS:1224011500": {
+      "node_id": "BUS:1224011500",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "서구",
+      "emd": "광천동",
+      "legal_code": "1224011500",
+      "facility_ids": [
+        "NODE_0053"
+      ],
+      "representatives": [
+        {
+          "search_id": "R002",
+          "facility_id": "NODE_0053"
+        }
+      ]
+    },
+    "RAIL:1233010100": {
+      "node_id": "RAIL:1233010100",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "광산구",
+      "emd": "송정동",
+      "legal_code": "1233010100",
+      "facility_ids": [
+        "NODE_0297"
+      ],
+      "representatives": [
+        {
+          "search_id": "R002",
+          "facility_id": "NODE_0297"
+        }
+      ]
+    },
+    "RAIL:1230010100": {
+      "node_id": "RAIL:1230010100",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "북구",
+      "emd": "중흥동",
+      "legal_code": "1230010100",
+      "facility_ids": [
+        "CNODE_152165f02b34"
+      ],
+      "representatives": [
+        {
+          "search_id": "R002",
+          "facility_id": "CNODE_152165f02b34"
+        }
+      ]
+    },
+    "BUS:1217011500": {
+      "node_id": "BUS:1217011500",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "나주시",
+      "emd": "중앙동",
+      "legal_code": "1217011500",
+      "facility_ids": [
+        "NODE_0174"
+      ],
+      "representatives": [
+        {
+          "search_id": "R003",
+          "facility_id": "NODE_0174"
+        }
+      ]
+    },
+    "RAIL:1217010200": {
+      "node_id": "RAIL:1217010200",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "나주시",
+      "emd": "송월동",
+      "legal_code": "1217010200",
+      "facility_ids": [
+        "CNODE_4f348afe8666"
+      ],
+      "representatives": [
+        {
+          "search_id": "R003",
+          "facility_id": "CNODE_4f348afe8666"
+        }
+      ]
+    },
+    "BUS:1276025000": {
+      "node_id": "BUS:1276025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "화순군",
+      "emd": "화순읍",
+      "legal_code": "1276025000",
+      "facility_ids": [
+        "NODE_0204"
+      ],
+      "representatives": [
+        {
+          "search_id": "R006",
+          "facility_id": "NODE_0204"
+        }
+      ]
+    },
+    "RAIL:1276025000": {
+      "node_id": "RAIL:1276025000",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "화순군",
+      "emd": "화순읍",
+      "legal_code": "1276025000",
+      "facility_ids": [
+        "CNODE_0c465e2981fa"
+      ],
+      "representatives": [
+        {
+          "search_id": "R006",
+          "facility_id": "CNODE_0c465e2981fa"
+        }
+      ]
+    },
+    "BUS:1271025000": {
+      "node_id": "BUS:1271025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "담양군",
+      "emd": "담양읍",
+      "legal_code": "1271025000",
+      "facility_ids": [
+        "NODE_0176"
+      ],
+      "representatives": [
+        {
+          "search_id": "R010",
+          "facility_id": "NODE_0176"
+        }
+      ]
+    },
+    "RAIL:1284025000": {
+      "node_id": "RAIL:1284025000",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "장성군",
+      "emd": "장성읍",
+      "legal_code": "1284025000",
+      "facility_ids": [
+        "CNODE_956cbafb7a02"
+      ],
+      "representatives": [
+        {
+          "search_id": "R012",
+          "facility_id": "CNODE_956cbafb7a02"
+        }
+      ]
+    },
+    "BUS:1283025000": {
+      "node_id": "BUS:1283025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "영광군",
+      "emd": "영광읍",
+      "legal_code": "1283025000",
+      "facility_ids": [
+        "NODE_0189"
+      ],
+      "representatives": [
+        {
+          "search_id": "R017",
+          "facility_id": "NODE_0189"
+        }
+      ]
+    },
+    "BUS:1282025000": {
+      "node_id": "BUS:1282025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "함평군",
+      "emd": "함평읍",
+      "legal_code": "1282025000",
+      "facility_ids": [
+        "NODE_0201"
+      ],
+      "representatives": [
+        {
+          "search_id": "R020",
+          "facility_id": "NODE_0201"
+        }
+      ]
+    },
+    "RAIL:1282033000": {
+      "node_id": "RAIL:1282033000",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "함평군",
+      "emd": "학교면",
+      "legal_code": "1282033000",
+      "facility_ids": [
+        "CNODE_6c2bf470f370"
+      ],
+      "representatives": [
+        {
+          "search_id": "R020",
+          "facility_id": "CNODE_6c2bf470f370"
+        }
+      ]
+    },
+    "BUS:1211015800": {
+      "node_id": "BUS:1211015800",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "목포시",
+      "emd": "상동",
+      "legal_code": "1211015800",
+      "facility_ids": [
+        "NODE_0177"
+      ],
+      "representatives": [
+        {
+          "search_id": "R022",
+          "facility_id": "NODE_0177"
+        }
+      ]
+    },
+    "RAIL:1211010800": {
+      "node_id": "RAIL:1211010800",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "목포시",
+      "emd": "호남동",
+      "legal_code": "1211010800",
+      "facility_ids": [
+        "CNODE_85e6b553f567"
+      ],
+      "representatives": [
+        {
+          "search_id": "R022",
+          "facility_id": "CNODE_85e6b553f567"
+        }
+      ]
+    },
+    "BUS:1281025000": {
+      "node_id": "BUS:1281025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "무안군",
+      "emd": "무안읍",
+      "legal_code": "1281025000",
+      "facility_ids": [
+        "NODE_0179"
+      ],
+      "representatives": [
+        {
+          "search_id": "R023",
+          "facility_id": "NODE_0179"
+        }
+      ]
+    },
+    "RAIL:1281032000": {
+      "node_id": "RAIL:1281032000",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "무안군",
+      "emd": "몽탄면",
+      "legal_code": "1281032000",
+      "facility_ids": [
+        "CNODE_8d28d5fcddb7"
+      ],
+      "representatives": [
+        {
+          "search_id": "R023",
+          "facility_id": "CNODE_8d28d5fcddb7"
+        }
+      ]
+    },
+    "BUS:1281025600": {
+      "node_id": "BUS:1281025600",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "무안군",
+      "emd": "삼향읍",
+      "legal_code": "1281025600",
+      "facility_ids": [
+        "NODE_0178"
+      ],
+      "representatives": [
+        {
+          "search_id": "R027",
+          "facility_id": "NODE_0178"
+        }
+      ]
+    },
+    "BUS:1287025000": {
+      "node_id": "BUS:1287025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "신안군",
+      "emd": "지도읍",
+      "legal_code": "1287025000",
+      "facility_ids": [
+        "NODE_0186"
+      ],
+      "representatives": [
+        {
+          "search_id": "R033",
+          "facility_id": "NODE_0186"
+        }
+      ]
+    },
+    "BUS:1287032000": {
+      "node_id": "BUS:1287032000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "신안군",
+      "emd": "임자면",
+      "legal_code": "1287032000",
+      "facility_ids": [
+        "NODE_0185"
+      ],
+      "representatives": [
+        {
+          "search_id": "R035",
+          "facility_id": "NODE_0185"
+        }
+      ]
+    },
+    "BUS:1279025000": {
+      "node_id": "BUS:1279025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "해남군",
+      "emd": "해남읍",
+      "legal_code": "1279025000",
+      "facility_ids": [
+        "NODE_0202"
+      ],
+      "representatives": [
+        {
+          "search_id": "R050",
+          "facility_id": "NODE_0202"
+        }
+      ]
+    },
+    "BUS:1285031000": {
+      "node_id": "BUS:1285031000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "군외면",
+      "legal_code": "1285031000",
+      "facility_ids": [
+        "NODE_0194"
+      ],
+      "representatives": [
+        {
+          "search_id": "R058",
+          "facility_id": "NODE_0194"
+        }
+      ]
+    },
+    "BUS:1285025000": {
+      "node_id": "BUS:1285025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "완도읍",
+      "legal_code": "1285025000",
+      "facility_ids": [
+        "NODE_0192"
+      ],
+      "representatives": [
+        {
+          "search_id": "R059",
+          "facility_id": "NODE_0192"
+        }
+      ]
+    },
+    "BUS:1285033000": {
+      "node_id": "BUS:1285033000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "고금면",
+      "legal_code": "1285033000",
+      "facility_ids": [
+        "NODE_0614"
+      ],
+      "representatives": [
+        {
+          "search_id": "R061",
+          "facility_id": "NODE_0614"
+        }
+      ]
+    },
+    "BUS:1286025000": {
+      "node_id": "BUS:1286025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "진도군",
+      "emd": "진도읍",
+      "legal_code": "1286025000",
+      "facility_ids": [
+        "NODE_0199"
+      ],
+      "representatives": [
+        {
+          "search_id": "R071",
+          "facility_id": "NODE_0199"
+        }
+      ]
+    },
+    "BUS:1280025000": {
+      "node_id": "BUS:1280025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "영암군",
+      "emd": "영암읍",
+      "legal_code": "1280025000",
+      "facility_ids": [
+        "NODE_0191"
+      ],
+      "representatives": [
+        {
+          "search_id": "R075",
+          "facility_id": "NODE_0191"
+        }
+      ]
+    },
+    "BUS:1278025000": {
+      "node_id": "BUS:1278025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "강진군",
+      "emd": "강진읍",
+      "legal_code": "1278025000",
+      "facility_ids": [
+        "NODE_0166"
+      ],
+      "representatives": [
+        {
+          "search_id": "R078",
+          "facility_id": "NODE_0166"
+        }
+      ]
+    },
+    "BUS:1277025000": {
+      "node_id": "BUS:1277025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "장흥군",
+      "emd": "장흥읍",
+      "legal_code": "1277025000",
+      "facility_ids": [
+        "NODE_0197"
+      ],
+      "representatives": [
+        {
+          "search_id": "R081",
+          "facility_id": "NODE_0197"
+        }
+      ]
+    },
+    "RAIL:1275025000": {
+      "node_id": "RAIL:1275025000",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "보성군",
+      "emd": "보성읍",
+      "legal_code": "1275025000",
+      "facility_ids": [
+        "CNODE_2898b59f37af"
+      ],
+      "representatives": [
+        {
+          "search_id": "R084",
+          "facility_id": "CNODE_2898b59f37af"
+        }
+      ]
+    },
+    "BUS:1274025000": {
+      "node_id": "BUS:1274025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "고흥군",
+      "emd": "고흥읍",
+      "legal_code": "1274025000",
+      "facility_ids": [
+        "NODE_0167"
+      ],
+      "representatives": [
+        {
+          "search_id": "R088",
+          "facility_id": "NODE_0167"
+        }
+      ]
+    },
+    "BUS:1272025000": {
+      "node_id": "BUS:1272025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "곡성군",
+      "emd": "곡성읍",
+      "legal_code": "1272025000",
+      "facility_ids": [
+        "NODE_0169"
+      ],
+      "representatives": [
+        {
+          "search_id": "R091",
+          "facility_id": "NODE_0169"
+        }
+      ]
+    },
+    "RAIL:1272025000": {
+      "node_id": "RAIL:1272025000",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "곡성군",
+      "emd": "곡성읍",
+      "legal_code": "1272025000",
+      "facility_ids": [
+        "CNODE_dd6b86ba73ce"
+      ],
+      "representatives": [
+        {
+          "search_id": "R091",
+          "facility_id": "CNODE_dd6b86ba73ce"
+        }
+      ]
+    },
+    "BUS:1273025000": {
+      "node_id": "BUS:1273025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "구례군",
+      "emd": "구례읍",
+      "legal_code": "1273025000",
+      "facility_ids": [
+        "NODE_0591"
+      ],
+      "representatives": [
+        {
+          "search_id": "R094",
+          "facility_id": "NODE_0591"
+        }
+      ]
+    },
+    "RAIL:1215033000": {
+      "node_id": "RAIL:1215033000",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "순천시",
+      "emd": "황전면",
+      "legal_code": "1215033000",
+      "facility_ids": [
+        "CNODE_180b4f0a4ad2"
+      ],
+      "representatives": [
+        {
+          "search_id": "R094",
+          "facility_id": "CNODE_180b4f0a4ad2"
+        }
+      ]
+    },
+    "BUS:1215011900": {
+      "node_id": "BUS:1215011900",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "순천시",
+      "emd": "장천동",
+      "legal_code": "1215011900",
+      "facility_ids": [
+        "NODE_0184"
+      ],
+      "representatives": [
+        {
+          "search_id": "R095",
+          "facility_id": "NODE_0184"
+        }
+      ]
+    },
+    "RAIL:1215011300": {
+      "node_id": "RAIL:1215011300",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "순천시",
+      "emd": "덕암동",
+      "legal_code": "1215011300",
+      "facility_ids": [
+        "NODE_0607"
+      ],
+      "representatives": [
+        {
+          "search_id": "R095",
+          "facility_id": "NODE_0607"
+        }
+      ]
+    },
+    "BUS:1213012100": {
+      "node_id": "BUS:1213012100",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "여수시",
+      "emd": "오림동",
+      "legal_code": "1213012100",
+      "facility_ids": [
+        "NODE_0187"
+      ],
+      "representatives": [
+        {
+          "search_id": "R096",
+          "facility_id": "NODE_0187"
+        }
+      ]
+    },
+    "RAIL:1213013600": {
+      "node_id": "RAIL:1213013600",
+      "mode": "RAIL",
+      "province": "전남광주통합특별시",
+      "municipality": "여수시",
+      "emd": "여천동",
+      "legal_code": "1213013600",
+      "facility_ids": [
+        "CNODE_6d96f5f245da"
+      ],
+      "representatives": [
+        {
+          "search_id": "R096",
+          "facility_id": "CNODE_6d96f5f245da"
+        }
+      ]
+    },
+    "BUS:1219025000": {
+      "node_id": "BUS:1219025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "광양시",
+      "emd": "광양읍",
+      "legal_code": "1219025000",
+      "facility_ids": [
+        "NODE_0171"
+      ],
+      "representatives": [
+        {
+          "search_id": "R098",
+          "facility_id": "NODE_0171"
+        }
+      ]
+    },
+    "BUS:1165010700": {
+      "node_id": "BUS:1165010700",
+      "mode": "BUS",
+      "province": "서울",
+      "municipality": "서초구",
+      "emd": "반포동",
+      "legal_code": "1165010700",
+      "facility_ids": [
+        "NODE_0002",
+        "NODE_0675"
+      ],
+      "representatives": [
+        {
+          "search_id": "R101",
+          "facility_id": "NODE_0002"
+        }
+      ]
+    },
+    "RAIL:1114012000": {
+      "node_id": "RAIL:1114012000",
+      "mode": "RAIL",
+      "province": "서울",
+      "municipality": "중구",
+      "emd": "봉래동2가",
+      "legal_code": "1114012000",
+      "facility_ids": [
+        "CNODE_a12b7415f9d8"
+      ],
+      "representatives": [
+        {
+          "search_id": "R101",
+          "facility_id": "CNODE_a12b7415f9d8"
+        }
+      ]
+    },
+    "RAIL:1117012800": {
+      "node_id": "RAIL:1117012800",
+      "mode": "RAIL",
+      "province": "서울",
+      "municipality": "용산구",
+      "emd": "한강로3가",
+      "legal_code": "1117012800",
+      "facility_ids": [
+        "CNODE_6708390a4efb"
+      ],
+      "representatives": [
+        {
+          "search_id": "R101",
+          "facility_id": "CNODE_6708390a4efb"
+        }
+      ]
+    },
+    "BUS:2817710600": {
+      "node_id": "BUS:2817710600",
+      "mode": "BUS",
+      "province": "인천",
+      "municipality": "미추홀구",
+      "emd": "관교동",
+      "legal_code": "2817710600",
+      "facility_ids": [
+        "NODE_0038"
+      ],
+      "representatives": [
+        {
+          "search_id": "R104",
+          "facility_id": "NODE_0038"
+        }
+      ]
+    },
+    "BUS:4111313700": {
+      "node_id": "BUS:4111313700",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "수원시 권선구",
+      "emd": "권선동",
+      "legal_code": "4111313700",
+      "facility_ids": [
+        "NODE_0010"
+      ],
+      "representatives": [
+        {
+          "search_id": "R107",
+          "facility_id": "NODE_0010"
+        }
+      ]
+    },
+    "RAIL:4111513400": {
+      "node_id": "RAIL:4111513400",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "수원시 팔달구",
+      "emd": "매산로1가",
+      "legal_code": "4111513400",
+      "facility_ids": [
+        "CNODE_c618586eb29f"
+      ],
+      "representatives": [
+        {
+          "search_id": "R107",
+          "facility_id": "CNODE_c618586eb29f"
+        }
+      ]
+    },
+    "BUS:4159510200": {
+      "node_id": "BUS:4159510200",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "화성시 병점구",
+      "emd": "병점동",
+      "legal_code": "4159510200",
+      "facility_ids": [
+        "NODE_0037"
+      ],
+      "representatives": [
+        {
+          "search_id": "R108",
+          "facility_id": "NODE_0037"
+        }
+      ]
+    },
+    "RAIL:4159711500": {
+      "node_id": "RAIL:4159711500",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "화성시 동탄구",
+      "emd": "여울동",
+      "legal_code": "4159711500",
+      "facility_ids": [
+        "NODE_0262"
+      ],
+      "representatives": [
+        {
+          "search_id": "R108",
+          "facility_id": "NODE_0262"
+        }
+      ]
+    },
+    "RAIL:4137010100": {
+      "node_id": "RAIL:4137010100",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "오산시",
+      "emd": "오산동",
+      "legal_code": "4137010100",
+      "facility_ids": [
+        "NODE_0021"
+      ],
+      "representatives": [
+        {
+          "search_id": "R109",
+          "facility_id": "NODE_0021"
+        }
+      ]
+    },
+    "BUS:4122011300": {
+      "node_id": "BUS:4122011300",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "평택시",
+      "emd": "평택동",
+      "legal_code": "4122011300",
+      "facility_ids": [
+        "NODE_0033"
+      ],
+      "representatives": [
+        {
+          "search_id": "R110",
+          "facility_id": "NODE_0033"
+        }
+      ]
+    },
+    "RAIL:4122011300": {
+      "node_id": "RAIL:4122011300",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "평택시",
+      "emd": "평택동",
+      "legal_code": "4122011300",
+      "facility_ids": [
+        "CNODE_e839b509faa0"
+      ],
+      "representatives": [
+        {
+          "search_id": "R110",
+          "facility_id": "CNODE_e839b509faa0"
+        }
+      ]
+    },
+    "RAIL:4122012100": {
+      "node_id": "RAIL:4122012100",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "평택시",
+      "emd": "지제동",
+      "legal_code": "4122012100",
+      "facility_ids": [
+        "CNODE_0f0e9af23372"
+      ],
+      "representatives": [
+        {
+          "search_id": "R110",
+          "facility_id": "CNODE_0f0e9af23372"
+        }
+      ]
+    },
+    "BUS:4113510700": {
+      "node_id": "BUS:4113510700",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "성남시 분당구",
+      "emd": "야탑동",
+      "legal_code": "4113510700",
+      "facility_ids": [
+        "NODE_0008"
+      ],
+      "representatives": [
+        {
+          "search_id": "R113",
+          "facility_id": "NODE_0008"
+        }
+      ]
+    },
+    "BUS:4145010300": {
+      "node_id": "BUS:4145010300",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "하남시",
+      "emd": "창우동",
+      "legal_code": "4145010300",
+      "facility_ids": [
+        "NODE_0261"
+      ],
+      "representatives": [
+        {
+          "search_id": "R114",
+          "facility_id": "NODE_0261"
+        }
+      ]
+    },
+    "BUS:4161010100": {
+      "node_id": "BUS:4161010100",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "광주시",
+      "emd": "경안동",
+      "legal_code": "4161010100",
+      "facility_ids": [
+        "NODE_0213"
+      ],
+      "representatives": [
+        {
+          "search_id": "R115",
+          "facility_id": "NODE_0213"
+        }
+      ]
+    },
+    "RAIL:4117110100": {
+      "node_id": "RAIL:4117110100",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "안양시 만안구",
+      "emd": "안양동",
+      "legal_code": "4117110100",
+      "facility_ids": [
+        "NODE_0230"
+      ],
+      "representatives": [
+        {
+          "search_id": "R116",
+          "facility_id": "NODE_0230"
+        }
+      ]
+    },
+    "BUS:4141010400": {
+      "node_id": "BUS:4141010400",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "군포시",
+      "emd": "산본동",
+      "legal_code": "4141010400",
+      "facility_ids": [
+        "NODE_0214"
+      ],
+      "representatives": [
+        {
+          "search_id": "R117",
+          "facility_id": "NODE_0214"
+        }
+      ]
+    },
+    "BUS:4143010100": {
+      "node_id": "BUS:4143010100",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "의왕시",
+      "emd": "고천동",
+      "legal_code": "4143010100",
+      "facility_ids": [
+        "NODE_0244"
+      ],
+      "representatives": [
+        {
+          "search_id": "R118",
+          "facility_id": "NODE_0244"
+        }
+      ]
+    },
+    "BUS:4119210900": {
+      "node_id": "BUS:4119210900",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "부천시 원미구",
+      "emd": "상동",
+      "legal_code": "4119210900",
+      "facility_ids": [
+        "NODE_0007"
+      ],
+      "representatives": [
+        {
+          "search_id": "R120",
+          "facility_id": "NODE_0007"
+        }
+      ]
+    },
+    "BUS:4121010600": {
+      "node_id": "BUS:4121010600",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "광명시",
+      "emd": "일직동",
+      "legal_code": "4121010600",
+      "facility_ids": [
+        "NODE_0005"
+      ],
+      "representatives": [
+        {
+          "search_id": "R121",
+          "facility_id": "NODE_0005"
+        }
+      ]
+    },
+    "RAIL:4121010600": {
+      "node_id": "RAIL:4121010600",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "광명시",
+      "emd": "일직동",
+      "legal_code": "4121010600",
+      "facility_ids": [
+        "CNODE_94870096caf3"
+      ],
+      "representatives": [
+        {
+          "search_id": "R121",
+          "facility_id": "CNODE_94870096caf3"
+        }
+      ]
+    },
+    "BUS:4128510600": {
+      "node_id": "BUS:4128510600",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "고양시 일산동구",
+      "emd": "백석동",
+      "legal_code": "4128510600",
+      "facility_ids": [
+        "NODE_0004"
+      ],
+      "representatives": [
+        {
+          "search_id": "R123",
+          "facility_id": "NODE_0004"
+        }
+      ]
+    },
+    "RAIL:4128112800": {
+      "node_id": "RAIL:4128112800",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "고양시 덕양구",
+      "emd": "행신동",
+      "legal_code": "4128112800",
+      "facility_ids": [
+        "CNODE_e2e2e9faefb7"
+      ],
+      "representatives": [
+        {
+          "search_id": "R123",
+          "facility_id": "CNODE_e2e2e9faefb7"
+        }
+      ]
+    },
+    "RAIL:4128112200": {
+      "node_id": "RAIL:4128112200",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "고양시 덕양구",
+      "emd": "대장동",
+      "legal_code": "4128112200",
+      "facility_ids": [
+        "CNODE_bd6712df6071"
+      ],
+      "representatives": [
+        {
+          "search_id": "R123",
+          "facility_id": "CNODE_bd6712df6071"
+        }
+      ]
+    },
+    "BUS:4127110800": {
+      "node_id": "BUS:4127110800",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "안산시 상록구",
+      "emd": "성포동",
+      "legal_code": "4127110800",
+      "facility_ids": [
+        "NODE_0012"
+      ],
+      "representatives": [
+        {
+          "search_id": "R125",
+          "facility_id": "NODE_0012"
+        }
+      ]
+    },
+    "BUS:4139013200": {
+      "node_id": "BUS:4139013200",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "시흥시",
+      "emd": "정왕동",
+      "legal_code": "4139013200",
+      "facility_ids": [
+        "NODE_0011"
+      ],
+      "representatives": [
+        {
+          "search_id": "R126",
+          "facility_id": "NODE_0011"
+        }
+      ]
+    },
+    "BUS:4115010900": {
+      "node_id": "BUS:4115010900",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "의정부시",
+      "emd": "금오동",
+      "legal_code": "4115010900",
+      "facility_ids": [
+        "NODE_0029"
+      ],
+      "representatives": [
+        {
+          "search_id": "R127",
+          "facility_id": "NODE_0029"
+        }
+      ]
+    },
+    "RAIL:4115010100": {
+      "node_id": "RAIL:4115010100",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "의정부시",
+      "emd": "의정부동",
+      "legal_code": "4115010100",
+      "facility_ids": [
+        "CNODE_59af586e2915"
+      ],
+      "representatives": [
+        {
+          "search_id": "R127",
+          "facility_id": "CNODE_59af586e2915"
+        }
+      ]
+    },
+    "BUS:4131010500": {
+      "node_id": "BUS:4131010500",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "구리시",
+      "emd": "수택동",
+      "legal_code": "4131010500",
+      "facility_ids": [
+        "NODE_0006"
+      ],
+      "representatives": [
+        {
+          "search_id": "R132",
+          "facility_id": "NODE_0006"
+        }
+      ]
+    },
+    "RAIL:4136025000": {
+      "node_id": "RAIL:4136025000",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "남양주시",
+      "emd": "와부읍",
+      "legal_code": "4136025000",
+      "facility_ids": [
+        "CNODE_6c99ab51abcd"
+      ],
+      "representatives": [
+        {
+          "search_id": "R133",
+          "facility_id": "CNODE_6c99ab51abcd"
+        }
+      ]
+    },
+    "BUS:4150010300": {
+      "node_id": "BUS:4150010300",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "이천시",
+      "emd": "중리동",
+      "legal_code": "4150010300",
+      "facility_ids": [
+        "NODE_0031"
+      ],
+      "representatives": [
+        {
+          "search_id": "R134",
+          "facility_id": "NODE_0031"
+        }
+      ]
+    },
+    "RAIL:4150025300": {
+      "node_id": "RAIL:4150025300",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "이천시",
+      "emd": "부발읍",
+      "legal_code": "4150025300",
+      "facility_ids": [
+        "CNODE_b98b91bb33b8"
+      ],
+      "representatives": [
+        {
+          "search_id": "R134",
+          "facility_id": "CNODE_b98b91bb33b8"
+        }
+      ]
+    },
+    "BUS:4167010200": {
+      "node_id": "BUS:4167010200",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "여주시",
+      "emd": "홍문동",
+      "legal_code": "4167010200",
+      "facility_ids": [
+        "NODE_0019"
+      ],
+      "representatives": [
+        {
+          "search_id": "R135",
+          "facility_id": "NODE_0019"
+        }
+      ]
+    },
+    "BUS:4183025000": {
+      "node_id": "BUS:4183025000",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "양평군",
+      "emd": "양평읍",
+      "legal_code": "4183025000",
+      "facility_ids": [
+        "NODE_0231"
+      ],
+      "representatives": [
+        {
+          "search_id": "R136",
+          "facility_id": "NODE_0231"
+        }
+      ]
+    },
+    "RAIL:4183025000": {
+      "node_id": "RAIL:4183025000",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "양평군",
+      "emd": "양평읍",
+      "legal_code": "4183025000",
+      "facility_ids": [
+        "CNODE_f15072daab5f"
+      ],
+      "representatives": [
+        {
+          "search_id": "R136",
+          "facility_id": "CNODE_f15072daab5f"
+        }
+      ]
+    },
+    "RAIL:4183040000": {
+      "node_id": "RAIL:4183040000",
+      "mode": "RAIL",
+      "province": "경기",
+      "municipality": "양평군",
+      "emd": "용문면",
+      "legal_code": "4183040000",
+      "facility_ids": [
+        "CNODE_83770f7bbdf5"
+      ],
+      "representatives": [
+        {
+          "search_id": "R136",
+          "facility_id": "CNODE_83770f7bbdf5"
+        }
+      ]
+    },
+    "BUS:4182025000": {
+      "node_id": "BUS:4182025000",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "가평군",
+      "emd": "가평읍",
+      "legal_code": "4182025000",
+      "facility_ids": [
+        "NODE_0209"
+      ],
+      "representatives": [
+        {
+          "search_id": "R137",
+          "facility_id": "NODE_0209"
+        }
+      ]
+    },
+    "BUS:5211310700": {
+      "node_id": "BUS:5211310700",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "전주시 덕진구",
+      "emd": "금암동",
+      "legal_code": "5211310700",
+      "facility_ids": [
+        "NODE_0162",
+        "FACILITY_JEONJU_INTERCITY",
+        "NODE_0709"
+      ],
+      "representatives": [
+        {
+          "search_id": "R138",
+          "facility_id": "NODE_0162"
+        }
+      ]
+    },
+    "RAIL:5211311500": {
+      "node_id": "RAIL:5211311500",
+      "mode": "RAIL",
+      "province": "전북특별자치도",
+      "municipality": "전주시 덕진구",
+      "emd": "우아동3가",
+      "legal_code": "5211311500",
+      "facility_ids": [
+        "CNODE_0068b5be57a2"
+      ],
+      "representatives": [
+        {
+          "search_id": "R138",
+          "facility_id": "CNODE_0068b5be57a2"
+        }
+      ]
+    },
+    "BUS:5271025000": {
+      "node_id": "BUS:5271025000",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "완주군",
+      "emd": "삼례읍",
+      "legal_code": "5271025000",
+      "facility_ids": [
+        "NODE_0562"
+      ],
+      "representatives": [
+        {
+          "search_id": "R139",
+          "facility_id": "NODE_0562"
+        }
+      ]
+    },
+    "BUS:5221010100": {
+      "node_id": "BUS:5221010100",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "김제시",
+      "emd": "요촌동",
+      "legal_code": "5221010100",
+      "facility_ids": [
+        "NODE_0154"
+      ],
+      "representatives": [
+        {
+          "search_id": "R140",
+          "facility_id": "NODE_0154"
+        }
+      ]
+    },
+    "RAIL:5221010200": {
+      "node_id": "RAIL:5221010200",
+      "mode": "RAIL",
+      "province": "전북특별자치도",
+      "municipality": "김제시",
+      "emd": "신풍동",
+      "legal_code": "5221010200",
+      "facility_ids": [
+        "CNODE_f7861e8ca85d"
+      ],
+      "representatives": [
+        {
+          "search_id": "R140",
+          "facility_id": "CNODE_f7861e8ca85d"
+        }
+      ]
+    },
+    "BUS:5214010600": {
+      "node_id": "BUS:5214010600",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "익산시",
+      "emd": "평화동",
+      "legal_code": "5214010600",
+      "facility_ids": [
+        "NODE_0159",
+        "FACILITY_IKSAN_TERMINAL"
+      ],
+      "representatives": [
+        {
+          "search_id": "R141",
+          "facility_id": "NODE_0159"
+        }
+      ]
+    },
+    "RAIL:5214010200": {
+      "node_id": "RAIL:5214010200",
+      "mode": "RAIL",
+      "province": "전북특별자치도",
+      "municipality": "익산시",
+      "emd": "창인동2가",
+      "legal_code": "5214010200",
+      "facility_ids": [
+        "CNODE_d05ea3cae823"
+      ],
+      "representatives": [
+        {
+          "search_id": "R141",
+          "facility_id": "CNODE_d05ea3cae823"
+        }
+      ]
+    },
+    "BUS:5213013600": {
+      "node_id": "BUS:5213013600",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "군산시",
+      "emd": "경암동",
+      "legal_code": "5213013600",
+      "facility_ids": [
+        "NODE_0152",
+        "FACILITY_GUNSAN_INTERCITY"
+      ],
+      "representatives": [
+        {
+          "search_id": "R142",
+          "facility_id": "NODE_0152"
+        }
+      ]
+    },
+    "RAIL:5213013800": {
+      "node_id": "RAIL:5213013800",
+      "mode": "RAIL",
+      "province": "전북특별자치도",
+      "municipality": "군산시",
+      "emd": "내흥동",
+      "legal_code": "5213013800",
+      "facility_ids": [
+        "CNODE_c26c5c576132"
+      ],
+      "representatives": [
+        {
+          "search_id": "R142",
+          "facility_id": "CNODE_c26c5c576132"
+        }
+      ]
+    },
+    "BUS:5218010500": {
+      "node_id": "BUS:5218010500",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "정읍시",
+      "emd": "연지동",
+      "legal_code": "5218010500",
+      "facility_ids": [
+        "NODE_0164"
+      ],
+      "representatives": [
+        {
+          "search_id": "R143",
+          "facility_id": "NODE_0164"
+        }
+      ]
+    },
+    "RAIL:5218010500": {
+      "node_id": "RAIL:5218010500",
+      "mode": "RAIL",
+      "province": "전북특별자치도",
+      "municipality": "정읍시",
+      "emd": "연지동",
+      "legal_code": "5218010500",
+      "facility_ids": [
+        "CNODE_23100a225022"
+      ],
+      "representatives": [
+        {
+          "search_id": "R143",
+          "facility_id": "CNODE_23100a225022"
+        }
+      ]
+    },
+    "BUS:5279025000": {
+      "node_id": "BUS:5279025000",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "고창군",
+      "emd": "고창읍",
+      "legal_code": "5279025000",
+      "facility_ids": [
+        "NODE_0150"
+      ],
+      "representatives": [
+        {
+          "search_id": "R144",
+          "facility_id": "NODE_0150"
+        }
+      ]
+    },
+    "BUS:5280025000": {
+      "node_id": "BUS:5280025000",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "부안군",
+      "emd": "부안읍",
+      "legal_code": "5280025000",
+      "facility_ids": [
+        "NODE_0156"
+      ],
+      "representatives": [
+        {
+          "search_id": "R145",
+          "facility_id": "NODE_0156"
+        }
+      ]
+    },
+    "RAIL:5219010900": {
+      "node_id": "RAIL:5219010900",
+      "mode": "RAIL",
+      "province": "전북특별자치도",
+      "municipality": "남원시",
+      "emd": "신정동",
+      "legal_code": "5219010900",
+      "facility_ids": [
+        "CNODE_171b9634d0ad"
+      ],
+      "representatives": [
+        {
+          "search_id": "R146",
+          "facility_id": "CNODE_171b9634d0ad"
+        }
+      ]
+    },
+    "BUS:5275025000": {
+      "node_id": "BUS:5275025000",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "임실군",
+      "emd": "임실읍",
+      "legal_code": "5275025000",
+      "facility_ids": [
+        "NODE_0570"
+      ],
+      "representatives": [
+        {
+          "search_id": "R147",
+          "facility_id": "NODE_0570"
+        }
+      ]
+    },
+    "RAIL:5275025000": {
+      "node_id": "RAIL:5275025000",
+      "mode": "RAIL",
+      "province": "전북특별자치도",
+      "municipality": "임실군",
+      "emd": "임실읍",
+      "legal_code": "5275025000",
+      "facility_ids": [
+        "CNODE_6796d416bc3e"
+      ],
+      "representatives": [
+        {
+          "search_id": "R147",
+          "facility_id": "CNODE_6796d416bc3e"
+        }
+      ]
+    },
+    "BUS:5277025000": {
+      "node_id": "BUS:5277025000",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "순창군",
+      "emd": "순창읍",
+      "legal_code": "5277025000",
+      "facility_ids": [
+        "NODE_0157"
+      ],
+      "representatives": [
+        {
+          "search_id": "R148",
+          "facility_id": "NODE_0157"
+        }
+      ]
+    },
+    "BUS:5272025000": {
+      "node_id": "BUS:5272025000",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "진안군",
+      "emd": "진안읍",
+      "legal_code": "5272025000",
+      "facility_ids": [
+        "NODE_0165"
+      ],
+      "representatives": [
+        {
+          "search_id": "R149",
+          "facility_id": "NODE_0165"
+        }
+      ]
+    },
+    "BUS:5273034000": {
+      "node_id": "BUS:5273034000",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "무주군",
+      "emd": "안성면",
+      "legal_code": "5273034000",
+      "facility_ids": [
+        "NODE_0559"
+      ],
+      "representatives": []
+    },
+    "BUS:5274025000": {
+      "node_id": "BUS:5274025000",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "장수군",
+      "emd": "장수읍",
+      "legal_code": "5274025000",
+      "facility_ids": [
+        "NODE_0572"
+      ],
+      "representatives": [
+        {
+          "search_id": "R151",
+          "facility_id": "NODE_0572"
+        }
+      ]
+    },
+    "BUS:3011011500": {
+      "node_id": "BUS:3011011500",
+      "mode": "BUS",
+      "province": "대전",
+      "municipality": "동구",
+      "emd": "용전동",
+      "legal_code": "3011011500",
+      "facility_ids": [
+        "NODE_0041"
+      ],
+      "representatives": [
+        {
+          "search_id": "R152",
+          "facility_id": "NODE_0041"
+        }
+      ]
+    },
+    "RAIL:3011011300": {
+      "node_id": "RAIL:3011011300",
+      "mode": "RAIL",
+      "province": "대전",
+      "municipality": "동구",
+      "emd": "소제동",
+      "legal_code": "3011011300",
+      "facility_ids": [
+        "NODE_0266"
+      ],
+      "representatives": [
+        {
+          "search_id": "R152",
+          "facility_id": "NODE_0266"
+        }
+      ]
+    },
+    "RAIL:3014011300": {
+      "node_id": "RAIL:3014011300",
+      "mode": "RAIL",
+      "province": "대전",
+      "municipality": "중구",
+      "emd": "오류동",
+      "legal_code": "3014011300",
+      "facility_ids": [
+        "CNODE_ddcc5910ac2f"
+      ],
+      "representatives": [
+        {
+          "search_id": "R152",
+          "facility_id": "CNODE_ddcc5910ac2f"
+        }
+      ]
+    },
+    "BUS:3611010400": {
+      "node_id": "BUS:3611010400",
+      "mode": "BUS",
+      "province": "세종특별자치시",
+      "municipality": "세종특별자치시",
+      "emd": "대평동",
+      "legal_code": "3611010400",
+      "facility_ids": [
+        "NODE_0055"
+      ],
+      "representatives": [
+        {
+          "search_id": "R153",
+          "facility_id": "NODE_0055"
+        }
+      ]
+    },
+    "RAIL:3611025000": {
+      "node_id": "RAIL:3611025000",
+      "mode": "RAIL",
+      "province": "세종특별자치시",
+      "municipality": "세종특별자치시",
+      "emd": "조치원읍",
+      "legal_code": "3611025000",
+      "facility_ids": [
+        "CNODE_5f72acb3b15a"
+      ],
+      "representatives": [
+        {
+          "search_id": "R153",
+          "facility_id": "CNODE_5f72acb3b15a"
+        }
+      ]
+    },
+    "BUS:4425010100": {
+      "node_id": "BUS:4425010100",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "계룡시",
+      "emd": "금암동",
+      "legal_code": "4425010100",
+      "facility_ids": [
+        "NODE_0413"
+      ],
+      "representatives": [
+        {
+          "search_id": "R155",
+          "facility_id": "NODE_0413"
+        }
+      ]
+    },
+    "RAIL:4425031000": {
+      "node_id": "RAIL:4425031000",
+      "mode": "RAIL",
+      "province": "충남",
+      "municipality": "계룡시",
+      "emd": "두마면",
+      "legal_code": "4425031000",
+      "facility_ids": [
+        "CNODE_464537655c1e"
+      ],
+      "representatives": [
+        {
+          "search_id": "R155",
+          "facility_id": "CNODE_464537655c1e"
+        }
+      ]
+    },
+    "BUS:4413111800": {
+      "node_id": "BUS:4413111800",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "천안시 동남구",
+      "emd": "신부동",
+      "legal_code": "4413111800",
+      "facility_ids": [
+        "NODE_0112"
+      ],
+      "representatives": [
+        {
+          "search_id": "R156",
+          "facility_id": "NODE_0112"
+        }
+      ]
+    },
+    "RAIL:4413110100": {
+      "node_id": "RAIL:4413110100",
+      "mode": "RAIL",
+      "province": "충남",
+      "municipality": "천안시 동남구",
+      "emd": "대흥동",
+      "legal_code": "4413110100",
+      "facility_ids": [
+        "CNODE_5aa04c609d54"
+      ],
+      "representatives": [
+        {
+          "search_id": "R156",
+          "facility_id": "CNODE_5aa04c609d54"
+        }
+      ]
+    },
+    "BUS:4420011300": {
+      "node_id": "BUS:4420011300",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "아산시",
+      "emd": "모종동",
+      "legal_code": "4420011300",
+      "facility_ids": [
+        "NODE_0105"
+      ],
+      "representatives": [
+        {
+          "search_id": "R157",
+          "facility_id": "NODE_0105"
+        }
+      ]
+    },
+    "BUS:4480025000": {
+      "node_id": "BUS:4480025000",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "홍성군",
+      "emd": "홍성읍",
+      "legal_code": "4480025000",
+      "facility_ids": [
+        "NODE_0120"
+      ],
+      "representatives": [
+        {
+          "search_id": "R158",
+          "facility_id": "NODE_0120"
+        }
+      ]
+    },
+    "RAIL:4480025000": {
+      "node_id": "RAIL:4480025000",
+      "mode": "RAIL",
+      "province": "충남",
+      "municipality": "홍성군",
+      "emd": "홍성읍",
+      "legal_code": "4480025000",
+      "facility_ids": [
+        "CNODE_59eb40761fd5"
+      ],
+      "representatives": [
+        {
+          "search_id": "R158",
+          "facility_id": "CNODE_59eb40761fd5"
+        }
+      ]
+    },
+    "BUS:4481025000": {
+      "node_id": "BUS:4481025000",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "예산군",
+      "emd": "예산읍",
+      "legal_code": "4481025000",
+      "facility_ids": [
+        "NODE_0111",
+        "NODE_0434"
+      ],
+      "representatives": [
+        {
+          "search_id": "R159",
+          "facility_id": "NODE_0111"
+        }
+      ]
+    },
+    "RAIL:4481025000": {
+      "node_id": "RAIL:4481025000",
+      "mode": "RAIL",
+      "province": "충남",
+      "municipality": "예산군",
+      "emd": "예산읍",
+      "legal_code": "4481025000",
+      "facility_ids": [
+        "CNODE_42e1aa23b21f"
+      ],
+      "representatives": [
+        {
+          "search_id": "R159",
+          "facility_id": "CNODE_42e1aa23b21f"
+        }
+      ]
+    },
+    "BUS:4421010200": {
+      "node_id": "BUS:4421010200",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "서산시",
+      "emd": "동문동",
+      "legal_code": "4421010200",
+      "facility_ids": [
+        "NODE_0100"
+      ],
+      "representatives": [
+        {
+          "search_id": "R160",
+          "facility_id": "NODE_0100"
+        }
+      ]
+    },
+    "BUS:4427010600": {
+      "node_id": "BUS:4427010600",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "당진시",
+      "emd": "수청동",
+      "legal_code": "4427010600",
+      "facility_ids": [
+        "NODE_0098"
+      ],
+      "representatives": [
+        {
+          "search_id": "R161",
+          "facility_id": "NODE_0098"
+        }
+      ]
+    },
+    "RAIL:4427025000": {
+      "node_id": "RAIL:4427025000",
+      "mode": "RAIL",
+      "province": "충남",
+      "municipality": "당진시",
+      "emd": "합덕읍",
+      "legal_code": "4427025000",
+      "facility_ids": [
+        "CNODE_39118888caa0"
+      ],
+      "representatives": [
+        {
+          "search_id": "R161",
+          "facility_id": "CNODE_39118888caa0"
+        }
+      ]
+    },
+    "BUS:4482525000": {
+      "node_id": "BUS:4482525000",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "태안군",
+      "emd": "태안읍",
+      "legal_code": "4482525000",
+      "facility_ids": [
+        "NODE_0119"
+      ],
+      "representatives": [
+        {
+          "search_id": "R162",
+          "facility_id": "NODE_0119"
+        }
+      ]
+    },
+    "BUS:4415012000": {
+      "node_id": "BUS:4415012000",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "공주시",
+      "emd": "신관동",
+      "legal_code": "4415012000",
+      "facility_ids": [
+        "NODE_0091"
+      ],
+      "representatives": [
+        {
+          "search_id": "R163",
+          "facility_id": "NODE_0091"
+        }
+      ]
+    },
+    "RAIL:4415031000": {
+      "node_id": "RAIL:4415031000",
+      "mode": "RAIL",
+      "province": "충남",
+      "municipality": "공주시",
+      "emd": "이인면",
+      "legal_code": "4415031000",
+      "facility_ids": [
+        "CNODE_dc4c8e81b5fd"
+      ],
+      "representatives": [
+        {
+          "search_id": "R163",
+          "facility_id": "CNODE_dc4c8e81b5fd"
+        }
+      ]
+    },
+    "BUS:4476025000": {
+      "node_id": "BUS:4476025000",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "부여군",
+      "emd": "부여읍",
+      "legal_code": "4476025000",
+      "facility_ids": [
+        "NODE_0423"
+      ],
+      "representatives": [
+        {
+          "search_id": "R164",
+          "facility_id": "NODE_0423"
+        }
+      ]
+    },
+    "BUS:4423010500": {
+      "node_id": "BUS:4423010500",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "논산시",
+      "emd": "취암동",
+      "legal_code": "4423010500",
+      "facility_ids": [
+        "NODE_0095"
+      ],
+      "representatives": [
+        {
+          "search_id": "R165",
+          "facility_id": "NODE_0095"
+        }
+      ]
+    },
+    "RAIL:4423010200": {
+      "node_id": "RAIL:4423010200",
+      "mode": "RAIL",
+      "province": "충남",
+      "municipality": "논산시",
+      "emd": "반월동",
+      "legal_code": "4423010200",
+      "facility_ids": [
+        "CNODE_50641d870d3b"
+      ],
+      "representatives": [
+        {
+          "search_id": "R165",
+          "facility_id": "CNODE_50641d870d3b"
+        }
+      ]
+    },
+    "BUS:4418010600": {
+      "node_id": "BUS:4418010600",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "보령시",
+      "emd": "궁촌동",
+      "legal_code": "4418010600",
+      "facility_ids": [
+        "NODE_0099"
+      ],
+      "representatives": [
+        {
+          "search_id": "R166",
+          "facility_id": "NODE_0099"
+        }
+      ]
+    },
+    "RAIL:4418010700": {
+      "node_id": "RAIL:4418010700",
+      "mode": "RAIL",
+      "province": "충남",
+      "municipality": "보령시",
+      "emd": "내항동",
+      "legal_code": "4418010700",
+      "facility_ids": [
+        "CNODE_8d4aa946b5d6"
+      ],
+      "representatives": [
+        {
+          "search_id": "R166",
+          "facility_id": "CNODE_8d4aa946b5d6"
+        }
+      ]
+    },
+    "BUS:4477025300": {
+      "node_id": "BUS:4477025300",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "서천군",
+      "emd": "서천읍",
+      "legal_code": "4477025300",
+      "facility_ids": [
+        "NODE_0644"
+      ],
+      "representatives": [
+        {
+          "search_id": "R167",
+          "facility_id": "NODE_0644"
+        }
+      ]
+    },
+    "RAIL:4477025300": {
+      "node_id": "RAIL:4477025300",
+      "mode": "RAIL",
+      "province": "충남",
+      "municipality": "서천군",
+      "emd": "서천읍",
+      "legal_code": "4477025300",
+      "facility_ids": [
+        "CNODE_56ae92c05990"
+      ],
+      "representatives": [
+        {
+          "search_id": "R167",
+          "facility_id": "CNODE_56ae92c05990"
+        }
+      ]
+    },
+    "RAIL:4477031000": {
+      "node_id": "RAIL:4477031000",
+      "mode": "RAIL",
+      "province": "충남",
+      "municipality": "서천군",
+      "emd": "마서면",
+      "legal_code": "4477031000",
+      "facility_ids": [
+        "CNODE_a621d3382414"
+      ],
+      "representatives": [
+        {
+          "search_id": "R167",
+          "facility_id": "CNODE_a621d3382414"
+        }
+      ]
+    },
+    "BUS:4479025000": {
+      "node_id": "BUS:4479025000",
+      "mode": "BUS",
+      "province": "충남",
+      "municipality": "청양군",
+      "emd": "청양읍",
+      "legal_code": "4479025000",
+      "facility_ids": [
+        "NODE_0116"
+      ],
+      "representatives": [
+        {
+          "search_id": "R168",
+          "facility_id": "NODE_0116"
+        }
+      ]
+    },
+    "BUS:4311311300": {
+      "node_id": "BUS:4311311300",
+      "mode": "BUS",
+      "province": "충북",
+      "municipality": "청주시 흥덕구",
+      "emd": "가경동",
+      "legal_code": "4311311300",
+      "facility_ids": [
+        "NODE_0087"
+      ],
+      "representatives": [
+        {
+          "search_id": "R169",
+          "facility_id": "NODE_0087"
+        }
+      ]
+    },
+    "RAIL:4311325000": {
+      "node_id": "RAIL:4311325000",
+      "mode": "RAIL",
+      "province": "충북",
+      "municipality": "청주시 흥덕구",
+      "emd": "오송읍",
+      "legal_code": "4311325000",
+      "facility_ids": [
+        "NODE_0405"
+      ],
+      "representatives": [
+        {
+          "search_id": "R169",
+          "facility_id": "NODE_0405"
+        }
+      ]
+    },
+    "RAIL:4311314000": {
+      "node_id": "RAIL:4311314000",
+      "mode": "RAIL",
+      "province": "충북",
+      "municipality": "청주시 흥덕구",
+      "emd": "정봉동",
+      "legal_code": "4311314000",
+      "facility_ids": [
+        "CNODE_9c63f4fe3057"
+      ],
+      "representatives": [
+        {
+          "search_id": "R169",
+          "facility_id": "CNODE_9c63f4fe3057"
+        }
+      ]
+    },
+    "BUS:4374525000": {
+      "node_id": "BUS:4374525000",
+      "mode": "BUS",
+      "province": "충북",
+      "municipality": "증평군",
+      "emd": "증평읍",
+      "legal_code": "4374525000",
+      "facility_ids": [
+        "NODE_0082"
+      ],
+      "representatives": [
+        {
+          "search_id": "R170",
+          "facility_id": "NODE_0082"
+        }
+      ]
+    },
+    "RAIL:4374525000": {
+      "node_id": "RAIL:4374525000",
+      "mode": "RAIL",
+      "province": "충북",
+      "municipality": "증평군",
+      "emd": "증평읍",
+      "legal_code": "4374525000",
+      "facility_ids": [
+        "CNODE_38dbc42f20df"
+      ],
+      "representatives": [
+        {
+          "search_id": "R170",
+          "facility_id": "CNODE_38dbc42f20df"
+        }
+      ]
+    },
+    "BUS:4376025000": {
+      "node_id": "BUS:4376025000",
+      "mode": "BUS",
+      "province": "충북",
+      "municipality": "괴산군",
+      "emd": "괴산읍",
+      "legal_code": "4376025000",
+      "facility_ids": [
+        "NODE_0076"
+      ],
+      "representatives": [
+        {
+          "search_id": "R171",
+          "facility_id": "NODE_0076"
+        }
+      ]
+    },
+    "BUS:4313011600": {
+      "node_id": "BUS:4313011600",
+      "mode": "BUS",
+      "province": "충북",
+      "municipality": "충주시",
+      "emd": "칠금동",
+      "legal_code": "4313011600",
+      "facility_ids": [
+        "NODE_0090"
+      ],
+      "representatives": [
+        {
+          "search_id": "R172",
+          "facility_id": "NODE_0090"
+        }
+      ]
+    },
+    "RAIL:4313011500": {
+      "node_id": "RAIL:4313011500",
+      "mode": "RAIL",
+      "province": "충북",
+      "municipality": "충주시",
+      "emd": "봉방동",
+      "legal_code": "4313011500",
+      "facility_ids": [
+        "CNODE_27190ad823e1"
+      ],
+      "representatives": [
+        {
+          "search_id": "R172",
+          "facility_id": "CNODE_27190ad823e1"
+        }
+      ]
+    },
+    "BUS:4315010100": {
+      "node_id": "BUS:4315010100",
+      "mode": "BUS",
+      "province": "충북",
+      "municipality": "제천시",
+      "emd": "의림동",
+      "legal_code": "4315010100",
+      "facility_ids": [
+        "NODE_0080"
+      ],
+      "representatives": [
+        {
+          "search_id": "R173",
+          "facility_id": "NODE_0080"
+        }
+      ]
+    },
+    "BUS:4380025000": {
+      "node_id": "BUS:4380025000",
+      "mode": "BUS",
+      "province": "충북",
+      "municipality": "단양군",
+      "emd": "단양읍",
+      "legal_code": "4380025000",
+      "facility_ids": [
+        "NODE_0385"
+      ],
+      "representatives": [
+        {
+          "search_id": "R174",
+          "facility_id": "NODE_0385"
+        }
+      ]
+    },
+    "BUS:4375025000": {
+      "node_id": "BUS:4375025000",
+      "mode": "BUS",
+      "province": "충북",
+      "municipality": "진천군",
+      "emd": "진천읍",
+      "legal_code": "4375025000",
+      "facility_ids": [
+        "NODE_0400"
+      ],
+      "representatives": [
+        {
+          "search_id": "R175",
+          "facility_id": "NODE_0400"
+        }
+      ]
+    },
+    "BUS:4377025000": {
+      "node_id": "BUS:4377025000",
+      "mode": "BUS",
+      "province": "충북",
+      "municipality": "음성군",
+      "emd": "음성읍",
+      "legal_code": "4377025000",
+      "facility_ids": [
+        "NODE_0396"
+      ],
+      "representatives": [
+        {
+          "search_id": "R176",
+          "facility_id": "NODE_0396"
+        }
+      ]
+    },
+    "RAIL:4377025000": {
+      "node_id": "RAIL:4377025000",
+      "mode": "RAIL",
+      "province": "충북",
+      "municipality": "음성군",
+      "emd": "음성읍",
+      "legal_code": "4377025000",
+      "facility_ids": [
+        "CNODE_f2d290fbcc91"
+      ],
+      "representatives": [
+        {
+          "search_id": "R176",
+          "facility_id": "CNODE_f2d290fbcc91"
+        }
+      ]
+    },
+    "RAIL:4377037000": {
+      "node_id": "RAIL:4377037000",
+      "mode": "RAIL",
+      "province": "충북",
+      "municipality": "음성군",
+      "emd": "감곡면",
+      "legal_code": "4377037000",
+      "facility_ids": [
+        "CNODE_f25604869f39"
+      ],
+      "representatives": [
+        {
+          "search_id": "R176",
+          "facility_id": "CNODE_f25604869f39"
+        }
+      ]
+    },
+    "BUS:4373025000": {
+      "node_id": "BUS:4373025000",
+      "mode": "BUS",
+      "province": "충북",
+      "municipality": "옥천군",
+      "emd": "옥천읍",
+      "legal_code": "4373025000",
+      "facility_ids": [
+        "NODE_0391"
+      ],
+      "representatives": [
+        {
+          "search_id": "R177",
+          "facility_id": "NODE_0391"
+        }
+      ]
+    },
+    "RAIL:4373025000": {
+      "node_id": "RAIL:4373025000",
+      "mode": "RAIL",
+      "province": "충북",
+      "municipality": "옥천군",
+      "emd": "옥천읍",
+      "legal_code": "4373025000",
+      "facility_ids": [
+        "CNODE_83edb853a764"
+      ],
+      "representatives": [
+        {
+          "search_id": "R177",
+          "facility_id": "CNODE_83edb853a764"
+        }
+      ]
+    },
+    "BUS:4372025000": {
+      "node_id": "BUS:4372025000",
+      "mode": "BUS",
+      "province": "충북",
+      "municipality": "보은군",
+      "emd": "보은읍",
+      "legal_code": "4372025000",
+      "facility_ids": [
+        "NODE_0077"
+      ],
+      "representatives": [
+        {
+          "search_id": "R178",
+          "facility_id": "NODE_0077"
+        }
+      ]
+    },
+    "BUS:4374032000": {
+      "node_id": "BUS:4374032000",
+      "mode": "BUS",
+      "province": "충북",
+      "municipality": "영동군",
+      "emd": "황간면",
+      "legal_code": "4374032000",
+      "facility_ids": [
+        "NODE_0079"
+      ],
+      "representatives": [
+        {
+          "search_id": "R179",
+          "facility_id": "NODE_0079"
+        }
+      ]
+    },
+    "RAIL:4374025000": {
+      "node_id": "RAIL:4374025000",
+      "mode": "RAIL",
+      "province": "충북",
+      "municipality": "영동군",
+      "emd": "영동읍",
+      "legal_code": "4374025000",
+      "facility_ids": [
+        "CNODE_52ae1ebba569"
+      ],
+      "representatives": [
+        {
+          "search_id": "R179",
+          "facility_id": "CNODE_52ae1ebba569"
+        }
+      ]
+    },
+    "BUS:5111012100": {
+      "node_id": "BUS:5111012100",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "춘천시",
+      "emd": "온의동",
+      "legal_code": "5111012100",
+      "facility_ids": [
+        "NODE_0074",
+        "FACILITY_CHUNCHEON_EXPRESS"
+      ],
+      "representatives": [
+        {
+          "search_id": "R180",
+          "facility_id": "NODE_0074"
+        }
+      ]
+    },
+    "RAIL:5111011700": {
+      "node_id": "RAIL:5111011700",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "춘천시",
+      "emd": "근화동",
+      "legal_code": "5111011700",
+      "facility_ids": [
+        "NODE_0357"
+      ],
+      "representatives": [
+        {
+          "search_id": "R180",
+          "facility_id": "NODE_0357"
+        }
+      ]
+    },
+    "BUS:5180025000": {
+      "node_id": "BUS:5180025000",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "양구군",
+      "emd": "양구읍",
+      "legal_code": "5180025000",
+      "facility_ids": [
+        "NODE_0320"
+      ],
+      "representatives": [
+        {
+          "search_id": "R182",
+          "facility_id": "NODE_0320"
+        }
+      ]
+    },
+    "BUS:5113011000": {
+      "node_id": "BUS:5113011000",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "원주시",
+      "emd": "단계동",
+      "legal_code": "5113011000",
+      "facility_ids": [
+        "NODE_0069"
+      ],
+      "representatives": [
+        {
+          "search_id": "R183",
+          "facility_id": "NODE_0069"
+        }
+      ]
+    },
+    "RAIL:5113011500": {
+      "node_id": "RAIL:5113011500",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "원주시",
+      "emd": "무실동",
+      "legal_code": "5113011500",
+      "facility_ids": [
+        "CNODE_2a2a937925b2"
+      ],
+      "representatives": [
+        {
+          "search_id": "R183",
+          "facility_id": "CNODE_2a2a937925b2"
+        }
+      ]
+    },
+    "RAIL:5113032000": {
+      "node_id": "RAIL:5113032000",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "원주시",
+      "emd": "호저면",
+      "legal_code": "5113032000",
+      "facility_ids": [
+        "CNODE_77e6e0d40e8b"
+      ],
+      "representatives": [
+        {
+          "search_id": "R183",
+          "facility_id": "CNODE_77e6e0d40e8b"
+        }
+      ]
+    },
+    "BUS:5173025000": {
+      "node_id": "BUS:5173025000",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "횡성군",
+      "emd": "횡성읍",
+      "legal_code": "5173025000",
+      "facility_ids": [
+        "NODE_0382"
+      ],
+      "representatives": [
+        {
+          "search_id": "R184",
+          "facility_id": "NODE_0382"
+        }
+      ]
+    },
+    "RAIL:5173025000": {
+      "node_id": "RAIL:5173025000",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "횡성군",
+      "emd": "횡성읍",
+      "legal_code": "5173025000",
+      "facility_ids": [
+        "CNODE_c6942ef2da3b"
+      ],
+      "representatives": [
+        {
+          "search_id": "R184",
+          "facility_id": "CNODE_c6942ef2da3b"
+        }
+      ]
+    },
+    "BUS:5172025000": {
+      "node_id": "BUS:5172025000",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "홍천군",
+      "emd": "홍천읍",
+      "legal_code": "5172025000",
+      "facility_ids": [
+        "NODE_0371"
+      ],
+      "representatives": [
+        {
+          "search_id": "R185",
+          "facility_id": "NODE_0371"
+        }
+      ]
+    },
+    "BUS:5181025000": {
+      "node_id": "BUS:5181025000",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "인제군",
+      "emd": "인제읍",
+      "legal_code": "5181025000",
+      "facility_ids": [
+        "NODE_0333"
+      ],
+      "representatives": [
+        {
+          "search_id": "R186",
+          "facility_id": "NODE_0333"
+        }
+      ]
+    },
+    "BUS:5119010100": {
+      "node_id": "BUS:5119010100",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "태백시",
+      "emd": "황지동",
+      "legal_code": "5119010100",
+      "facility_ids": [
+        "NODE_0359"
+      ],
+      "representatives": [
+        {
+          "search_id": "R187",
+          "facility_id": "NODE_0359"
+        }
+      ]
+    },
+    "RAIL:5119010100": {
+      "node_id": "RAIL:5119010100",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "태백시",
+      "emd": "황지동",
+      "legal_code": "5119010100",
+      "facility_ids": [
+        "CNODE_052b9bb86061"
+      ],
+      "representatives": [
+        {
+          "search_id": "R187",
+          "facility_id": "CNODE_052b9bb86061"
+        }
+      ]
+    },
+    "BUS:5177025000": {
+      "node_id": "BUS:5177025000",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "정선군",
+      "emd": "정선읍",
+      "legal_code": "5177025000",
+      "facility_ids": [
+        "NODE_0340"
+      ],
+      "representatives": [
+        {
+          "search_id": "R188",
+          "facility_id": "NODE_0340"
+        }
+      ]
+    },
+    "BUS:5175025000": {
+      "node_id": "BUS:5175025000",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "영월군",
+      "emd": "영월읍",
+      "legal_code": "5175025000",
+      "facility_ids": [
+        "NODE_0067"
+      ],
+      "representatives": [
+        {
+          "search_id": "R189",
+          "facility_id": "NODE_0067"
+        }
+      ]
+    },
+    "RAIL:5175025000": {
+      "node_id": "RAIL:5175025000",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "영월군",
+      "emd": "영월읍",
+      "legal_code": "5175025000",
+      "facility_ids": [
+        "CNODE_c01e31edbb77"
+      ],
+      "representatives": [
+        {
+          "search_id": "R189",
+          "facility_id": "CNODE_c01e31edbb77"
+        }
+      ]
+    },
+    "BUS:5115010100": {
+      "node_id": "BUS:5115010100",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "강릉시",
+      "emd": "홍제동",
+      "legal_code": "5115010100",
+      "facility_ids": [
+        "NODE_0061"
+      ],
+      "representatives": [
+        {
+          "search_id": "R190",
+          "facility_id": "NODE_0061"
+        }
+      ]
+    },
+    "RAIL:5115011000": {
+      "node_id": "RAIL:5115011000",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "강릉시",
+      "emd": "교동",
+      "legal_code": "5115011000",
+      "facility_ids": [
+        "CNODE_7293f0d2646d"
+      ],
+      "representatives": [
+        {
+          "search_id": "R190",
+          "facility_id": "CNODE_7293f0d2646d"
+        }
+      ]
+    },
+    "RAIL:5115034000": {
+      "node_id": "RAIL:5115034000",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "강릉시",
+      "emd": "강동면",
+      "legal_code": "5115034000",
+      "facility_ids": [
+        "CNODE_c00606f49fce"
+      ],
+      "representatives": [
+        {
+          "search_id": "R190",
+          "facility_id": "CNODE_c00606f49fce"
+        }
+      ]
+    },
+    "BUS:5176025000": {
+      "node_id": "BUS:5176025000",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "평창군",
+      "emd": "평창읍",
+      "legal_code": "5176025000",
+      "facility_ids": [
+        "NODE_0366"
+      ],
+      "representatives": [
+        {
+          "search_id": "R191",
+          "facility_id": "NODE_0366"
+        }
+      ]
+    },
+    "RAIL:5176035000": {
+      "node_id": "RAIL:5176035000",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "평창군",
+      "emd": "용평면",
+      "legal_code": "5176035000",
+      "facility_ids": [
+        "CNODE_c724fde1f808"
+      ],
+      "representatives": [
+        {
+          "search_id": "R191",
+          "facility_id": "CNODE_c724fde1f808"
+        }
+      ]
+    },
+    "BUS:5182025300": {
+      "node_id": "BUS:5182025300",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "고성군",
+      "emd": "거진읍",
+      "legal_code": "5182025300",
+      "facility_ids": [
+        "NODE_0310"
+      ],
+      "representatives": [
+        {
+          "search_id": "R193",
+          "facility_id": "NODE_0310"
+        }
+      ]
+    },
+    "BUS:5183025000": {
+      "node_id": "BUS:5183025000",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "양양군",
+      "emd": "양양읍",
+      "legal_code": "5183025000",
+      "facility_ids": [
+        "NODE_0066"
+      ],
+      "representatives": [
+        {
+          "search_id": "R194",
+          "facility_id": "NODE_0066"
+        }
+      ]
+    },
+    "BUS:5117010200": {
+      "node_id": "BUS:5117010200",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "동해시",
+      "emd": "평릉동",
+      "legal_code": "5117010200",
+      "facility_ids": [
+        "NODE_0063"
+      ],
+      "representatives": [
+        {
+          "search_id": "R195",
+          "facility_id": "NODE_0063"
+        }
+      ]
+    },
+    "RAIL:5117010300": {
+      "node_id": "RAIL:5117010300",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "동해시",
+      "emd": "송정동",
+      "legal_code": "5117010300",
+      "facility_ids": [
+        "CNODE_6c320e467f27"
+      ],
+      "representatives": [
+        {
+          "search_id": "R195",
+          "facility_id": "CNODE_6c320e467f27"
+        }
+      ]
+    },
+    "RAIL:5117011100": {
+      "node_id": "RAIL:5117011100",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "동해시",
+      "emd": "발한동",
+      "legal_code": "5117011100",
+      "facility_ids": [
+        "CNODE_1ca134518102"
+      ],
+      "representatives": [
+        {
+          "search_id": "R195",
+          "facility_id": "CNODE_1ca134518102"
+        }
+      ]
+    },
+    "BUS:5123012000": {
+      "node_id": "BUS:5123012000",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "삼척시",
+      "emd": "남양동",
+      "legal_code": "5123012000",
+      "facility_ids": [
+        "NODE_0064",
+        "FACILITY_SAMCHEOK_EXPRESS"
+      ],
+      "representatives": [
+        {
+          "search_id": "R196",
+          "facility_id": "NODE_0064"
+        }
+      ]
+    },
+    "RAIL:5123012100": {
+      "node_id": "RAIL:5123012100",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "삼척시",
+      "emd": "사직동",
+      "legal_code": "5123012100",
+      "facility_ids": [
+        "CNODE_520392d7de14"
+      ],
+      "representatives": [
+        {
+          "search_id": "R196",
+          "facility_id": "CNODE_520392d7de14"
+        }
+      ]
+    },
+    "RAIL:5123025000": {
+      "node_id": "RAIL:5123025000",
+      "mode": "RAIL",
+      "province": "강원특별자치도",
+      "municipality": "삼척시",
+      "emd": "도계읍",
+      "legal_code": "5123025000",
+      "facility_ids": [
+        "CNODE_63ae9a2d0306"
+      ],
+      "representatives": [
+        {
+          "search_id": "R196",
+          "facility_id": "CNODE_63ae9a2d0306"
+        }
+      ]
+    },
+    "BUS:5178025600": {
+      "node_id": "BUS:5178025600",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "철원군",
+      "emd": "갈말읍",
+      "legal_code": "5178025600",
+      "facility_ids": [
+        "NODE_0073"
+      ],
+      "representatives": [
+        {
+          "search_id": "R197",
+          "facility_id": "NODE_0073"
+        }
+      ]
+    },
+    "BUS:2714010200": {
+      "node_id": "BUS:2714010200",
+      "mode": "BUS",
+      "province": "대구",
+      "municipality": "동구",
+      "emd": "신천동",
+      "legal_code": "2714010200",
+      "facility_ids": [
+        "NODE_0046"
+      ],
+      "representatives": [
+        {
+          "search_id": "R198",
+          "facility_id": "NODE_0046"
+        }
+      ]
+    },
+    "RAIL:2714010100": {
+      "node_id": "RAIL:2714010100",
+      "mode": "RAIL",
+      "province": "대구",
+      "municipality": "동구",
+      "emd": "신암동",
+      "legal_code": "2714010100",
+      "facility_ids": [
+        "CNODE_91c227ed370f"
+      ],
+      "representatives": [
+        {
+          "search_id": "R198",
+          "facility_id": "CNODE_91c227ed370f"
+        }
+      ]
+    },
+    "RAIL:2717010600": {
+      "node_id": "RAIL:2717010600",
+      "mode": "RAIL",
+      "province": "대구",
+      "municipality": "서구",
+      "emd": "이현동",
+      "legal_code": "2717010600",
+      "facility_ids": [
+        "NODE_0276"
+      ],
+      "representatives": [
+        {
+          "search_id": "R198",
+          "facility_id": "NODE_0276"
+        }
+      ]
+    },
+    "BUS:4729011700": {
+      "node_id": "BUS:4729011700",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "경산시",
+      "emd": "중방동",
+      "legal_code": "4729011700",
+      "facility_ids": [
+        "NODE_0445"
+      ],
+      "representatives": [
+        {
+          "search_id": "R199",
+          "facility_id": "NODE_0445"
+        }
+      ]
+    },
+    "RAIL:4729010800": {
+      "node_id": "RAIL:4729010800",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "경산시",
+      "emd": "사정동",
+      "legal_code": "4729010800",
+      "facility_ids": [
+        "CNODE_36e454f809bf"
+      ],
+      "representatives": [
+        {
+          "search_id": "R199",
+          "facility_id": "CNODE_36e454f809bf"
+        }
+      ]
+    },
+    "RAIL:4729025000": {
+      "node_id": "RAIL:4729025000",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "경산시",
+      "emd": "하양읍",
+      "legal_code": "4729025000",
+      "facility_ids": [
+        "CNODE_291b1d088aad"
+      ],
+      "representatives": [
+        {
+          "search_id": "R199",
+          "facility_id": "CNODE_291b1d088aad"
+        }
+      ]
+    },
+    "BUS:2771026500": {
+      "node_id": "BUS:2771026500",
+      "mode": "BUS",
+      "province": "대구",
+      "municipality": "달성군",
+      "emd": "현풍읍",
+      "legal_code": "2771026500",
+      "facility_ids": [
+        "NODE_0274"
+      ],
+      "representatives": [
+        {
+          "search_id": "R200",
+          "facility_id": "NODE_0274"
+        }
+      ]
+    },
+    "BUS:4719010100": {
+      "node_id": "BUS:4719010100",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "구미시",
+      "emd": "원평동",
+      "legal_code": "4719010100",
+      "facility_ids": [
+        "NODE_0122"
+      ],
+      "representatives": [
+        {
+          "search_id": "R203",
+          "facility_id": "NODE_0122"
+        }
+      ]
+    },
+    "RAIL:4719010100": {
+      "node_id": "RAIL:4719010100",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "구미시",
+      "emd": "원평동",
+      "legal_code": "4719010100",
+      "facility_ids": [
+        "CNODE_18109972931d"
+      ],
+      "representatives": [
+        {
+          "search_id": "R203",
+          "facility_id": "CNODE_18109972931d"
+        }
+      ]
+    },
+    "RAIL:4785025000": {
+      "node_id": "RAIL:4785025000",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "칠곡군",
+      "emd": "왜관읍",
+      "legal_code": "4785025000",
+      "facility_ids": [
+        "CNODE_17d6e212fae3"
+      ],
+      "representatives": [
+        {
+          "search_id": "R204",
+          "facility_id": "CNODE_17d6e212fae3"
+        }
+      ]
+    },
+    "RAIL:4711325000": {
+      "node_id": "RAIL:4711325000",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "포항시 북구",
+      "emd": "흥해읍",
+      "legal_code": "4711325000",
+      "facility_ids": [
+        "CNODE_50631ae5730b"
+      ],
+      "representatives": [
+        {
+          "search_id": "R209",
+          "facility_id": "CNODE_50631ae5730b"
+        }
+      ]
+    },
+    "RAIL:4717013600": {
+      "node_id": "RAIL:4717013600",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "안동시",
+      "emd": "송현동",
+      "legal_code": "4717013600",
+      "facility_ids": [
+        "CNODE_744c270915a4"
+      ],
+      "representatives": [
+        {
+          "search_id": "R211",
+          "facility_id": "CNODE_744c270915a4"
+        }
+      ]
+    },
+    "BUS:4790025000": {
+      "node_id": "BUS:4790025000",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "예천군",
+      "emd": "예천읍",
+      "legal_code": "4790025000",
+      "facility_ids": [
+        "NODE_0135"
+      ],
+      "representatives": [
+        {
+          "search_id": "R212",
+          "facility_id": "NODE_0135"
+        }
+      ]
+    },
+    "RAIL:4790025000": {
+      "node_id": "RAIL:4790025000",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "예천군",
+      "emd": "예천읍",
+      "legal_code": "4790025000",
+      "facility_ids": [
+        "CNODE_0b38e7d5ecb0"
+      ],
+      "representatives": [
+        {
+          "search_id": "R212",
+          "facility_id": "CNODE_0b38e7d5ecb0"
+        }
+      ]
+    },
+    "BUS:4715010400": {
+      "node_id": "BUS:4715010400",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "김천시",
+      "emd": "성내동",
+      "legal_code": "4715010400",
+      "facility_ids": [
+        "NODE_0125"
+      ],
+      "representatives": [
+        {
+          "search_id": "R213",
+          "facility_id": "NODE_0125"
+        }
+      ]
+    },
+    "RAIL:4715032000": {
+      "node_id": "RAIL:4715032000",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "김천시",
+      "emd": "남면",
+      "legal_code": "4715032000",
+      "facility_ids": [
+        "CNODE_a2062eeb2879"
+      ],
+      "representatives": [
+        {
+          "search_id": "R213",
+          "facility_id": "CNODE_a2062eeb2879"
+        }
+      ]
+    },
+    "RAIL:4715010500": {
+      "node_id": "RAIL:4715010500",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "김천시",
+      "emd": "평화동",
+      "legal_code": "4715010500",
+      "facility_ids": [
+        "CNODE_5f72f32a2610"
+      ],
+      "representatives": [
+        {
+          "search_id": "R213",
+          "facility_id": "CNODE_5f72f32a2610"
+        }
+      ]
+    },
+    "BUS:4784025000": {
+      "node_id": "BUS:4784025000",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "성주군",
+      "emd": "성주읍",
+      "legal_code": "4784025000",
+      "facility_ids": [
+        "NODE_0462"
+      ],
+      "representatives": [
+        {
+          "search_id": "R214",
+          "facility_id": "NODE_0462"
+        }
+      ]
+    },
+    "BUS:4713010700": {
+      "node_id": "BUS:4713010700",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "경주시",
+      "emd": "노서동",
+      "legal_code": "4713010700",
+      "facility_ids": [
+        "NODE_0121"
+      ],
+      "representatives": [
+        {
+          "search_id": "R215",
+          "facility_id": "NODE_0121"
+        }
+      ]
+    },
+    "RAIL:4713025600": {
+      "node_id": "RAIL:4713025600",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "경주시",
+      "emd": "건천읍",
+      "legal_code": "4713025600",
+      "facility_ids": [
+        "CNODE_c91b907a2818"
+      ],
+      "representatives": [
+        {
+          "search_id": "R215",
+          "facility_id": "CNODE_c91b907a2818"
+        }
+      ]
+    },
+    "BUS:4723011200": {
+      "node_id": "BUS:4723011200",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "영천시",
+      "emd": "금노동",
+      "legal_code": "4723011200",
+      "facility_ids": [
+        "NODE_0134"
+      ],
+      "representatives": [
+        {
+          "search_id": "R216",
+          "facility_id": "NODE_0134"
+        }
+      ]
+    },
+    "RAIL:4723011300": {
+      "node_id": "RAIL:4723011300",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "영천시",
+      "emd": "완산동",
+      "legal_code": "4723011300",
+      "facility_ids": [
+        "CNODE_5b509e888a36"
+      ],
+      "representatives": [
+        {
+          "search_id": "R216",
+          "facility_id": "CNODE_5b509e888a36"
+        }
+      ]
+    },
+    "BUS:4721010500": {
+      "node_id": "BUS:4721010500",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "영주시",
+      "emd": "가흥동",
+      "legal_code": "4721010500",
+      "facility_ids": [
+        "NODE_0472"
+      ],
+      "representatives": [
+        {
+          "search_id": "R217",
+          "facility_id": "NODE_0472"
+        }
+      ]
+    },
+    "RAIL:4721010400": {
+      "node_id": "RAIL:4721010400",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "영주시",
+      "emd": "휴천동",
+      "legal_code": "4721010400",
+      "facility_ids": [
+        "CNODE_22e566015aa7"
+      ],
+      "representatives": [
+        {
+          "search_id": "R217",
+          "facility_id": "CNODE_22e566015aa7"
+        }
+      ]
+    },
+    "BUS:4792025000": {
+      "node_id": "BUS:4792025000",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "봉화군",
+      "emd": "봉화읍",
+      "legal_code": "4792025000",
+      "facility_ids": [
+        "NODE_0457"
+      ],
+      "representatives": [
+        {
+          "search_id": "R218",
+          "facility_id": "NODE_0457"
+        }
+      ]
+    },
+    "RAIL:4792025000": {
+      "node_id": "RAIL:4792025000",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "봉화군",
+      "emd": "봉화읍",
+      "legal_code": "4792025000",
+      "facility_ids": [
+        "CNODE_6e4efa9f796d"
+      ],
+      "representatives": [
+        {
+          "search_id": "R218",
+          "facility_id": "CNODE_6e4efa9f796d"
+        }
+      ]
+    },
+    "RAIL:4792034000": {
+      "node_id": "RAIL:4792034000",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "봉화군",
+      "emd": "춘양면",
+      "legal_code": "4792034000",
+      "facility_ids": [
+        "CNODE_083bc7f1cef0"
+      ],
+      "representatives": [
+        {
+          "search_id": "R218",
+          "facility_id": "CNODE_083bc7f1cef0"
+        }
+      ]
+    },
+    "BUS:4725010900": {
+      "node_id": "BUS:4725010900",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "상주시",
+      "emd": "무양동",
+      "legal_code": "4725010900",
+      "facility_ids": [
+        "NODE_0127"
+      ],
+      "representatives": [
+        {
+          "search_id": "R219",
+          "facility_id": "NODE_0127"
+        }
+      ]
+    },
+    "RAIL:4725010200": {
+      "node_id": "RAIL:4725010200",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "상주시",
+      "emd": "성동동",
+      "legal_code": "4725010200",
+      "facility_ids": [
+        "CNODE_7a578aada63d"
+      ],
+      "representatives": [
+        {
+          "search_id": "R219",
+          "facility_id": "CNODE_7a578aada63d"
+        }
+      ]
+    },
+    "RAIL:4773025000": {
+      "node_id": "RAIL:4773025000",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "의성군",
+      "emd": "의성읍",
+      "legal_code": "4773025000",
+      "facility_ids": [
+        "CNODE_4612d917fd4f"
+      ],
+      "representatives": [
+        {
+          "search_id": "R220",
+          "facility_id": "CNODE_4612d917fd4f"
+        }
+      ]
+    },
+    "BUS:2772025000": {
+      "node_id": "BUS:2772025000",
+      "mode": "BUS",
+      "province": "대구",
+      "municipality": "군위군",
+      "emd": "군위읍",
+      "legal_code": "2772025000",
+      "facility_ids": [
+        "NODE_0272"
+      ],
+      "representatives": [
+        {
+          "search_id": "R223",
+          "facility_id": "NODE_0272"
+        }
+      ]
+    },
+    "RAIL:2772035000": {
+      "node_id": "RAIL:2772035000",
+      "mode": "RAIL",
+      "province": "대구",
+      "municipality": "군위군",
+      "emd": "의흥면",
+      "legal_code": "2772035000",
+      "facility_ids": [
+        "CNODE_e972e4d5aadd"
+      ],
+      "representatives": [
+        {
+          "search_id": "R223",
+          "facility_id": "CNODE_e972e4d5aadd"
+        }
+      ]
+    },
+    "BUS:4728025000": {
+      "node_id": "BUS:4728025000",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "문경시",
+      "emd": "문경읍",
+      "legal_code": "4728025000",
+      "facility_ids": [
+        "NODE_0455"
+      ],
+      "representatives": [
+        {
+          "search_id": "R224",
+          "facility_id": "NODE_0455"
+        }
+      ]
+    },
+    "RAIL:4728025000": {
+      "node_id": "RAIL:4728025000",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "문경시",
+      "emd": "문경읍",
+      "legal_code": "4728025000",
+      "facility_ids": [
+        "CNODE_9a93526ed48e"
+      ],
+      "representatives": [
+        {
+          "search_id": "R224",
+          "facility_id": "CNODE_9a93526ed48e"
+        }
+      ]
+    },
+    "RAIL:4728010100": {
+      "node_id": "RAIL:4728010100",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "문경시",
+      "emd": "점촌동",
+      "legal_code": "4728010100",
+      "facility_ids": [
+        "CNODE_2d0c901b6e69"
+      ],
+      "representatives": [
+        {
+          "search_id": "R224",
+          "facility_id": "CNODE_2d0c901b6e69"
+        }
+      ]
+    },
+    "BUS:4728011000": {
+      "node_id": "BUS:4728011000",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "문경시",
+      "emd": "모전동",
+      "legal_code": "4728011000",
+      "facility_ids": [
+        "NODE_0126"
+      ],
+      "representatives": [
+        {
+          "search_id": "R225",
+          "facility_id": "NODE_0126"
+        }
+      ]
+    },
+    "BUS:4777025000": {
+      "node_id": "BUS:4777025000",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "영덕군",
+      "emd": "영덕읍",
+      "legal_code": "4777025000",
+      "facility_ids": [
+        "NODE_0130"
+      ],
+      "representatives": [
+        {
+          "search_id": "R226",
+          "facility_id": "NODE_0130"
+        }
+      ]
+    },
+    "BUS:4793025000": {
+      "node_id": "BUS:4793025000",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "울진군",
+      "emd": "울진읍",
+      "legal_code": "4793025000",
+      "facility_ids": [
+        "NODE_0478"
+      ],
+      "representatives": [
+        {
+          "search_id": "R227",
+          "facility_id": "NODE_0478"
+        }
+      ]
+    },
+    "RAIL:4793025000": {
+      "node_id": "RAIL:4793025000",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "울진군",
+      "emd": "울진읍",
+      "legal_code": "4793025000",
+      "facility_ids": [
+        "CNODE_a3c6ed13f6ff"
+      ],
+      "representatives": [
+        {
+          "search_id": "R227",
+          "facility_id": "CNODE_a3c6ed13f6ff"
+        }
+      ]
+    },
+    "BUS:4783025300": {
+      "node_id": "BUS:4783025300",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "고령군",
+      "emd": "대가야읍",
+      "legal_code": "4783025300",
+      "facility_ids": [
+        "NODE_0450"
+      ],
+      "representatives": [
+        {
+          "search_id": "R228",
+          "facility_id": "NODE_0450"
+        }
+      ]
+    },
+    "BUS:4775025000": {
+      "node_id": "BUS:4775025000",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "청송군",
+      "emd": "청송읍",
+      "legal_code": "4775025000",
+      "facility_ids": [
+        "NODE_0487"
+      ],
+      "representatives": [
+        {
+          "search_id": "R229",
+          "facility_id": "NODE_0487"
+        }
+      ]
+    },
+    "RAIL:4782025300": {
+      "node_id": "RAIL:4782025300",
+      "mode": "RAIL",
+      "province": "경북",
+      "municipality": "청도군",
+      "emd": "청도읍",
+      "legal_code": "4782025300",
+      "facility_ids": [
+        "CNODE_753098ce2d92"
+      ],
+      "representatives": [
+        {
+          "search_id": "R230",
+          "facility_id": "CNODE_753098ce2d92"
+        }
+      ]
+    },
+    "BUS:4776025000": {
+      "node_id": "BUS:4776025000",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "영양군",
+      "emd": "영양읍",
+      "legal_code": "4776025000",
+      "facility_ids": [
+        "NODE_0470"
+      ],
+      "representatives": [
+        {
+          "search_id": "R231",
+          "facility_id": "NODE_0470"
+        }
+      ]
+    },
+    "BUS:2653010400": {
+      "node_id": "BUS:2653010400",
+      "mode": "BUS",
+      "province": "부산",
+      "municipality": "사상구",
+      "emd": "괘법동",
+      "legal_code": "2653010400",
+      "facility_ids": [
+        "NODE_0051"
+      ],
+      "representatives": [
+        {
+          "search_id": "R232",
+          "facility_id": "NODE_0051"
+        }
+      ]
+    },
+    "RAIL:2617010100": {
+      "node_id": "RAIL:2617010100",
+      "mode": "RAIL",
+      "province": "부산",
+      "municipality": "동구",
+      "emd": "초량동",
+      "legal_code": "2617010100",
+      "facility_ids": [
+        "NODE_0286"
+      ],
+      "representatives": [
+        {
+          "search_id": "R232",
+          "facility_id": "NODE_0286"
+        }
+      ]
+    },
+    "RAIL:2623010300": {
+      "node_id": "RAIL:2623010300",
+      "mode": "RAIL",
+      "province": "부산",
+      "municipality": "부산진구",
+      "emd": "부전동",
+      "legal_code": "2623010300",
+      "facility_ids": [
+        "CNODE_e32f088950c2"
+      ],
+      "representatives": [
+        {
+          "search_id": "R232",
+          "facility_id": "CNODE_e32f088950c2"
+        }
+      ]
+    },
+    "BUS:3114010600": {
+      "node_id": "BUS:3114010600",
+      "mode": "BUS",
+      "province": "울산",
+      "municipality": "남구",
+      "emd": "삼산동",
+      "legal_code": "3114010600",
+      "facility_ids": [
+        "NODE_0048",
+        "NODE_0676"
+      ],
+      "representatives": [
+        {
+          "search_id": "R233",
+          "facility_id": "NODE_0048"
+        }
+      ]
+    },
+    "RAIL:3171026500": {
+      "node_id": "RAIL:3171026500",
+      "mode": "RAIL",
+      "province": "울산",
+      "municipality": "울주군",
+      "emd": "삼남읍",
+      "legal_code": "3171026500",
+      "facility_ids": [
+        "CNODE_6b262844c2b4"
+      ],
+      "representatives": [
+        {
+          "search_id": "R233",
+          "facility_id": "CNODE_6b262844c2b4"
+        }
+      ]
+    },
+    "BUS:4812112900": {
+      "node_id": "BUS:4812112900",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "창원시 의창구",
+      "emd": "팔용동",
+      "legal_code": "4812112900",
+      "facility_ids": [
+        "NODE_0147"
+      ],
+      "representatives": [
+        {
+          "search_id": "R234",
+          "facility_id": "NODE_0147"
+        }
+      ]
+    },
+    "RAIL:4812110800": {
+      "node_id": "RAIL:4812110800",
+      "mode": "RAIL",
+      "province": "경남",
+      "municipality": "창원시 의창구",
+      "emd": "용동",
+      "legal_code": "4812110800",
+      "facility_ids": [
+        "CNODE_be1e540414b2"
+      ],
+      "representatives": [
+        {
+          "search_id": "R234",
+          "facility_id": "CNODE_be1e540414b2"
+        }
+      ]
+    },
+    "RAIL:4812710600": {
+      "node_id": "RAIL:4812710600",
+      "mode": "RAIL",
+      "province": "경남",
+      "municipality": "창원시 마산회원구",
+      "emd": "합성동",
+      "legal_code": "4812710600",
+      "facility_ids": [
+        "CNODE_ccd735a44776"
+      ],
+      "representatives": [
+        {
+          "search_id": "R234",
+          "facility_id": "CNODE_ccd735a44776"
+        }
+      ]
+    },
+    "BUS:4812710600": {
+      "node_id": "BUS:4812710600",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "창원시 마산회원구",
+      "emd": "합성동",
+      "legal_code": "4812710600",
+      "facility_ids": [
+        "NODE_0526"
+      ],
+      "representatives": [
+        {
+          "search_id": "R235",
+          "facility_id": "NODE_0526"
+        }
+      ]
+    },
+    "BUS:4817010400": {
+      "node_id": "BUS:4817010400",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "진주시",
+      "emd": "칠암동",
+      "legal_code": "4817010400",
+      "facility_ids": [
+        "NODE_0142"
+      ],
+      "representatives": [
+        {
+          "search_id": "R236",
+          "facility_id": "NODE_0142"
+        }
+      ]
+    },
+    "RAIL:4817013100": {
+      "node_id": "RAIL:4817013100",
+      "mode": "RAIL",
+      "province": "경남",
+      "municipality": "진주시",
+      "emd": "가좌동",
+      "legal_code": "4817013100",
+      "facility_ids": [
+        "NODE_0519"
+      ],
+      "representatives": [
+        {
+          "search_id": "R236",
+          "facility_id": "NODE_0519"
+        }
+      ]
+    },
+    "BUS:4824010800": {
+      "node_id": "BUS:4824010800",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "사천시",
+      "emd": "벌리동",
+      "legal_code": "4824010800",
+      "facility_ids": [
+        "NODE_0502"
+      ],
+      "representatives": []
+    },
+    "BUS:4887025000": {
+      "node_id": "BUS:4887025000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "함양군",
+      "emd": "함양읍",
+      "legal_code": "4887025000",
+      "facility_ids": [
+        "NODE_0507"
+      ],
+      "representatives": [
+        {
+          "search_id": "R239",
+          "facility_id": "NODE_0507"
+        }
+      ]
+    },
+    "BUS:4888025000": {
+      "node_id": "BUS:4888025000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "거창군",
+      "emd": "거창읍",
+      "legal_code": "4888025000",
+      "facility_ids": [
+        "NODE_0494"
+      ],
+      "representatives": [
+        {
+          "search_id": "R240",
+          "facility_id": "NODE_0494"
+        }
+      ]
+    },
+    "BUS:4889025000": {
+      "node_id": "BUS:4889025000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "합천군",
+      "emd": "합천읍",
+      "legal_code": "4889025000",
+      "facility_ids": [
+        "NODE_0548"
+      ],
+      "representatives": [
+        {
+          "search_id": "R241",
+          "facility_id": "NODE_0548"
+        }
+      ]
+    },
+    "BUS:4825010900": {
+      "node_id": "BUS:4825010900",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "김해시",
+      "emd": "외동",
+      "legal_code": "4825010900",
+      "facility_ids": [
+        "NODE_0138"
+      ],
+      "representatives": [
+        {
+          "search_id": "R242",
+          "facility_id": "NODE_0138"
+        }
+      ]
+    },
+    "RAIL:4825025000": {
+      "node_id": "RAIL:4825025000",
+      "mode": "RAIL",
+      "province": "경남",
+      "municipality": "김해시",
+      "emd": "진영읍",
+      "legal_code": "4825025000",
+      "facility_ids": [
+        "CNODE_34c17caeacde"
+      ],
+      "representatives": [
+        {
+          "search_id": "R242",
+          "facility_id": "CNODE_34c17caeacde"
+        }
+      ]
+    },
+    "BUS:4833010300": {
+      "node_id": "BUS:4833010300",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "양산시",
+      "emd": "중부동",
+      "legal_code": "4833010300",
+      "facility_ids": [
+        "NODE_0511"
+      ],
+      "representatives": [
+        {
+          "search_id": "R243",
+          "facility_id": "NODE_0511"
+        }
+      ]
+    },
+    "RAIL:4833025300": {
+      "node_id": "RAIL:4833025300",
+      "mode": "RAIL",
+      "province": "경남",
+      "municipality": "양산시",
+      "emd": "물금읍",
+      "legal_code": "4833025300",
+      "facility_ids": [
+        "CNODE_362778d6fc16"
+      ],
+      "representatives": [
+        {
+          "search_id": "R243",
+          "facility_id": "CNODE_362778d6fc16"
+        }
+      ]
+    },
+    "BUS:4827010200": {
+      "node_id": "BUS:4827010200",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "밀양시",
+      "emd": "내이동",
+      "legal_code": "4827010200",
+      "facility_ids": [
+        "NODE_0140"
+      ],
+      "representatives": [
+        {
+          "search_id": "R244",
+          "facility_id": "NODE_0140"
+        }
+      ]
+    },
+    "BUS:4822034000": {
+      "node_id": "BUS:4822034000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "통영시",
+      "emd": "광도면",
+      "legal_code": "4822034000",
+      "facility_ids": [
+        "NODE_0149"
+      ],
+      "representatives": [
+        {
+          "search_id": "R245",
+          "facility_id": "NODE_0149"
+        }
+      ]
+    },
+    "BUS:4831010900": {
+      "node_id": "BUS:4831010900",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "거제시",
+      "emd": "고현동",
+      "legal_code": "4831010900",
+      "facility_ids": [
+        "NODE_0490"
+      ],
+      "representatives": [
+        {
+          "search_id": "R246",
+          "facility_id": "NODE_0490"
+        }
+      ]
+    },
+    "BUS:4882040000": {
+      "node_id": "BUS:4882040000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "고성군",
+      "emd": "회화면",
+      "legal_code": "4882040000",
+      "facility_ids": [
+        "NODE_0496"
+      ],
+      "representatives": [
+        {
+          "search_id": "R247",
+          "facility_id": "NODE_0496"
+        }
+      ]
+    },
+    "BUS:5011011900": {
+      "node_id": "BUS:5011011900",
+      "mode": "BUS",
+      "province": "제주특별자치도",
+      "municipality": "제주시",
+      "emd": "오라일동",
+      "legal_code": "5011011900",
+      "facility_ids": [
+        "FACILITY_JEJU_BUS_TERMINAL"
+      ],
+      "representatives": []
+    },
+    "BUS:4873025000": {
+      "node_id": "BUS:4873025000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "함안군",
+      "emd": "가야읍",
+      "legal_code": "4873025000",
+      "facility_ids": [
+        "NODE_0540"
+      ],
+      "representatives": [
+        {
+          "search_id": "R249",
+          "facility_id": "NODE_0540"
+        }
+      ]
+    },
+    "BUS:4874025000": {
+      "node_id": "BUS:4874025000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "창녕군",
+      "emd": "창녕읍",
+      "legal_code": "4874025000",
+      "facility_ids": [
+        "NODE_0524"
+      ],
+      "representatives": [
+        {
+          "search_id": "R251",
+          "facility_id": "NODE_0524"
+        }
+      ]
+    },
+    "BUS:4884025000": {
+      "node_id": "BUS:4884025000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "남해군",
+      "emd": "남해읍",
+      "legal_code": "4884025000",
+      "facility_ids": [
+        "NODE_0498"
+      ],
+      "representatives": [
+        {
+          "search_id": "R252",
+          "facility_id": "NODE_0498"
+        }
+      ]
+    },
+    "BUS:4885025000": {
+      "node_id": "BUS:4885025000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "하동군",
+      "emd": "하동읍",
+      "legal_code": "4885025000",
+      "facility_ids": [
+        "NODE_0535"
+      ],
+      "representatives": [
+        {
+          "search_id": "R253",
+          "facility_id": "NODE_0535"
+        }
+      ]
+    },
+    "BUS:5121010200": {
+      "node_id": "BUS:5121010200",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "속초시",
+      "emd": "동명동",
+      "legal_code": "5121010200",
+      "facility_ids": [
+        "NODE_0318"
+      ],
+      "representatives": []
+    },
+    "BUS:1217013400": {
+      "node_id": "BUS:1217013400",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "나주시",
+      "emd": "빛가람동",
+      "legal_code": "1217013400",
+      "facility_ids": [
+        "NODE_0593"
+      ],
+      "representatives": []
+    },
+    "BUS:1217012800": {
+      "node_id": "BUS:1217012800",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "나주시",
+      "emd": "이창동",
+      "legal_code": "1217012800",
+      "facility_ids": [
+        "NODE_0175"
+      ],
+      "representatives": []
+    },
+    "BUS:1121510300": {
+      "node_id": "BUS:1121510300",
+      "mode": "BUS",
+      "province": "서울",
+      "municipality": "광진구",
+      "emd": "구의동",
+      "legal_code": "1121510300",
+      "facility_ids": [
+        "NODE_0001"
+      ],
+      "representatives": []
+    },
+    "BUS:1165010800": {
+      "node_id": "BUS:1165010800",
+      "mode": "BUS",
+      "province": "서울",
+      "municipality": "서초구",
+      "emd": "서초동",
+      "legal_code": "1165010800",
+      "facility_ids": [
+        "NODE_0206"
+      ],
+      "representatives": []
+    },
+    "BUS:4155039000": {
+      "node_id": "BUS:4155039000",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "안성시",
+      "emd": "일죽면",
+      "legal_code": "4155039000",
+      "facility_ids": [
+        "NODE_0222",
+        "NODE_0014"
+      ],
+      "representatives": [
+        {
+          "search_id": "R112",
+          "facility_id": "NODE_0014"
+        }
+      ]
+    },
+    "BUS:3014011700": {
+      "node_id": "BUS:3014011700",
+      "mode": "BUS",
+      "province": "대전",
+      "municipality": "중구",
+      "emd": "산성동",
+      "legal_code": "3014011700",
+      "facility_ids": [
+        "NODE_0271"
+      ],
+      "representatives": []
+    },
+    "BUS:2720010300": {
+      "node_id": "BUS:2720010300",
+      "mode": "BUS",
+      "province": "대구",
+      "municipality": "남구",
+      "emd": "대명동",
+      "legal_code": "2720010300",
+      "facility_ids": [
+        "NODE_0273"
+      ],
+      "representatives": []
+    },
+    "BUS:2717010200": {
+      "node_id": "BUS:2717010200",
+      "mode": "BUS",
+      "province": "대구",
+      "municipality": "서구",
+      "emd": "비산동",
+      "legal_code": "2717010200",
+      "facility_ids": [
+        "NODE_0650"
+      ],
+      "representatives": []
+    },
+    "BUS:2723010900": {
+      "node_id": "BUS:2723010900",
+      "mode": "BUS",
+      "province": "대구",
+      "municipality": "북구",
+      "emd": "노원동3가",
+      "legal_code": "2723010900",
+      "facility_ids": [
+        "NODE_0047"
+      ],
+      "representatives": []
+    },
+    "BUS:4882025000": {
+      "node_id": "BUS:4882025000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "고성군",
+      "emd": "고성읍",
+      "legal_code": "4882025000",
+      "facility_ids": [
+        "NODE_0495"
+      ],
+      "representatives": []
+    },
+    "BUS:2641010200": {
+      "node_id": "BUS:2641010200",
+      "mode": "BUS",
+      "province": "부산",
+      "municipality": "금정구",
+      "emd": "노포동",
+      "legal_code": "2641010200",
+      "facility_ids": [
+        "NODE_0050"
+      ],
+      "representatives": []
+    },
+    "BUS:4886038000": {
+      "node_id": "BUS:4886038000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "산청군",
+      "emd": "신안면",
+      "legal_code": "4886038000",
+      "facility_ids": [
+        "NODE_0508"
+      ],
+      "representatives": []
+    },
+    "BUS:4711110100": {
+      "node_id": "BUS:4711110100",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "포항시 남구",
+      "emd": "상도동",
+      "legal_code": "4711110100",
+      "facility_ids": [
+        "NODE_0488"
+      ],
+      "representatives": []
+    },
+    "BUS:4824025000": {
+      "node_id": "BUS:4824025000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "사천시",
+      "emd": "사천읍",
+      "legal_code": "4824025000",
+      "facility_ids": [
+        "CNODE_b2d788352a55",
+        "NODE_0501"
+      ],
+      "representatives": [
+        {
+          "search_id": "R237",
+          "facility_id": "NODE_0501"
+        }
+      ]
+    },
+    "BUS:4817013200": {
+      "node_id": "BUS:4817013200",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "진주시",
+      "emd": "호탄동",
+      "legal_code": "4817013200",
+      "facility_ids": [
+        "NODE_0141"
+      ],
+      "representatives": []
+    },
+    "BUS:4817011700": {
+      "node_id": "BUS:4817011700",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "진주시",
+      "emd": "장대동",
+      "legal_code": "4817011700",
+      "facility_ids": [
+        "NODE_0518"
+      ],
+      "representatives": []
+    },
+    "BUS:3171025300": {
+      "node_id": "BUS:3171025300",
+      "mode": "BUS",
+      "province": "울산",
+      "municipality": "울주군",
+      "emd": "언양읍",
+      "legal_code": "3171025300",
+      "facility_ids": [
+        "NODE_0281"
+      ],
+      "representatives": []
+    },
+    "BUS:4782025300": {
+      "node_id": "BUS:4782025300",
+      "mode": "BUS",
+      "province": "경북",
+      "municipality": "청도군",
+      "emd": "청도읍",
+      "legal_code": "4782025300",
+      "facility_ids": [
+        "CNODE_0ac607f079a7"
+      ],
+      "representatives": []
+    },
+    "BUS:4885037000": {
+      "node_id": "BUS:4885037000",
+      "mode": "BUS",
+      "province": "경남",
+      "municipality": "하동군",
+      "emd": "진교면",
+      "legal_code": "4885037000",
+      "facility_ids": [
+        "NODE_0533",
+        "CNODE_99b0d7688e03"
+      ],
+      "representatives": []
+    },
+    "BUS:5211310500": {
+      "node_id": "BUS:5211310500",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "전주시 덕진구",
+      "emd": "덕진동1가",
+      "legal_code": "5211310500",
+      "facility_ids": [
+        "NODE_0573"
+      ],
+      "representatives": []
+    },
+    "BUS:5279040000": {
+      "node_id": "BUS:5279040000",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "고창군",
+      "emd": "흥덕면",
+      "legal_code": "5279040000",
+      "facility_ids": [
+        "NODE_0151"
+      ],
+      "representatives": []
+    },
+    "BUS:5219010100": {
+      "node_id": "BUS:5219010100",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "남원시",
+      "emd": "동충동",
+      "legal_code": "5219010100",
+      "facility_ids": [
+        "FACILITY_NAMWON_TERMINAL",
+        "NODE_0155"
+      ],
+      "representatives": [
+        {
+          "search_id": "R146",
+          "facility_id": "NODE_0155"
+        }
+      ]
+    },
+    "BUS:5273025000": {
+      "node_id": "BUS:5273025000",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "무주군",
+      "emd": "무주읍",
+      "legal_code": "5273025000",
+      "facility_ids": [
+        "NODE_0556"
+      ],
+      "representatives": [
+        {
+          "search_id": "R150",
+          "facility_id": "NODE_0556"
+        }
+      ]
+    },
+    "BUS:5274033500": {
+      "node_id": "BUS:5274033500",
+      "mode": "BUS",
+      "province": "전북특별자치도",
+      "municipality": "장수군",
+      "emd": "장계면",
+      "legal_code": "5274033500",
+      "facility_ids": [
+        "NODE_0571"
+      ],
+      "representatives": []
+    },
+    "BUS:1284025000": {
+      "node_id": "BUS:1284025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "장성군",
+      "emd": "장성읍",
+      "legal_code": "1284025000",
+      "facility_ids": [
+        "FACILITY_JANGSEONG_TERMINAL"
+      ],
+      "representatives": []
+    },
+    "BUS:1275025000": {
+      "node_id": "BUS:1275025000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "보성군",
+      "emd": "보성읍",
+      "legal_code": "1275025000",
+      "facility_ids": [
+        "CNODE_d0b13036d4ef"
+      ],
+      "representatives": []
+    },
+    "BUS:1275025300": {
+      "node_id": "BUS:1275025300",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "보성군",
+      "emd": "벌교읍",
+      "legal_code": "1275025300",
+      "facility_ids": [
+        "NODE_0181"
+      ],
+      "representatives": []
+    },
+    "FERRY:1287036000": {
+      "node_id": "FERRY:1287036000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "신안군",
+      "emd": "흑산면",
+      "legal_code": "1287036000",
+      "facility_ids": [
+        "ISLAND_FERRY:DAMUL",
+        "ISLAND_FERRY:GAGEO",
+        "ISLAND_FERRY:HATAE",
+        "ISLAND_FERRY:HEUKSAN",
+        "ISLAND_FERRY:HONGDO",
+        "ISLAND_FERRY:MANJAE",
+        "ISLAND_FERRY:SANGTAE"
+      ],
+      "representatives": []
+    },
+    "FERRY:1285034000": {
+      "node_id": "FERRY:1285034000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "약산면",
+      "legal_code": "1285034000",
+      "facility_ids": [
+        "ISLAND_FERRY:DANGMOK",
+        "LEDGER_PORT_FROM:PORT_2D628A5D6BF0",
+        "LEDGER_PORT_FROM:PORT_D9A8A0030713"
+      ],
+      "representatives": []
+    },
+    "FERRY:1285039000": {
+      "node_id": "FERRY:1285039000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "생일면",
+      "legal_code": "1285039000",
+      "facility_ids": [
+        "ISLAND_FERRY:DEOKU",
+        "ISLAND_FERRY:YONGCHUL",
+        "LEDGER_PORT_TO:PORT_D9A8A0030713"
+      ],
+      "representatives": []
+    },
+    "FERRY:1285035000": {
+      "node_id": "FERRY:1285035000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "청산면",
+      "legal_code": "1285035000",
+      "facility_ids": [
+        "ISLAND_FERRY:DOCHEONG",
+        "ISLAND_FERRY:MODONG",
+        "ISLAND_FERRY:MOSEO",
+        "ISLAND_FERRY:SOMO",
+        "ISLAND_FERRY:YEOSEO",
+        "LEDGER_PORT_TO:PORT_54171008F90C",
+        "LEDGER_PORT_TO:PORT_A7176122809C"
+      ],
+      "representatives": []
+    },
+    "FERRY:1287035000": {
+      "node_id": "FERRY:1287035000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "신안군",
+      "emd": "도초면",
+      "legal_code": "1287035000",
+      "facility_ids": [
+        "ISLAND_FERRY:DOCHO"
+      ],
+      "representatives": []
+    },
+    "FERRY:1285025600": {
+      "node_id": "FERRY:1285025600",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "노화읍",
+      "legal_code": "1285025600",
+      "facility_ids": [
+        "ISLAND_FERRY:DONGCHEON",
+        "ISLAND_FERRY:NEOPDO",
+        "ISLAND_FERRY:SANYANGJIN",
+        "ISLAND_FERRY:SEONEOPDO",
+        "ISLAND_FERRY:IMOK",
+        "LEDGER_PORT_TO:PORT_8717DFA0C759"
+      ],
+      "representatives": []
+    },
+    "FERRY:1287034000": {
+      "node_id": "FERRY:1287034000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "신안군",
+      "emd": "비금면",
+      "legal_code": "1287034000",
+      "facility_ids": [
+        "ISLAND_FERRY:GASAN",
+        "ISLAND_FERRY:SUCHI"
+      ],
+      "representatives": []
+    },
+    "FERRY:1285036000": {
+      "node_id": "FERRY:1285036000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "소안면",
+      "legal_code": "1285036000",
+      "facility_ids": [
+        "ISLAND_FERRY:HOENGGAN_WANDO",
+        "ISLAND_FERRY:SOAN",
+        "LEDGER_PORT_TO:PORT_C5EDDC900235"
+      ],
+      "representatives": []
+    },
+    "FERRY:1285025300": {
+      "node_id": "FERRY:1285025300",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "금일읍",
+      "legal_code": "1285025300",
+      "facility_ids": [
+        "ISLAND_FERRY:HWANGJE",
+        "ISLAND_FERRY:ILJEONG",
+        "LEDGER_PORT_TO:PORT_2D628A5D6BF0",
+        "LEDGER_PORT_TO:PORT_4A2C694CAED9"
+      ],
+      "representatives": []
+    },
+    "FERRY:1287033000": {
+      "node_id": "FERRY:1287033000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "신안군",
+      "emd": "자은면",
+      "legal_code": "1287033000",
+      "facility_ids": [
+        "ISLAND_FERRY:JAEUN_GOGYO"
+      ],
+      "representatives": []
+    },
+    "FERRY:1287031000": {
+      "node_id": "FERRY:1287031000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "신안군",
+      "emd": "증도면",
+      "legal_code": "1287031000",
+      "facility_ids": [
+        "ISLAND_FERRY:JEUNGDO_WANGBAWI"
+      ],
+      "representatives": []
+    },
+    "FERRY:1285032000": {
+      "node_id": "FERRY:1285032000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "신지면",
+      "legal_code": "1285032000",
+      "facility_ids": [
+        "ISLAND_FERRY:MOHWANG"
+      ],
+      "representatives": []
+    },
+    "FERRY:4711325000": {
+      "node_id": "FERRY:4711325000",
+      "mode": "FERRY",
+      "province": "경북",
+      "municipality": "포항시 북구",
+      "emd": "흥해읍",
+      "legal_code": "4711325000",
+      "facility_ids": [
+        "ISLAND_FERRY:YEONGILMAN"
+      ],
+      "representatives": []
+    },
+    "FERRY:4794025000": {
+      "node_id": "FERRY:4794025000",
+      "mode": "FERRY",
+      "province": "경북",
+      "municipality": "울릉군",
+      "emd": "울릉읍",
+      "legal_code": "4794025000",
+      "facility_ids": [
+        "ISLAND_FERRY:SADONG"
+      ],
+      "representatives": []
+    },
+    "FERRY:1285025000": {
+      "node_id": "FERRY:1285025000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "완도읍",
+      "legal_code": "1285025000",
+      "facility_ids": [
+        "ISLAND_FERRY:HWAHEUNGPO",
+        "ISLAND_FERRY:WANDO_PORT",
+        "JEJU_PORT_FROM:PORT_WANDO_JEJU_COAST",
+        "LEDGER_PORT_FROM:PORT_54171008F90C",
+        "LEDGER_PORT_FROM:PORT_C5EDDC900235",
+        "LEDGER_PORT_FROM:PORT_A7176122809C",
+        "JEJU_PORT_FROM:PORT_WANDO_JEJU_INT"
+      ],
+      "representatives": []
+    },
+    "FERRY:1285038000": {
+      "node_id": "FERRY:1285038000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "보길면",
+      "legal_code": "1285038000",
+      "facility_ids": [
+        "ISLAND_FERRY:CHEONGBYEOL"
+      ],
+      "representatives": []
+    },
+    "FERRY:1287042000": {
+      "node_id": "FERRY:1287042000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "신안군",
+      "emd": "암태면",
+      "legal_code": "1287042000",
+      "facility_ids": [
+        "ISLAND_FERRY:NAMGANG_PORT"
+      ],
+      "representatives": []
+    },
+    "FERRY:1211014600": {
+      "node_id": "FERRY:1211014600",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "목포시",
+      "emd": "항동",
+      "legal_code": "1211014600",
+      "facility_ids": [
+        "ISLAND_FERRY:MOKPO_COASTAL",
+        "JEJU_PORT_FROM:PORT_MOKPO_JEJU_COAST",
+        "JEJU_PORT_FROM:PORT_MOKPO_JEJU_INT"
+      ],
+      "representatives": []
+    },
+    "FERRY:1211015700": {
+      "node_id": "FERRY:1211015700",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "목포시",
+      "emd": "죽교동",
+      "legal_code": "1211015700",
+      "facility_ids": [
+        "ISLAND_FERRY:MOKPO_NORTH"
+      ],
+      "representatives": []
+    },
+    "FERRY:1287039000": {
+      "node_id": "FERRY:1287039000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "신안군",
+      "emd": "장산면",
+      "legal_code": "1287039000",
+      "facility_ids": [
+        "ISLAND_FERRY:JANGSAN",
+        "LEDGER_PORT_TO:PORT_1CDCA331F13B"
+      ],
+      "representatives": []
+    },
+    "FERRY:1287037000": {
+      "node_id": "FERRY:1287037000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "신안군",
+      "emd": "하의면",
+      "legal_code": "1287037000",
+      "facility_ids": [
+        "ISLAND_FERRY:HAUI"
+      ],
+      "representatives": []
+    },
+    "FERRY:1287038000": {
+      "node_id": "FERRY:1287038000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "신안군",
+      "emd": "신의면",
+      "legal_code": "1287038000",
+      "facility_ids": [
+        "ISLAND_FERRY:SINUI",
+        "LEDGER_PORT_TO:PORT_BF6B0A2FDFA9"
+      ],
+      "representatives": []
+    },
+    "FERRY:1283036000": {
+      "node_id": "FERRY:1283036000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "영광군",
+      "emd": "염산면",
+      "legal_code": "1283036000",
+      "facility_ids": [
+        "ISLAND_FERRY:NAKWOL_LAND"
+      ],
+      "representatives": []
+    },
+    "FERRY:1283038000": {
+      "node_id": "FERRY:1283038000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "영광군",
+      "emd": "낙월면",
+      "legal_code": "1283038000",
+      "facility_ids": [
+        "ISLAND_FERRY:NAKWOL",
+        "ISLAND_FERRY:ANMA"
+      ],
+      "representatives": []
+    },
+    "FERRY:1283025600": {
+      "node_id": "FERRY:1283025600",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "영광군",
+      "emd": "홍농읍",
+      "legal_code": "1283025600",
+      "facility_ids": [
+        "ISLAND_FERRY:ANMA_LAND"
+      ],
+      "representatives": []
+    },
+    "FERRY:1279034000": {
+      "node_id": "FERRY:1279034000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "해남군",
+      "emd": "송지면",
+      "legal_code": "1279034000",
+      "facility_ids": [
+        "ISLAND_FERRY:EORANJIN",
+        "ISLAND_FERRY:EOBUL",
+        "C7_FROM:1d041f401a20",
+        "C7_FROM:336b422b509c",
+        "LEDGER_PORT_FROM:PORT_8717DFA0C759"
+      ],
+      "representatives": []
+    },
+    "FERRY:1286025000": {
+      "node_id": "FERRY:1286025000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "진도군",
+      "emd": "진도읍",
+      "legal_code": "1286025000",
+      "facility_ids": [
+        "ISLAND_FERRY:SWIMI_PORT"
+      ],
+      "representatives": []
+    },
+    "FERRY:1286034000": {
+      "node_id": "FERRY:1286034000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "진도군",
+      "emd": "임회면",
+      "legal_code": "1286034000",
+      "facility_ids": [
+        "ISLAND_FERRY:JINDO_PORT",
+        "JEJU_PORT_FROM:PORT_JINDO_JEJU_COAST"
+      ],
+      "representatives": []
+    },
+    "FERRY:1286033000": {
+      "node_id": "FERRY:1286033000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "진도군",
+      "emd": "의신면",
+      "legal_code": "1286033000",
+      "facility_ids": [
+        "ISLAND_FERRY:CHOPYEONG_PORT",
+        "ISLAND_FERRY:MODO"
+      ],
+      "representatives": []
+    },
+    "FERRY:1286036000": {
+      "node_id": "FERRY:1286036000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "진도군",
+      "emd": "조도면",
+      "legal_code": "1286036000",
+      "facility_ids": [
+        "ISLAND_FERRY:GASA",
+        "ISLAND_FERRY:JODO",
+        "ISLAND_FERRY:SEOGEOCHA",
+        "ISLAND_FERRY:DAEMA",
+        "ISLAND_FERRY:GWANSA"
+      ],
+      "representatives": []
+    },
+    "FERRY:1213010800": {
+      "node_id": "FERRY:1213010800",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "여수시",
+      "emd": "교동",
+      "legal_code": "1213010800",
+      "facility_ids": [
+        "ISLAND_FERRY:YEOSU_PORT"
+      ],
+      "representatives": []
+    },
+    "FERRY:1213011700": {
+      "node_id": "FERRY:1213011700",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "여수시",
+      "emd": "국동",
+      "legal_code": "1213011700",
+      "facility_ids": [
+        "ISLAND_FERRY:GUKDONG_PORT"
+      ],
+      "representatives": []
+    },
+    "FERRY:1213025000": {
+      "node_id": "FERRY:1213025000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "여수시",
+      "emd": "돌산읍",
+      "legal_code": "1213025000",
+      "facility_ids": [
+        "ISLAND_FERRY:GUNNAE_PORT",
+        "LEDGER_PORT_FROM:PORT_CDAB8E469F07"
+      ],
+      "representatives": []
+    },
+    "FERRY:1213031000": {
+      "node_id": "FERRY:1213031000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "여수시",
+      "emd": "소라면",
+      "legal_code": "1213031000",
+      "facility_ids": [
+        "ISLAND_FERRY:SEOMDAL_PORT"
+      ],
+      "representatives": []
+    },
+    "FERRY:1213034000": {
+      "node_id": "FERRY:1213034000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "여수시",
+      "emd": "남면",
+      "legal_code": "1213034000",
+      "facility_ids": [
+        "ISLAND_FERRY:GEUMO",
+        "ISLAND_FERRY:YEONDO",
+        "LEDGER_PORT_TO:PORT_2178A339C260",
+        "LEDGER_PORT_TO:PORT_CDAB8E469F07"
+      ],
+      "representatives": []
+    },
+    "FERRY:1213035000": {
+      "node_id": "FERRY:1213035000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "여수시",
+      "emd": "화정면",
+      "legal_code": "1213035000",
+      "facility_ids": [
+        "ISLAND_FERRY:GAEDO",
+        "ISLAND_FERRY:YEOJA",
+        "LEDGER_PORT_FROM:PORT_2178A339C260",
+        "LEDGER_PORT_FROM:PORT_143220FA03A3",
+        "LEDGER_PORT_TO:PORT_143220FA03A3"
+      ],
+      "representatives": []
+    },
+    "FERRY:1213036000": {
+      "node_id": "FERRY:1213036000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "여수시",
+      "emd": "삼산면",
+      "legal_code": "1213036000",
+      "facility_ids": [
+        "ISLAND_FERRY:GEOMUN",
+        "LEDGER_PORT_TO:PORT_440E3D40C59A"
+      ],
+      "representatives": []
+    },
+    "FERRY:1213012700": {
+      "node_id": "FERRY:1213012700",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "여수시",
+      "emd": "경호동",
+      "legal_code": "1213012700",
+      "facility_ids": [
+        "ISLAND_FERRY:DAEGYEONG"
+      ],
+      "representatives": []
+    },
+    "FERRY:1274033000": {
+      "node_id": "FERRY:1274033000",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "고흥군",
+      "emd": "금산면",
+      "legal_code": "1274033000",
+      "facility_ids": [
+        "ISLAND_FERRY:OCHEON"
+      ],
+      "representatives": []
+    },
+    "FERRY:1274025300": {
+      "node_id": "FERRY:1274025300",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "고흥군",
+      "emd": "도양읍",
+      "legal_code": "1274025300",
+      "facility_ids": [
+        "ISLAND_FERRY:SISAN",
+        "C7_FROM:0715f63918f4",
+        "LEDGER_PORT_FROM:PORT_440E3D40C59A",
+        "JEJU_PORT_FROM:PORT_NOKDONG_JEJU_COAST",
+        "LEDGER_PORT_FROM:PORT_4A2C694CAED9"
+      ],
+      "representatives": []
+    },
+    "BUS:5177035000": {
+      "node_id": "BUS:5177035000",
+      "mode": "BUS",
+      "province": "강원특별자치도",
+      "municipality": "정선군",
+      "emd": "임계면",
+      "legal_code": "5177035000",
+      "facility_ids": [
+        "NODE_0339"
+      ],
+      "representatives": []
+    },
+    "BUS:4111514000": {
+      "node_id": "BUS:4111514000",
+      "mode": "BUS",
+      "province": "경기",
+      "municipality": "수원시 팔달구",
+      "emd": "우만동",
+      "legal_code": "4111514000",
+      "facility_ids": [
+        "NODE_0217"
+      ],
+      "representatives": []
+    },
+    "BUS:2815510300": {
+      "node_id": "BUS:2815510300",
+      "mode": "BUS",
+      "province": "인천",
+      "municipality": "영종구",
+      "emd": "운서동",
+      "legal_code": "2815510300",
+      "facility_ids": [
+        "NODE_0039",
+        "NODE_0040"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_002:BUS": {
+      "node_id": "EMD_JG_002:BUS",
+      "mode": "BUS",
+      "province": "광주광역시",
+      "municipality": "동구",
+      "emd": "용산동",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0300"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_003:BUS": {
+      "node_id": "EMD_JG_003:BUS",
+      "mode": "BUS",
+      "province": "광주광역시",
+      "municipality": "광산구",
+      "emd": "송정동",
+      "legal_code": null,
+      "facility_ids": [
+        "FACILITY_GWANGJU_SONGJEONG_BUS"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_004:BUS": {
+      "node_id": "EMD_JG_004:BUS",
+      "mode": "BUS",
+      "province": "광주광역시",
+      "municipality": "남구",
+      "emd": "진월동",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0299"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_005:BUS": {
+      "node_id": "EMD_JG_005:BUS",
+      "mode": "BUS",
+      "province": "광주광역시",
+      "municipality": "북구",
+      "emd": "두암동",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0302",
+        "CNODE_c00ca02ad9df"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_006:BUS": {
+      "node_id": "EMD_JG_006:BUS",
+      "mode": "BUS",
+      "province": "광주광역시",
+      "municipality": "북구",
+      "emd": "운암동",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0303"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_009:BUS": {
+      "node_id": "EMD_JG_009:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "여수시",
+      "emd": "선원동",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0188"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_011:BUS": {
+      "node_id": "EMD_JG_011:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "순천시",
+      "emd": "매곡동",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0605"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_016:BUS": {
+      "node_id": "EMD_JG_016:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "광양시",
+      "emd": "중동",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0172"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_019:BUS": {
+      "node_id": "EMD_JG_019:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "곡성군",
+      "emd": "석곡면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0589"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_022:BUS": {
+      "node_id": "EMD_JG_022:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "고흥군",
+      "emd": "봉래면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0583"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_023:BUS": {
+      "node_id": "EMD_JG_023:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "고흥군",
+      "emd": "도양읍",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0168"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_024:BUS": {
+      "node_id": "EMD_JG_024:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "고흥군",
+      "emd": "도화면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0585"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_025:BUS": {
+      "node_id": "EMD_JG_025:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "보성군",
+      "emd": "보성읍",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0182"
+      ],
+      "representatives": [
+        {
+          "search_id": "R084",
+          "facility_id": "NODE_0182"
+        }
+      ]
+    },
+    "EMD_JG_030:BUS": {
+      "node_id": "EMD_JG_030:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "강진군",
+      "emd": "성전면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0580"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_032:BUS": {
+      "node_id": "EMD_JG_032:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "해남군",
+      "emd": "북평면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0627"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_033:BUS": {
+      "node_id": "EMD_JG_033:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "해남군",
+      "emd": "문내면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0630"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_035:BUS": {
+      "node_id": "EMD_JG_035:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "영암군",
+      "emd": "삼호읍",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0636",
+        "NODE_0190"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_036:BUS": {
+      "node_id": "EMD_JG_036:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "영암군",
+      "emd": "학산면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0612"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_037:BUS": {
+      "node_id": "EMD_JG_037:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "영암군",
+      "emd": "신북면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0613"
+      ],
+      "representatives": []
+    },
+    "EMD_JG_050:RAIL": {
+      "node_id": "EMD_JG_050:RAIL",
+      "mode": "RAIL",
+      "province": "전라남도",
+      "municipality": "여수시",
+      "emd": "덕충동",
+      "legal_code": null,
+      "facility_ids": [
+        "CNODE_077750771524"
+      ],
+      "representatives": [
+        {
+          "search_id": "R096",
+          "facility_id": "CNODE_077750771524"
+        }
+      ]
+    },
+    "EMD_JG_051:BUS": {
+      "node_id": "EMD_JG_051:BUS",
+      "mode": "BUS",
+      "province": "전라남도",
+      "municipality": "해남군",
+      "emd": "송지면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0629",
+        "NODE_0628"
+      ],
+      "representatives": []
+    },
+    "BUS:1213031000": {
+      "node_id": "BUS:1213031000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "여수시",
+      "emd": "소라면",
+      "legal_code": "1213031000",
+      "facility_ids": [
+        "FAC_BUS_YEOSU_DEOKYANG"
+      ],
+      "representatives": []
+    },
+    "BUS:2717010600": {
+      "node_id": "BUS:2717010600",
+      "mode": "BUS",
+      "province": "대구광역시",
+      "municipality": "서구",
+      "emd": "이현동",
+      "legal_code": "2717010600",
+      "facility_ids": [
+        "FAC_BUS_SEODAEGU_STATION"
+      ],
+      "representatives": []
+    },
+    "BUS:4111313200": {
+      "node_id": "BUS:4111313200",
+      "mode": "BUS",
+      "province": "경기도",
+      "municipality": "수원시 권선구",
+      "emd": "구운동",
+      "legal_code": "4111313200",
+      "facility_ids": [
+        "NODE_0009"
+      ],
+      "representatives": []
+    },
+    "BUS:전남광주통합특별시/함평군/해보면": {
+      "node_id": "BUS:전남광주통합특별시/함평군/해보면",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "함평군",
+      "emd": "해보면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0200"
+      ],
+      "representatives": []
+    },
+    "BUS:충청남도/공주시/정안면": {
+      "node_id": "BUS:충청남도/공주시/정안면",
+      "mode": "BUS",
+      "province": "충청남도",
+      "municipality": "공주시",
+      "emd": "정안면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0699"
+      ],
+      "representatives": []
+    },
+    "BUS:대전광역시/서구/둔산동": {
+      "node_id": "BUS:대전광역시/서구/둔산동",
+      "mode": "BUS",
+      "province": "대전광역시",
+      "municipality": "서구",
+      "emd": "둔산동",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0042"
+      ],
+      "representatives": []
+    },
+    "BUS:충청북도/청주시 청원구/내수읍": {
+      "node_id": "BUS:충청북도/청주시 청원구/내수읍",
+      "mode": "BUS",
+      "province": "충청북도",
+      "municipality": "청주시 청원구",
+      "emd": "내수읍",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0083"
+      ],
+      "representatives": []
+    },
+    "BUS:충청남도/당진시/송악읍": {
+      "node_id": "BUS:충청남도/당진시/송악읍",
+      "mode": "BUS",
+      "province": "충청남도",
+      "municipality": "당진시",
+      "emd": "송악읍",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0097"
+      ],
+      "representatives": []
+    },
+    "BUS:부산광역시/해운대구/우동": {
+      "node_id": "BUS:부산광역시/해운대구/우동",
+      "mode": "BUS",
+      "province": "부산광역시",
+      "municipality": "해운대구",
+      "emd": "우동",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0294"
+      ],
+      "representatives": []
+    },
+    "BUS:경상남도/창녕군/부곡면": {
+      "node_id": "BUS:경상남도/창녕군/부곡면",
+      "mode": "BUS",
+      "province": "경상남도",
+      "municipality": "창녕군",
+      "emd": "부곡면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0521"
+      ],
+      "representatives": []
+    },
+    "BUS:전남광주통합특별시/보성군/득량면": {
+      "node_id": "BUS:전남광주통합특별시/보성군/득량면",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "보성군",
+      "emd": "득량면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0600"
+      ],
+      "representatives": []
+    },
+    "BUS:전남광주통합특별시/장성군/북일면": {
+      "node_id": "BUS:전남광주통합특별시/장성군/북일면",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "장성군",
+      "emd": "북일면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0618"
+      ],
+      "representatives": []
+    },
+    "BUS:전남광주통합특별시/장흥군/장동면": {
+      "node_id": "BUS:전남광주통합특별시/장흥군/장동면",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "장흥군",
+      "emd": "장동면",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0621"
+      ],
+      "representatives": []
+    },
+    "BUS:경상북도/구미시/공단동": {
+      "node_id": "BUS:경상북도/구미시/공단동",
+      "mode": "BUS",
+      "province": "경상북도",
+      "municipality": "구미시",
+      "emd": "공단동",
+      "legal_code": null,
+      "facility_ids": [
+        "CNODE_4ab61cdbf78c"
+      ],
+      "representatives": []
+    },
+    "AIR:제주특별자치도/제주시/용담이동": {
+      "node_id": "AIR:제주특별자치도/제주시/용담이동",
+      "mode": "AIR",
+      "province": "제주특별자치도",
+      "municipality": "제주시",
+      "emd": "용담이동",
+      "legal_code": null,
+      "facility_ids": [
+        "AIRPORT_IATA_CJU"
+      ],
+      "representatives": []
+    },
+    "AIR:광주광역시/광산구/신촌동": {
+      "node_id": "AIR:광주광역시/광산구/신촌동",
+      "mode": "AIR",
+      "province": "광주광역시",
+      "municipality": "광산구",
+      "emd": "신촌동",
+      "legal_code": null,
+      "facility_ids": [
+        "AIRPORT_IATA_KWJ"
+      ],
+      "representatives": []
+    },
+    "AIR:전남광주통합특별시/여수시/율촌면": {
+      "node_id": "AIR:전남광주통합특별시/여수시/율촌면",
+      "mode": "AIR",
+      "province": "전남광주통합특별시",
+      "municipality": "여수시",
+      "emd": "율촌면",
+      "legal_code": null,
+      "facility_ids": [
+        "AIRPORT_IATA_RSU"
+      ],
+      "representatives": []
+    },
+    "BUS:대전광역시/유성구/구암동": {
+      "node_id": "BUS:대전광역시/유성구/구암동",
+      "mode": "BUS",
+      "province": "대전광역시",
+      "municipality": "유성구",
+      "emd": "구암동",
+      "legal_code": null,
+      "facility_ids": [
+        "NODE_0044"
+      ],
+      "representatives": []
+    },
+    "BUS:4812515800": {
+      "node_id": "BUS:4812515800",
+      "mode": "BUS",
+      "province": "경상남도",
+      "municipality": "창원시 마산합포구",
+      "emd": "해운동",
+      "legal_code": "4812515800",
+      "facility_ids": [
+        "NODE_0525"
+      ],
+      "representatives": []
+    },
+    "BUS:3611011000": {
+      "node_id": "BUS:3611011000",
+      "mode": "BUS",
+      "province": "세종특별자치시",
+      "municipality": "세종시",
+      "emd": "어진동",
+      "legal_code": "3611011000",
+      "facility_ids": [
+        "NODE_0693"
+      ],
+      "representatives": []
+    },
+    "BUS:1287042000": {
+      "node_id": "BUS:1287042000",
+      "mode": "BUS",
+      "province": "전남광주통합특별시",
+      "municipality": "신안군",
+      "emd": "암태면",
+      "legal_code": "1287042000",
+      "facility_ids": [
+        "ISLAND_FERRY:NAMGANG_STOP"
+      ],
+      "representatives": []
+    },
+    "FERRY:제주특별자치도/제주시/건입동": {
+      "node_id": "FERRY:제주특별자치도/제주시/건입동",
+      "mode": "FERRY",
+      "province": "제주특별자치도",
+      "municipality": "제주시",
+      "emd": "건입동",
+      "legal_code": null,
+      "facility_ids": [
+        "JEJU_PORT_TO:PORT_WANDO_JEJU_COAST",
+        "JEJU_PORT_TO:PORT_MOKPO_JEJU_COAST",
+        "JEJU_PORT_TO:PORT_JINDO_JEJU_COAST",
+        "JEJU_PORT_TO:PORT_NOKDONG_JEJU_COAST",
+        "JEJU_PORT_TO:PORT_WANDO_JEJU_INT",
+        "JEJU_PORT_TO:PORT_MOKPO_JEJU_INT"
+      ],
+      "representatives": []
+    },
+    "FERRY:전남광주통합특별시/해남군/문내면": {
+      "node_id": "FERRY:전남광주통합특별시/해남군/문내면",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "해남군",
+      "emd": "문내면",
+      "legal_code": null,
+      "facility_ids": [
+        "LEDGER_PORT_FROM:PORT_1CDCA331F13B",
+        "LEDGER_PORT_FROM:PORT_BF6B0A2FDFA9"
+      ],
+      "representatives": []
+    },
+    "FERRY:전남광주통합특별시/장흥군/회진면": {
+      "node_id": "FERRY:전남광주통합특별시/장흥군/회진면",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "장흥군",
+      "emd": "회진면",
+      "legal_code": null,
+      "facility_ids": [
+        "LEDGER_PORT_FROM:PORT_4244E2B284F2"
+      ],
+      "representatives": []
+    },
+    "FERRY:전남광주통합특별시/완도군/금당면": {
+      "node_id": "FERRY:전남광주통합특별시/완도군/금당면",
+      "mode": "FERRY",
+      "province": "전남광주통합특별시",
+      "municipality": "완도군",
+      "emd": "금당면",
+      "legal_code": null,
+      "facility_ids": [
+        "LEDGER_PORT_TO:PORT_4244E2B284F2"
+      ],
+      "representatives": []
+    }
+  },
+  "representative_reviews": [
+    {
+      "search_id": "ISLAND_JN_01",
+      "name": "낙월도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R017",
+      "parent_bus": "NODE_0189",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[{\"from\": \"향화도항\", \"to\": \"상낙월도\", \"mode\": \"ferry\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_02",
+      "name": "안마도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R017",
+      "parent_bus": "NODE_0189",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[{\"from\": \"계마항\", \"to\": \"안마도\", \"mode\": \"ferry\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_03",
+      "name": "어불도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R050",
+      "parent_bus": "NODE_0202",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|LOCAL_LONG",
+      "entry_options": "[{\"from\": \"어란진항\", \"to\": \"어불도\", \"mode\": \"dosun\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_04",
+      "name": "가사도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R071",
+      "parent_bus": "NODE_0199",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|RURAL",
+      "entry_options": "[{\"from\": \"쉬미항\", \"to\": \"가사도\", \"mode\": \"ferry\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_05",
+      "name": "조도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R071",
+      "parent_bus": "NODE_0199",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|RURAL",
+      "entry_options": "[{\"from\": \"진도항\", \"to\": \"창유항\", \"mode\": \"ferry\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_06",
+      "name": "서거차도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R071",
+      "parent_bus": "NODE_0199",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|RURAL",
+      "entry_options": "[{\"from\": \"창유항\", \"to\": \"서거차항\", \"mode\": \"ferry\", \"mainland_main_anchor\": \"진도\", \"land_gateway\": \"창유항\", \"arrival_port\": \"서거차항\", \"chain_steps\": [\"창유항\", \"서거차항\"], \"via\": [], \"priority\": \"PRIMARY\", \"source\": \"축_항구정보.xlsx + 기존 진도축 감사\", \"evidence\": \"사용자 확정 축: 진도 → 창유항 → 서거차항 → 서거차도\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_07",
+      "name": "대마도(진도)",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R071",
+      "parent_bus": "NODE_0199",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|RURAL",
+      "entry_options": "[{\"from\": \"창유항\", \"to\": \"대마항\", \"mode\": \"ferry\", \"mainland_main_anchor\": \"진도\", \"land_gateway\": \"창유항\", \"arrival_port\": \"대마항\", \"chain_steps\": [\"창유항\", \"대마항\"], \"via\": [], \"priority\": \"PRIMARY\", \"source\": \"축_항구정보.xlsx + 기존 진도축 감사\", \"evidence\": \"사용자 확정: 진도 → 창유항 → 대마항 → 대마도\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_08",
+      "name": "관사도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R071",
+      "parent_bus": "NODE_0199",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|RURAL",
+      "entry_options": "[{\"from\": \"진도항\", \"to\": \"관사도\", \"mode\": \"ferry\", \"via\": [\"창유\"]}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_09",
+      "name": "모도(진도 의신)",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R071",
+      "parent_bus": "NODE_0199",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[{\"from\": \"초사리\", \"to\": \"모도\", \"mode\": \"dosun\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_10",
+      "name": "금오도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R096",
+      "parent_bus": "NODE_0187",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[{\"from\": \"여수\", \"to\": \"금오도(함구미)\", \"mode\": \"ferry\"}, {\"from\": \"백야\", \"to\": \"금오도(함구미)\", \"mode\": \"ferry\"}, {\"from\": \"돌산 신기항\", \"to\": \"금오도\", \"mode\": \"ferry\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_11",
+      "name": "연도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R096",
+      "parent_bus": "NODE_0187",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[{\"from\": \"여수항\", \"to\": \"연도항\", \"mode\": \"ferry\", \"mainland_main_anchor\": \"여수\", \"land_gateway\": \"여수항\", \"arrival_port\": \"연도항\", \"chain_steps\": [\"여수항\", \"연도항\"], \"via\": [], \"priority\": \"PRIMARY\", \"source\": \"축_항구정보.xlsx + 기존 여수축 감사\", \"evidence\": \"여수축 정식항구: 여수항 → 연도항 → 연도\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_12",
+      "name": "개도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R096",
+      "parent_bus": "NODE_0187",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[{\"from\": \"여수\", \"to\": \"개도\", \"mode\": \"ferry\", \"route_group\": \"둔병항로\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_13",
+      "name": "거문도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R096",
+      "parent_bus": "NODE_0187",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[{\"from\": \"여수\", \"to\": \"거문도\", \"mode\": \"ferry\"}, {\"from\": \"고흥 녹동\", \"to\": \"거문도\", \"mode\": \"ferry\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_14",
+      "name": "대경도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R096",
+      "parent_bus": "NODE_0187",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[{\"from\": \"국동\", \"to\": \"대경도\", \"mode\": \"ferry\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_15",
+      "name": "대두라도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R096",
+      "parent_bus": "NODE_0187",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[{\"from\": \"돌산 군내리\", \"to\": \"대두라\", \"mode\": \"ferry\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_16",
+      "name": "여자도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R096",
+      "parent_bus": "NODE_0187",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|LOCAL_LONG",
+      "entry_options": "[{\"from\": \"섬달천\", \"to\": \"여자도\", \"mode\": \"dosun\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_JN_17",
+      "name": "시산도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R088",
+      "parent_bus": "NODE_0167",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[{\"from\": \"거금도 오천항\", \"to\": \"시산도\", \"mode\": \"ferry\"}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_WANDO_넙도",
+      "name": "넙도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R059",
+      "parent_bus": "NODE_0192",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|LOCAL_LONG",
+      "entry_options": "[{\"mainland_main_anchor\": \"노화권\", \"land_gateway\": \"이목항\", \"sea_route\": \"이목→넙도\", \"arrival_port\": \"넙도\", \"onward_link\": \"현지이동\", \"priority\": \"PRIMARY\", \"status\": \"PASS\", \"source_url\": \"https://www.wando.go.kr/wando/sub.cs?m=356\", \"ferry_auto_add\": false}, {\"mainland_main_anchor\": \"해남권\", \"land_gateway\": \"땅끝항\", \"sea_route\": \"땅끝·횡간·산양·흑일·서넙도·넙도 계통\", \"arrival_port\": \"넙도\", \"onward_link\": \"현지이동\", \"priority\": \"ALT\", \"status\": \"PASS_ROUTE_AXIS\", \"source_url\": \"https://www.wando.go.kr/wando/sub.cs?m=355\", \"ferry_auto_add\": false}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_WANDO_대모도",
+      "name": "대모도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R059",
+      "parent_bus": "NODE_0192",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[{\"mainland_main_anchor\": \"완도 R059\", \"land_gateway\": \"완도항\", \"sea_route\": \"완도항→모동항\", \"arrival_port\": \"모동항\", \"onward_link\": \"대모도 내 현지이동\", \"priority\": \"PRIMARY\", \"status\": \"PASS\", \"source_url\": \"https://www.wando.go.kr/wando/sub.cs?m=1406\", \"ferry_auto_add\": false}, {\"mainland_main_anchor\": \"청산 선택 시\", \"land_gateway\": \"청산항\", \"sea_route\": \"청산→장도→모동\", \"arrival_port\": \"모동\", \"onward_link\": \"대모도 내 현지이동\", \"priority\": \"ALT\", \"status\": \"PASS\", \"source_url\": \"https://www.wando.go.kr/tour/sub.cs?m=197&nttId=115907&pBoardId=BBSMSTR_000000000281\", \"ferry_auto_add\": false}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "ISLAND_WANDO_서넙도",
+      "name": "서넙도",
+      "entity_type": "ISLAND_LV5_LOGICAL",
+      "parent": "R059",
+      "parent_bus": "NODE_0192",
+      "decision": "항구–도서 선박 연결 · 버스 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|LOCAL_LONG",
+      "entry_options": "[{\"mainland_main_anchor\": \"노화권\", \"land_gateway\": \"이목항\", \"sea_route\": \"이목→넙도→마안도→후장구도→서넙도\", \"arrival_port\": \"서넙도\", \"onward_link\": \"서리분교권 현지이동\", \"priority\": \"PRIMARY\", \"status\": \"PASS\", \"source_url\": \"https://www.wando.go.kr/wando/sub.cs?m=356\", \"ferry_auto_add\": false}, {\"mainland_main_anchor\": \"해남권\", \"land_gateway\": \"땅끝항\", \"sea_route\": \"땅끝·횡간·산양·흑일·서넙도·넙도 계통\", \"arrival_port\": \"서넙도\", \"onward_link\": \"서리분교권 현지이동\", \"priority\": \"ALT\", \"status\": \"PASS_ROUTE_AXIS\", \"source_url\": \"https://www.wando.go.kr/wando/sub.cs?m=355\", \"ferry_auto_add\": false}]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R034",
+      "name": "증도",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 농어촌 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "RURAL",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R036",
+      "name": "압해",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 농어촌 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "RURAL",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R037",
+      "name": "자은",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 농어촌 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "RURAL",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R038",
+      "name": "암태",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 농어촌 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "RURAL",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R039",
+      "name": "팔금",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 농어촌 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "RURAL",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R040",
+      "name": "안좌",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "이전 지정 시설 ID 복구 확인 · 현 대표 보류",
+      "legacy_reason": "PREVIOUSLY_DESIGNATED_FACILITY_HAS_NO_NODE_IN_RESTORED_MASTER",
+      "observed_c1_access": "RURAL",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R041",
+      "name": "비금",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 농어촌 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|RURAL",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R042",
+      "name": "도초",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R043",
+      "name": "장산",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|LOCAL_LONG",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R044",
+      "name": "하의",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R045",
+      "name": "신의",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|LOCAL_LONG",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R046",
+      "name": "흑산",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R047",
+      "name": "홍도",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R048",
+      "name": "만재도",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R049",
+      "name": "가거도",
+      "entity_type": "LV5",
+      "parent": "R022",
+      "parent_bus": "NODE_0177",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R060",
+      "name": "신지",
+      "entity_type": "LV5",
+      "parent": "R059",
+      "parent_bus": "NODE_0192",
+      "decision": "이전 지정 시설 ID 복구 확인 · 현 대표 보류",
+      "legacy_reason": "PREVIOUSLY_DESIGNATED_FACILITY_HAS_NO_NODE_IN_RESTORED_MASTER",
+      "observed_c1_access": "RURAL",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R062",
+      "name": "약산",
+      "entity_type": "LV5",
+      "parent": "R059",
+      "parent_bus": "NODE_0192",
+      "decision": "이전 지정 시설 ID 복구 확인 · 현 대표 보류",
+      "legacy_reason": "PREVIOUSLY_DESIGNATED_FACILITY_HAS_NO_NODE_IN_RESTORED_MASTER",
+      "observed_c1_access": "RURAL",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R063",
+      "name": "청산",
+      "entity_type": "LV5",
+      "parent": "R059",
+      "parent_bus": "NODE_0192",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R064",
+      "name": "노화",
+      "entity_type": "LV5",
+      "parent": "R059",
+      "parent_bus": "NODE_0192",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|LOCAL_LONG",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R065",
+      "name": "보길",
+      "entity_type": "LV5",
+      "parent": "R059",
+      "parent_bus": "NODE_0192",
+      "decision": "상위 대표와 농어촌 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|LOCAL_LONG|RURAL",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R066",
+      "name": "소안",
+      "entity_type": "LV5",
+      "parent": "R059",
+      "parent_bus": "NODE_0192",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY|LOCAL_LONG",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R067",
+      "name": "금일",
+      "entity_type": "LV5",
+      "parent": "R059",
+      "parent_bus": "NODE_0192",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R068",
+      "name": "생일",
+      "entity_type": "LV5",
+      "parent": "R059",
+      "parent_bus": "NODE_0192",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R069",
+      "name": "금당",
+      "entity_type": "LV5",
+      "parent": "R081",
+      "parent_bus": "NODE_0197",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    },
+    {
+      "search_id": "R070",
+      "name": "여서도",
+      "entity_type": "LV5",
+      "parent": "R059",
+      "parent_bus": "NODE_0192",
+      "decision": "상위 대표와 항구·선박 연결 · 직접 대표 미지정 유지",
+      "legacy_reason": "NO_BUS_FACILITY_IN_EXISTING_REGISTRY",
+      "observed_c1_access": "FERRY",
+      "entry_options": "[]",
+      "evidence": "representative_facilities.json; sim_master.json; local_rural_adapter.json; C1 primary"
+    }
+  ]
+}

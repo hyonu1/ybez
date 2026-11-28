@@ -1,0 +1,211 @@
+{
+  "registered_local_fares": {
+  "NODE_0167__LEDGER_PORT_FROM:PORT_440E3D40C59A": {
+    "fare": 3100,
+    "evidence": "LOCAL_68B6F47EC905"
+  },
+  "NODE_0177__ISLAND_FERRY:MOKPO_COASTAL": {
+    "fare": 1600,
+    "evidence": "LOCAL_E71C69EE3B1C"
+  },
+  "NODE_0167__LEDGER_PORT_FROM:PORT_4A2C694CAED9": {
+    "fare": 3100,
+    "evidence": "LOCAL_68B6F47EC905"
+  },
+  "NODE_0187__ISLAND_FERRY:YEOSU_PORT": {
+    "fare": 1600,
+    "evidence": "EDGE_DCB463F4AFC6D63D73"
+  }
+},
+  "reference_fares": [
+    {
+      "type": "FERRY",
+      "from": "ISLAND_FERRY:WANDO_PORT",
+      "to": "ISLAND_FERRY:MODONG",
+      "referenceValues": [
+        {
+          "label": "성인일반",
+          "amount": 4100
+        }
+      ],
+      "source_file": "port_edges_261114.csv",
+      "evidence": [
+        "PORT_BB36214E24EA"
+      ]
+    },
+    {
+      "type": "FERRY",
+      "from": "ISLAND_FERRY:MOKPO_COASTAL",
+      "to": "ISLAND_FERRY:HEUKSAN",
+      "referenceValues": [
+        {
+          "label": "성인일반",
+          "amount": 37500
+        }
+      ],
+      "source_file": "port_edges_261114.csv",
+      "evidence": [
+        "PORT_27EC6CECE4BB"
+      ]
+    },
+    {
+      "type": "FERRY",
+      "from": "ISLAND_FERRY:MOKPO_COASTAL",
+      "to": "ISLAND_FERRY:HONGDO",
+      "referenceValues": [
+        {
+          "label": "성인일반",
+          "amount": 46000
+        }
+      ],
+      "source_file": "port_edges_261114.csv",
+      "evidence": [
+        "PORT_2CE8F95D6AA7"
+      ]
+    },
+    {
+      "type": "FERRY",
+      "from": "ISLAND_FERRY:MOKPO_COASTAL",
+      "to": "ISLAND_FERRY:MANJAE",
+      "referenceValues": [
+        {
+          "label": "성인일반",
+          "amount": 60600
+        }
+      ],
+      "source_file": "port_edges_261114.csv",
+      "evidence": [
+        "PORT_2E3DA5B67AD4"
+      ]
+    },
+    {
+      "type": "FERRY",
+      "from": "ISLAND_FERRY:YEONGILMAN",
+      "to": "ISLAND_FERRY:SADONG",
+      "referenceValues": [
+        {
+          "label": "성인일반",
+          "amount": 81500
+        }
+      ],
+      "source_file": "port_edges_261114.csv",
+      "evidence": [
+        "PORT_47E0B3A6FC31"
+      ]
+    },
+    {
+      "type": "FERRY",
+      "from": "ISLAND_FERRY:GASAN",
+      "to": "ISLAND_FERRY:NAMGANG_PORT",
+      "route": "가산항→남강항",
+      "aliases": [
+        "가산항→남강항",
+        "가산항(비금)→남강항(암태)",
+        "비금 가산항→암태 남강항"
+      ],
+      "referenceValues": [
+        {
+          "label": "성인일반",
+          "amount": 6000
+        }
+      ],
+      "source_file": "port_edges_261114.csv",
+      "evidence": [
+        "PORT_6A8D27243586"
+      ],
+      "from_code": "KSA:3319_2",
+      "to_code": "KSA:3426_3"
+    },
+    {
+      "type": "FERRY",
+      "from": "ISLAND_FERRY:NAMGANG_PORT",
+      "to": "ISLAND_FERRY:GASAN",
+      "route": "남강항→가산항",
+      "aliases": [
+        "남강항→가산항",
+        "남강항(암태)→가산항(비금)",
+        "암태 남강항→비금 가산항"
+      ],
+      "referenceValues": [
+        {
+          "label": "성인일반",
+          "amount": 6000
+        }
+      ],
+      "source_file": "port_edges_261114.csv",
+      "evidence": [
+        "PORT_7A642BEFE6FF"
+      ],
+      "from_code": "KSA:3426_3",
+      "to_code": "KSA:3319_2"
+    },
+    {
+      "type": "RURAL",
+      "from": "ISLAND_FERRY:NAMGANG_STOP",
+      "to": "NODE_0177",
+      "route": "남강선착장 버스정류소→목포종합버스터미널",
+      "aliases": [
+        "남강선착장 버스정류소→목포종합버스터미널",
+        "남강항(암태)→목포",
+        "암태 남강항→목포종합버스터미널",
+        "남강항→목포종합버스터미널",
+        "남강항→목포"
+      ],
+      "referenceValues": [
+        {
+          "label": "성인일반",
+          "amount": 3000
+        },
+        {
+          "label": "신안군민",
+          "amount": 1000
+        }
+      ],
+      "source_file": "rural_edges_261114.csv",
+      "evidence": [
+        "RURAL_D92267CA4546",
+        "RURAL_D92267CA4546_RES"
+      ],
+      "from_code": "TAGO:3450105",
+      "to_code": "TAGO:3240002"
+    },
+    {
+      "type": "RURAL",
+      "from": "NODE_0177",
+      "to": "ISLAND_FERRY:NAMGANG_STOP",
+      "route": "목포종합버스터미널→남강선착장 버스정류소",
+      "aliases": [
+        "목포종합버스터미널→남강선착장 버스정류소",
+        "목포→남강항(암태)",
+        "목포종합버스터미널→암태 남강항",
+        "목포종합버스터미널→남강항",
+        "목포→남강항"
+      ],
+      "referenceValues": [
+        {
+          "label": "성인일반",
+          "amount": 3000
+        },
+        {
+          "label": "신안군민",
+          "amount": 1000
+        }
+      ],
+      "source_file": "rural_edges_261114.csv",
+      "evidence": [
+        "RURAL_D699BC2D25A3",
+        "RURAL_D699BC2D25A3_RES"
+      ],
+      "from_code": "TAGO:3240002",
+      "to_code": "TAGO:3450105"
+    }
+  ],
+  "access_destinations": {
+    "R128": {
+      "name": "양주역",
+      "facility_id": "CNODE_f9e84eedbfa7",
+      "source_file": "representative_facilities.json",
+      "source_field": "regions.R128.rail"
+    }
+  }
+}
