@@ -86,9 +86,9 @@ function buildIndexes(c){const names={},scopeOrigins=new Set();
   return{names,scopeOrigins};
 }
 async function db(){if(!DBP)DBP=Promise.all([
-  fetch("./connected_7_repair_runtime_v1.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("connected_7.json "+r.status);return r.json();}),
-  fetch("./routes.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("routes.json "+r.status);return r.json();}),
-  fetch("./transfer_cost_v1.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("transfer_cost_v1.json "+r.status);return r.json();}),
+  global.ybezStart ? global.ybezStart.json("./connected_7_repair_runtime_v1.json") : fetch("./connected_7_repair_runtime_v1.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("connected_7.json "+r.status);return r.json();}),
+  global.ybezStart ? global.ybezStart.json("./routes.json") : fetch("./routes.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("routes.json "+r.status);return r.json();}),
+  global.ybezStart ? global.ybezStart.json("./transfer_cost_v1.json") : fetch("./transfer_cost_v1.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("transfer_cost_v1.json "+r.status);return r.json();}),
   global.YBEZConnectedDirect?.prepareStoredFares?.()
 ]).then(([connected,routes,transfer,storedFares])=>{const d={connected,routes,transfer,storedFares};d.idx=buildIndexes(connected);return d;});return DBP;}
 function sidFor(d,name){for(const a of aliases(name)){if(d.idx.names[a])return d.idx.names[a];}return null;}

@@ -22,6 +22,7 @@
     let displayAliases = new Map();
 
     async function read(file) {
+        if (globalThis.ybezStart) return globalThis.ybezStart.json(base + file);
         const response = await fetch(base + file, { cache: "no-store" });
         if (!response.ok) throw new Error(file + " HTTP " + response.status);
         return response.json();

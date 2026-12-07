@@ -3,6 +3,87 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=430, maximum-scale=1.0, user-scalable=no">
+<style id="route-startup-style">
+#route-startup { display:none }
+html[data-route-startup]::before { content:""; position:fixed; inset:0; z-index:2147483645; background:#f4f9fd }
+html[data-route-startup="loading"]::after {
+    content:"로딩 중......"; position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+    z-index:2147483647; pointer-events:none; white-space:pre; color:#173a63;
+    font:600 16px/1.5 Consolas,"Malgun Gothic",monospace;
+    animation:route-loading-dots 2.4s steps(6,jump-start) infinite;
+}
+@keyframes route-loading-dots {
+    from { clip-path:inset(0 6ch 0 0) }
+    to { clip-path:inset(0 0 0 0) }
+}
+html[data-route-startup="loading"] #route-startup [role=status] { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+html[data-route-startup] #route-startup { position:fixed; inset:0; z-index:2147483646; display:grid; place-content:center; justify-items:center; gap:12px; color:#173a63; font:600 16px/1.5 system-ui,sans-serif }
+#route-startup button { padding:6px 16px; border:1px solid #173a63; border-radius:6px; color:inherit; background:white; cursor:pointer }
+</style>
+<script id="route-startup-init">
+(function () {
+    const params = new URLSearchParams(location.search);
+    if (window.innerWidth < 700 || params.has("ybez_mobile_test")) return;
+    // Fetch the same HTML as the outer page, then restore the iframe's established URL.
+    if (window.frameElement?.id === "ybez-fixed-1920-frame" && !params.has("__ybez_fixed1920")) {
+        const innerURL = new URL(location.href);
+        innerURL.searchParams.set("__ybez_fixed1920", "1");
+        history.replaceState(history.state, "", innerURL);
+        params.set("__ybez_fixed1920", "1");
+    }
+    const inner = params.get("__ybez_fixed1920") === "1";
+    if (inner && window.frameElement?.id === "ybez-fixed-1920-frame" && window.parent.ybezStart) {
+        window.ybezStart = window.parent.ybezStart;
+        return;
+    }
+    if (window !== window.top && !inner) return;
+
+    const page = document.documentElement;
+    const requests = new Map();
+    let dataReady = false, mapReady = false, failed = false;
+    page.setAttribute("data-route-startup", "loading");
+    function json(path) {
+        const url = new URL(path, document.baseURI).href;
+        if (!requests.has(url)) {
+            const promise = fetch(url, { cache:"no-cache" }).then(response => {
+                if (!response.ok) throw new Error(path + " HTTP " + response.status);
+                return response.json();
+            }).catch(error => { requests.delete(url); throw error; });
+            requests.set(url, promise);
+        }
+        return requests.get(url);
+    }
+    function showWhenReady() {
+        if (!dataReady || !mapReady || failed || !page.hasAttribute("data-route-startup")) return;
+        requestAnimationFrame(() => {
+            if (failed) return;
+            document.getElementById("ybez-fixed-1920-frame")?.removeAttribute("inert");
+            page.removeAttribute("data-route-startup");
+        });
+    }
+    function showError() {
+        failed = true;
+        page.setAttribute("data-route-startup", "error");
+        const message = document.querySelector("#route-startup [role=status]");
+        if (message) message.textContent = "노선 자료를 불러올 수 없습니다.";
+        const retry = document.querySelector("#route-startup button");
+        if (retry) retry.hidden = false;
+    }
+    window.ybezStart = {
+        json,
+        isShell: () => !inner && window === window.top,
+        dataReady() { dataReady = true; showWhenReady(); },
+        mapReady() { mapReady = true; showWhenReady(); },
+        fail: showError
+    };
+    // Start the largest authoritative files while the HTML and scripts are arriving.
+    for (const path of ["routes.json", "data/region_7/connected_7.json",
+                        "data/region_7/sim_master.json", "data/region_7/edge_7.json",
+                        "data/region_7/fix04_facility_registry.json", "connected_7_repair_runtime_v1.json"]) {
+        json(path).catch(() => {}); // The normal consumer retries and reports an actual failure.
+    }
+})();
+</script>
 <script>
 (function () {
   try {
@@ -27096,6 +27177,7 @@ html[data-ybez-ui-mode="compact"] .mobile-selection-panel > .ybez-compact-contro
 <!-- R10.4 20260822: common navy popup shell, deduction no-inner-confirm, balanced route rail, stay popover alignment -->
 
 <!-- R10.8P6D 20260824: ordered special path hierarchy / LV5-first internal / round-trip actual cost sync -->
+<div id="route-startup"><span role="status" aria-live="polite">로딩 중</span><button type="button" hidden onclick="location.reload()">다시 시도</button></div>
 <div id="root"></div>
 <style id="ybez-transfer-v2-candidate">
 /* Transfer v2 candidate: selectable repair transfer/access + latest R108 overlay. */
@@ -27129,8 +27211,8 @@ html[data-ybez-ui-mode="compact"] .mobile-selection-panel > .ybez-compact-contro
 <script src="./connected_core.js"></script>
 <!-- STEP H: 4-slot Quick allocator + recommendation/manual transport inputs -->
 <!-- STEP K: integrated UI/calculation candidate + J2 851/851 runtime -->
-<script src="./connected_runtime_patch1_r3d2c.js?v=jne26"></script>
-<script src="./connected_direct.js?v=40e"></script>
+<script src="./connected_runtime_patch1_r3d2c.js?v=start1"></script>
+<script src="./connected_direct.js?v=start1"></script>
 <!-- GPS-MAP-V2: shared existing-coordinate resolver; map points + access-distance only -->
 <script>
 const { useState, useEffect, useRef, useCallback, useMemo } = React;
@@ -27314,8 +27396,13 @@ function RouteMapBackground({ viewBox, keepTerrain = false }) {
         layer.setAttribute("pointer-events", "none");
         layer.style.visibility = "hidden";
         svg.insertBefore(layer, provinces);
-        let loaded = 0;
+        let loaded = 0, failedImages = 0;
         const images = [];
+        const notifyMapSettled = () => {
+            if (loaded + failedImages === 2 && layer.parentNode === svg && wrapper.current?.closest(".jg35-route")) {
+                window.ybezStart?.mapReady();
+            }
+        };
         for (const kind of ["sea", "land"]) {
             const image = document.createElementNS(svg.namespaceURI, "image");
             image.setAttribute("x", "1");
@@ -27323,11 +27410,18 @@ function RouteMapBackground({ viewBox, keepTerrain = false }) {
             image.setAttribute("width", "798");
             image.setAttribute("height", "758");
             image.setAttribute("preserveAspectRatio", "none");
+            if (window.ybezStart && wrapper.current.closest(".jg35-route")) {
+                image.addEventListener("error", () => {
+                    failedImages++;
+                    notifyMapSettled();
+                }, { once:true });
+            }
             image.addEventListener("load", () => {
                 if (++loaded === 2 && layer.parentNode === svg) {
                     layer.style.visibility = "visible";
                     svg.setAttribute("data-ybez-terrain-ready", season);
                 }
+                if (window.ybezStart) notifyMapSettled();
             }, { once: true });
             layer.append(image);
             images.push([image, routeMapTerrainURL(season, kind)]);
@@ -32345,12 +32439,16 @@ const App = () => {
         return out;
     };
 
+    const startupLookups = useRef([]);
+    const trackStartupLookup = promise => {
+        if (window.ybezStart) startupLookups.current.push(promise);
+    };
     /* 데이터 로드 */
     useEffect(() => {
         Promise.all([
             Promise.resolve([]),
             Promise.resolve({}),
-            fetch("./routes.json").then(r => {
+            window.ybezStart ? window.ybezStart.json("./routes.json") : fetch("./routes.json").then(r => {
                 if (!r.ok)
                     throw new Error("routes.json 실패");
                 return r.json();
@@ -32378,8 +32476,14 @@ const App = () => {
                 .catch(() => null),
             fetch("./data/fare_runtime_overrides_2R6B5.json", { cache: "no-store" })
                 .then(r => r.ok ? r.json() : null)
-                .catch(() => null)
-        ]).then(([cityData, popupData, routesData, aliasData, nodesData, areaGraphData, gwangjuOverrides, suncheonOverrides, fareOverrides]) => {
+                .catch(() => null),
+            window.ybezStart && Promise.all([
+                window.YBEZConnectedDirect.prepareStoredFares().then(stored => { ybezStoredFares = stored; }),
+                window.YBEZConnectedRuntime.getState(),
+                ybezReadAccessGeometry()
+            ])
+        ]).then(async ([cityData, popupData, routesData, aliasData, nodesData, areaGraphData, gwangjuOverrides, suncheonOverrides, fareOverrides]) => {
+            if (window.ybezStart) await Promise.all(startupLookups.current);
             setCityList(sortYbezSearchNames(ALL_SEARCH_NAMES));
             setRoutesDB(routesV2LegacyCompat(routesData));
             setAliasLinked(aliasData || {});
@@ -32404,6 +32508,23 @@ const App = () => {
             setLoaded(true);
         });
     }, []);
+    useEffect(() => {
+        if (!window.ybezStart || !loaded) return;
+        if (dataErr) { window.ybezStart.fail(); return; }
+        // Wait only for this view's images. The SVG map signals when its two layers settle.
+        let active = true;
+        const visibleImages = [...document.images].filter(image => {
+            const box = image.getBoundingClientRect();
+            return (image.currentSrc || image.getAttribute("src")) && box.width && box.height &&
+                box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth;
+        });
+        Promise.all([document.fonts?.ready, ...visibleImages.map(image => image.decode().catch(() => {}))])
+            .then(() => { if (active) window.ybezStart.dataReady(); });
+        if (document.documentElement.matches(".ybez-desktop-mini,.ybez-desktop-tablet,.ybez-desktop-compact")) {
+            window.ybezStart.mapReady();
+        }
+        return () => { active = false; };
+    }, [loaded, dataErr]);
     /* ── 마스코트 JSON 로드: 핵심 요금/권역 데이터와 분리하여 실패해도 앱은 계속 동작 ── */
     useEffect(() => {
         // 마스코트 복구 안정화: 정식 위치(data/)를 먼저 읽고, 개발/임시 배치용 루트 파일을 fallback으로 읽는다.
@@ -32426,7 +32547,7 @@ const App = () => {
             console.warn("mascot_map.json 로드 실패: 마스코트 없이 표시합니다.");
             setMascotMap(null);
         };
-        loadMascot();
+        trackStartupLookup(loadMascot());
     }, []);
     /* 스토리 모드 초기화: mascotMap 로드 후 sinan/wando/random 결정 */
     useEffect(() => {
@@ -32488,7 +32609,7 @@ const App = () => {
                 setAccessFareTable(null);
             }
         };
-        loadAccessFare();
+        trackStartupLookup(loadAccessFare());
     }, []);
     /* ── 전국 접근비용 v3 읽기 전용 로드 ──
        이 데이터는 1차 패치에서 화면 안내에만 사용한다.
@@ -32516,13 +32637,13 @@ const App = () => {
                 }
             }
         };
-        loadAccessCostNationwide();
+        trackStartupLookup(loadAccessCostNationwide());
         return () => { cancelled = true; };
     }, []);
     /* ── 패치 2R 지역역할·검증 보정표 로드 ── */
     useEffect(() => {
         let cancelled = false;
-        Promise.all([
+        const rolesLoaded = Promise.all([
             fetch("./data/ybez_region_role_index.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("ybez_region_role_index.json 실패"); return r.json(); }),
             fetch("./data/ybez_lv4_verified_fallback.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("ybez_lv4_verified_fallback.json 실패"); return r.json(); })
         ]).then(([roles, fallback]) => {
@@ -32532,14 +32653,16 @@ const App = () => {
         }).catch(e => {
             console.warn("패치 2R 역할표 로드 실패: 기존 YBEZ 계산만 계속합니다.", e);
             if (!cancelled) { setRegionRoleIndex(null); setLv4VerifiedFallback(null); }
+            if (!cancelled && window.ybezStart) window.ybezStart.fail();
         });
+        trackStartupLookup(rolesLoaded);
         return () => { cancelled = true; };
     }, []);
     /* ── 패치 2R.6A-2 양방향 노선별 보정표 로드 ──
        VERIFIED_FIX만 실제 계산에 사용하며, 파일이 없으면 기존 계산으로 안전 복귀한다. */
     useEffect(() => {
         let cancelled = false;
-        fetch("./data/ybez_bidirectional_route_corrections.json", { cache: "no-store" })
+        const directionsLoaded = fetch("./data/ybez_bidirectional_route_corrections.json", { cache: "no-store" })
             .then(r => { if (!r.ok) throw new Error("ybez_bidirectional_route_corrections.json 실패"); return r.json(); })
             .then(j => {
                 if (cancelled) return;
@@ -32550,6 +32673,7 @@ const App = () => {
                 console.warn("2R.6A-2 노선 보정표 로드 실패: 기존 계산을 그대로 사용합니다.", e);
                 if (!cancelled) setBidirectionalRouteCorrections(null);
             });
+        trackStartupLookup(directionsLoaded);
         return () => { cancelled = true; };
     }, []);
     /* ── 패치 2R6B7E 전수조사 전 마지막 캡처오류 통합 sidecar 병합 로드 ──
@@ -32557,7 +32681,7 @@ const App = () => {
        범위: 광주↔부산 메인허브 고정, 광주↔홍성 내포 공동생활권 0원. */
     useEffect(() => {
         let cancelled = false;
-        Promise.all([
+        const continuityLoaded = Promise.all([
             fetch("./data/ybez_audit_closeout_2R6B7F4.json", { cache: "no-store" }).then(r => r.ok ? r.json() : { forced_routes: [] }).catch(() => ({ forced_routes: [] })),
             fetch("./data/ybez_gyeonggi_access_policy_2R6B7F2B.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("ybez_gyeonggi_access_policy_2R6B7F2B.json 실패"); return r.json(); }),
             fetch("./data/ybez_display_hub_policy_2R6B7E.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("ybez_display_hub_policy_2R6B7E.json 실패"); return r.json(); }),
@@ -32574,6 +32698,7 @@ const App = () => {
             console.warn("2R6B7E 통합 보정표 로드 실패: 기존 계산을 그대로 사용합니다.", e);
             if (!cancelled) setRouteContinuityCorrections(null);
         });
+        trackStartupLookup(continuityLoaded);
         return () => { cancelled = true; };
     }, []);
     /* ── 노드명 추적기 ── */
@@ -51767,7 +51892,10 @@ const App = () => {
                     React.createElement("span", { className: "expense-total-amount" }, fmt(detailCost.total), React.createElement("span", { className: "expense-total-unit" }, "원"))))));
     }
 };
-ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App, null));
+function mountYbezApp() {
+    ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App, null));
+}
+if (!(window === top && window.ybezStart?.isShell())) mountYbezApp();
 
 </script>
 
@@ -59591,10 +59719,11 @@ html.ybez-fixed1920-shell body{
     var frame = document.createElement("iframe");
     frame.id = "ybez-fixed-1920-frame";
     frame.title = "YBEZ Fixed Desktop 1920";
+    if (html.hasAttribute("data-route-startup")) frame.setAttribute("inert", "");
 
     try {
       var u = new URL(window.location.href);
-      u.searchParams.set(FLAG, "1");
+      if (!window.ybezStart) u.searchParams.set(FLAG, "1");
       frame.src = u.toString();
     } catch (e) {
       var sep = window.location.href.indexOf("?") >= 0 ? "&" : "?";
@@ -59716,6 +59845,10 @@ html.ybez-fixed1920-shell body{
       restoreAttr(html, saved.htmlStyle);
       restoreAttr(body, saved.bodyStyle);
       restoreAttr(root, saved.rootStyle);
+      if (window.ybezStart?.isShell()) {
+        html.removeAttribute("data-route-startup");
+        mountYbezApp();
+      }
       delete window.__ybezFixed1920Restore;
     };
   }
