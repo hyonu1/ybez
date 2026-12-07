@@ -73,7 +73,7 @@
         const origins = new Set();
         const localBusSearchIds = new Set(db.master.route_sim_origin_scope?.lv4_origins || []);
         const localTrunkLinks = new Set();
-        for (const [pairId, record] of Object.entries(db.connected.routes)) {
+        for (const [pairId, record] of Object.entries(db.componentRoutes)) {
             const [a, b] = pairId.split("__");
             origins.add(a);
             register(record.origin, a);
@@ -151,7 +151,9 @@
             .map(([id, entity]) => [id, entity.parent_role_id]));
         // Display uses the same registry and resolved facility IDs as the loaded route.
         facilityCatalog = Object.freeze({facilities:db.facilities.facilities, nodes:db.nodes.nodes,
-            routes:db.connected.routes, display:db.display, islandRoutes:db.islands.routes, masterNodes:db.master.nodes, searchNames:names.keys.bind(names), resolveId:(id,type) => displayId(db,id,type)});
+            regionalBusRuns:legs => regionalBusRuns(db, legs),
+            regionalBusGrades:(legs, rows) => regionalBusGrades(db, legs, rows),
+            routes:db.componentRoutes, display:db.display, islandRoutes:db.islands.routes, masterNodes:db.master.nodes, searchNames:names.keys.bind(names), resolveId:(id,type) => displayId(db,id,type)});
         return { names, edges, islandPairs, origins, references, representativesBySearch,
             islandParents, localBusSearchIds, localBusRepresentatives, localTrunkLinks, countyByFacility: new Map() };
     }
@@ -162,9 +164,18 @@
                 read("connected_7.json"), read("edge_7.json"), read("island_to_island_routes.json"),
                 read("sim_master.json"), read("nodes_7.json"), read("facilities.json"),
                 read("map_coordinates.json"), read("fix04_facility_registry.json"),
-                read("air_reference.json").catch(() => null), read("edge_display.json")
-            ]).then(([connected, edges, islands, master, nodes, facilities, coordinates, registry, air, display]) => {
+                read("air_reference.json").catch(() => null), read("edge_display.json"), read("shared_fare.json"), read("fare_candidates.json")
+            ]).then(([connected, edges, islands, master, nodes, facilities, coordinates, registry, air, display, shared, fareDecisions]) => {
                 const db = { connected, edges, islands, master, nodes, facilities, coordinates, registry, air, display };
+                // An approved end-to-end choice may differ from the saved bus portion of another trip.
+                db.componentRoutes = { ...connected.routes };
+                for (const [pairId, primary] of Object.entries(connected.component_primaries || {})) {
+                    db.componentRoutes[pairId] = { ...connected.routes[pairId], primary };
+                }
+                db.fareDecisions = fareDecisions.directions;
+                db.directPairs = fareDecisions.directPairs;
+                db.pairedPrimary = fareDecisions.pairedPrimary;
+                db.sharedFareDirections = new Set(shared.directions);
                 return Object.assign(db, buildIndexes(db));
             }).catch(error => {
                 pendingData = null;
@@ -232,7 +243,7 @@
         const legs = choice?.semantic_legs || [];
         return legs.length > 0 && legs.every(leg => islandComposition
             ? islandReverseTypes.has(leg.edge_type)
-            : (leg.edge_type === "BUS" || leg.edge_type === "TRANSFER") && leg.settle_bucket === "MAIN_FARE");
+            : leg.edge_type === "EXTERNAL_ACCESS" || ((leg.edge_type === "BUS" || leg.edge_type === "TRANSFER") && leg.settle_bucket === "MAIN_FARE"));
     }
 
     const providerLabels = {
@@ -362,24 +373,97 @@
 
     function gradeChoice(leg, index) {
         const label = leg.default_option_label || leg.fare_class;
-        const family = busGradePairs.find(pair => pair.includes(label));
-        if (!family) return null;
-        const defaultGrade = label === family[0] ? "gen" : "pre";
-        const otherIndex = defaultGrade === "gen" ? 1 : 0;
-        const options = (leg.fare_options || []).filter(option => isMoney(option.amount) && option.amount > 0);
-        // Keep the saved choice and prefer its paired grade in the existing option order.
-        const other = options.find(option => option.label === family[otherIndex]) ||
-            options.find(option => busGradePairs.some(pair => option.label === pair[otherIndex]));
-        if (!other) return null;
-        const selected = { label, amount: leg.amount, providers: leg.fare_provenance?.providers };
-        const gen = defaultGrade === "gen" ? selected : other;
-        const pre = defaultGrade === "pre" ? selected : other;
+        const offers = [];
+        for (const option of leg.fare_options || []) {
+            if (!isMoney(option.amount) || !option.label) continue;
+            const id = JSON.stringify([option.label, option.amount]);
+            const same = offers.find(row => row.id === id);
+            if (same) same.providers = [...new Set([...same.providers, ...(option.providers || [])])];
+            else offers.push({ ...option, providers: [...(option.providers || [])], id });
+        }
+        if (!offers.length) return null;
+        if (leg.selection_required && !isMoney(leg.amount)) {
+            return { savedOffers: offers, defaultOffer: null, defaultGrade: null, requiresOffer: true,
+                segmentIndex: index, from: leg.from_label, to: leg.to_label, gen: 0, pre: 0,
+                sourceLabel: leg.source || "Connected" };
+        }
+        const selected = offers.find(row => row.label === label && row.amount === leg.amount)
+            || { label, amount: leg.amount, providers: leg.fare_provenance?.providers, id: null };
+        const defaultGrade = busGrade(label) === "general" ? "gen" : "pre";
+        const asGrade = row => busGrade(row.label) === "general" ? "gen" : "pre";
+        const opposite = offers.find(row => asGrade(row) !== defaultGrade);
+        const gen = defaultGrade === "gen" ? selected : opposite || selected;
+        const pre = defaultGrade === "pre" ? selected : opposite || selected;
         return {
+            savedOffers: offers, defaultOffer: selected.id,
             segmentIndex: index, from: leg.from_label, to: leg.to_label, defaultGrade,
             gen: gen.amount, pre: pre.amount, genLabel: gen.label, preLabel: pre.label,
             genProviders: fareProviders(gen.providers), preProviders: fareProviders(pre.providers),
             sourceLabel: leg.source || "Connected"
         };
+    }
+
+
+    // Use the connected leg's saved price for its own grade. Other grades use
+    // the highest-ranked provider that published a price for that grade.
+    function regionalGradeFare(leg, seg, grade) {
+        const offers = (seg?.savedOffers || []).filter(row => busGrade(row.label) === grade);
+        const savedGrade = busGrade(leg.fareClass) || busGrade(seg?.defaultGrade === "gen" ? seg.genLabel : seg?.preLabel);
+        const key = grade === "general" ? "gen" : "pre";
+        if (grade === savedGrade && isMoney(leg.fare)) {
+            const matching = offers.find(row => row.amount === leg.fare && row.id === seg.defaultOffer)
+                || offers.find(row => row.amount === leg.fare);
+            return { amount:leg.fare, value:matching?.id || key };
+        }
+        if (!offers.length) return null;
+        let candidates = offers;
+        for (const source of ["kobus", "bustago", "tmoney"]) {
+            const published = offers.filter(row => row.providers?.includes(source));
+            if (published.length) { candidates = published; break; }
+        }
+        const prices = new Set(candidates.map(row => row.amount));
+        if (prices.size > 1) return { amount:null };
+        return { amount:candidates[0].amount, value:candidates[0].id };
+    }
+
+    function regionalBusRuns(db, legs) {
+        const local = id => {
+            const area = county(db, id)?.split("|")[0];
+            return area === "전남" || area === "광주";
+        };
+        const isBus = leg => leg.edge_type === "BUS"
+            && local(leg.connected_from_node_id) && local(leg.connected_to_node_id);
+        const groups = [];
+        for (let start = 0; start < legs.length;) {
+            if (!isBus(legs[start])) { start++; continue; }
+            let end = start + 1;
+            while (end < legs.length && isBus(legs[end])) end++;
+            if (end - start >= 2) groups.push({ start, end, from:legs[start].terminalFrom, to:legs[end - 1].terminalTo });
+            start = end;
+        }
+        return groups;
+    }
+
+    function regionalBusGrades(db, legs, gradeRows) {
+        const rows = new Map(gradeRows.map((seg, idx) => [seg.segmentIndex, {seg, idx}]));
+        return regionalBusRuns(db, legs).map(group => {
+            const { start, end } = group;
+            const members = legs.slice(start, end).map((leg, i) => {
+                const row = rows.get(start + i);
+                const general = regionalGradeFare(leg, row?.seg, "general");
+                const deluxe = regionalGradeFare(leg, row?.seg, "deluxe") || general;
+                return { row, general, deluxe };
+            });
+            const choices = [];
+            for (const grade of ["general", "deluxe"]) {
+                if (!members.every(member => isMoney(member[grade]?.amount))) continue;
+                const total = members.reduce((sum, member) => sum + member[grade].amount, 0);
+                const selections = members.filter(m => m.row).map(m => ({...m.row, ...m[grade]}));
+                choices.push({ grade, total, selections });
+            }
+            const selectable = choices.length === 2 && choices[0].total !== choices[1].total;
+            return { ...group, choices, selectable };
+        });
     }
 
     function countedLeg(leg, seen) {
@@ -494,7 +578,7 @@
         ["완도", "군외", "신지", "고금", "약산"]
     ];
 
-    function localAccessControl(db, leg, origin, destination) {
+    function localAccessControl(db, leg, origin, destination, pairedAccess) {
         if (!["UNCLASSIFIED_ACCESS", "LOCAL_LONG", "RURAL"].includes(leg.edge_type)) return null;
         if (leg.edge_type === "RURAL" && leg.savedReferenceFare === 0 && leg.freeWandoRural)
             return { mode: "none" };
@@ -502,7 +586,9 @@
         const end = leg.connected_to_node_id;
         const admin = id => db.nodes.nodes[db.facilities.facilities[id]?.node_id];
         const left = admin(start), right = admin(end);
-        const price = db.display.registered_local_fares?.[key(start, end)]?.fare;
+        const registered = db.display.registered_local_fares;
+        const price = registered?.[key(start, end)]?.fare
+            ?? (pairedAccess?.has([start, end].sort().join("__")) ? registered?.[key(end, start)]?.fare : null);
         const sameCounty = left?.municipality && right?.municipality
             ? left.municipality === right.municipality && countyKey(left.province, left.municipality) === countyKey(right.province, right.municipality)
             : county(db, start) && county(db, start) === county(db, end);
@@ -518,22 +604,93 @@
         return leg.edge_type === "RURAL" ? null : { mode: "box", fare };
     }
 
-    function materialize(db, choice, origin, destination, reverse, recordKey, grade, alternates, parts) {
+    // Product references are restricted to the approved search pairs' PRIMARY.
+    const primaryInputs = new WeakMap();
+    function oriented(entry) {
+        return entry.backward ? reverseLeg(entry.original) : entry.original;
+    }
+
+    function applyDirectProducts(db, ordered, patches, grade) {
+        const output = ordered.slice();
+        for (const p of [...patches].reverse()) {
+            if (!p.code) continue;
+            const first = oriented(ordered[p.start]), last = oriented(ordered[p.end]);
+            const from = p.fromId || first.from_node_id, to = p.toId || last.to_node_id;
+            if ([from, to].sort().join("__") !== p.code) continue;
+            if (p.expected && !p.expected.every(([mode, a, b], offset) => { const x = ordered[p.start + offset]; if (!x) return false; const leg = oriented(x); return leg.edge_type === mode && leg.from_node_id === a && leg.to_node_id === b; })) continue;
+            const offers = db.directPairs.products[p.code];
+            if (!offers?.length) continue;
+            if (!p.shortcut) {
+                const row = ordered[p.start];
+                output[p.start] = { ...row, original: { ...row.original, fare_options: offers } };
+                continue;
+            }
+            const asGrade = opt => busGrade(opt.label) === "general" ? "gen" : "pre";
+            const chosen = offers.filter(opt => asGrade(opt) === grade);
+            const choices = chosen.length ? chosen : offers;
+            const saved = db.directPairs.defaults[p.code];
+            const selected = offers.find(opt => saved && opt.label === saved[0] && opt.amount === saved[1])
+                || (choices.length === 1 ? choices[0] : null);
+            const label = id => db.facilities.facilities[id]?.name || db.master.nodes[id]?.display_name || id;
+            const evidence = selected || {};
+            const leg = { leg_id: p.code, leg_role: "MAINLINE", edge_type: "BUS", settle_bucket: "MAIN_FARE",
+                transport_mode: "INTERCITY_BUS", fare_rule: "FIXED", amount_role: "OBSERVED_BUS_FARE",
+                amount_basis: "ONEWAY", autosum_allowed: true, display_mode: "NORMAL",
+                from_node_id: from, to_node_id: to,
+                from_label: p.fromLabel || (first.from_node_id === from ? first.from_label : label(from)),
+                to_label: p.toLabel || (last.to_node_id === to ? last.to_label : label(to)),
+                from_search_id: first.from_search_id, to_search_id: last.to_search_id,
+                route_ref: from + ">" + to, source: "FARECOLLECTOR_OCT2026_OBSERVED_ADULT",
+                direct_first: true, amount: selected?.amount ?? null, fare_class: selected?.label ?? null,
+                default_option_label: selected?.label ?? null, fare_options: offers,
+                selection_required: !selected, fare_provenance: { providers: evidence.providers || [],
+                    source_evidence_ids: evidence.source_evidence_ids || [],
+                    service_dates: evidence.service_dates || [] } };
+            output.splice(p.start, p.end - p.start + 1, { original: leg, backward: false });
+        }
+        return output;
+    }
+    function materialize(db, choice, origin, destination, reverse, recordKey, grade, alternates, parts, patches) {
+        const scope = db.directPairs?.directions[key(db.names.get(origin), db.names.get(destination))];
+        const originalArgs = scope && !patches ? [db, choice, origin, destination, reverse, recordKey, grade, alternates, parts, scope] : null;
+        const pairedAccess = patches && new Set(patches.filter(p => p.local).map(p => p.local));
         const savedLegs = choice.semantic_legs || [];
-        const ordered = parts
+        let ordered = parts
             ? parts.flatMap(part => (part.reverse ? [...part.choice.semantic_legs].reverse() : part.choice.semantic_legs)
                 .map(original => ({ original, backward: part.reverse })))
             : (reverse ? [...savedLegs].reverse() : savedLegs).map(original => ({ original, backward: reverse }));
+        if (patches) {
+            ordered = applyDirectProducts(db, ordered, patches, grade);
+            if (patches.some(p => p.shortcut)) {
+                const rows = ordered.map(oriented);
+                choice = { ...choice, node_path: [rows[0].from_node_id, ...rows.map(s => s.to_node_id)],
+                    final_path: [rows[0].from_label, ...rows.map(s => s.to_label)] };
+                reverse = false;
+                parts = null;
+            }
+        }
         const seen = new Set();
         const gradeChoiceSegments = [];
         const areaSegments = ordered.map(({ original, backward }, index) => {
             const leg = backward ? reverseLeg(original) : original;
             const counted = countedLeg(leg, seen);
-            const pair = counted ? gradeChoice(leg, index) : null;
+            const pair = counted || leg.selection_required ? gradeChoice(leg, index) : null;
             if (pair) gradeChoiceSegments.push(pair);
             if (parts && backward) return reverseDisplaySegment(toSegment(db, original, original, true, counted));
             return toSegment(db, leg, original, backward, counted);
         });
+        if (db.sharedFareDirections.has(key(db.names.get(origin), db.names.get(destination)))) {
+            for (let i = 1; i < areaSegments.length; i++) {
+                const pair = [areaSegments[i - 1], areaSegments[i]];
+                const bus = pair.find(leg => leg.edge_type === "BUS" && leg.fare_counted);
+                const access = pair.find(leg => leg.edge_type === "LOCAL_LONG" && !leg.fare_counted);
+                if (bus && access && bus.fare > 0 && bus.fare === access.savedReferenceFare
+                    && bus.connected_from_node_id === access.connected_to_node_id
+                    && bus.connected_to_node_id === access.connected_from_node_id) {
+                    bus.sharedAccessFare = access.sharedAccessFare = true;
+                }
+            }
+        }
         const charged = areaSegments.filter(segment => segment.fare_counted);
         const oneWayFare = charged.length ? charged.reduce((sum, segment) => sum + segment.fare, 0) : null;
         const firstPair = gradeChoiceSegments[0];
@@ -562,7 +719,7 @@
             db.master.search_entities[db.names.get(name)]?.geo_macro === "전남광주");
         if (localQuery) {
             for (const leg of areaSegments) {
-                const control = localAccessControl(db, leg, origin, destination);
+                const control = localAccessControl(db, leg, origin, destination, pairedAccess);
                 if (control) leg.localAccessControl = control;
             }
         }
@@ -602,12 +759,12 @@
         const missingMapNodes = [...new Set(mapSegments.flatMap(segment => [
             !segment.fromCoordinate && segment.from_node_id, !segment.toCoordinate && segment.to_node_id
         ]).filter(Boolean))];
-        return {
+        const result = {
             routeLabel: terminal, mainRouteLabel: terminal, displayRouteLabel: displayedTerminal,
             terminalRouteLabel: terminal, dr: terminal, origin, dest: destination,
             placeNames, placeRouteLabel: placeNames.join("-"), mapSegments, combinedFare,
             userOrigin: origin, userDest: destination, via: null, areaRoute: true,
-            cost: oneWayFare, gen: oneWayFare, pre: null, partialRoute: false,
+            cost: gradeChoiceSegments.some(seg => seg.requiresOffer) ? null : oneWayFare, gen: oneWayFare, pre: null, partialRoute: false,
             needsManualFare: oneWayFare === null,
             manualFareLabel: oneWayFare === null ? (areaSegments.some(seg => seg.referenceFare !== null) ? "참고 운임" : "실비 입력") : null,
             gradeSelectable: !!gradeSegmentOverride, gradeSegmentOverride, runtimeFareOverride: null,
@@ -616,7 +773,7 @@
             fare_components: { main, transfer: [], access: [], port_access: [] },
             ybezAccessPlan: null, ybezAccessPlans: [], islandLegs: [],
             connectedChoice: "PRIMARY", connectedAlternates: alternates,
-            __ybezConnectedDirect: { key: recordKey, reverse, missingMapNodes, ...(parts ? {
+            __ybezConnectedDirect: { key: recordKey, reverse, missingMapNodes, directFirst: ordered.some(({original}) => original.direct_first), ...(parts ? {
                 composition: parts.map(part => ({ key: part.key, reverse: part.reverse }))
             } : {}) },
             __connectedRuntime: {
@@ -625,6 +782,8 @@
                 choice: "PRIMARY", alternateCount: alternates.length
             }
         };
+        if (originalArgs) primaryInputs.set(result, originalArgs);
+        return result;
     }
 
     function islandResult(db, route, origin, destination, recordKey, grade) {
@@ -645,13 +804,13 @@
 
     function storedPart(db, from, to, allowReverse) {
         const forward = key(from, to);
-        const exact = db.connected.routes[forward];
+        const exact = db.componentRoutes[forward];
         if (exact) return exact.status === "APPROVED" && exact.primary
             ? { key: forward, choice: exact.primary, reverse: false, alternates: exact.alternates }
             : null;
 
         const backward = key(to, from);
-        const opposite = db.connected.routes[backward];
+        const opposite = db.componentRoutes[backward];
         return allowReverse && opposite?.status === "APPROVED" && reverseIsSupported(opposite.primary, true)
             ? { key: backward, choice: opposite.primary, reverse: true, alternates: opposite.alternates }
             : null;
@@ -688,7 +847,33 @@
         return result;
     }
 
+    // Joining two saved island spokes at the same port needs no trip back to the mainland terminal.
+    function sharedPortTransfer(parts) {
+        if (parts.length !== 2 || !parts[0].reverse || parts[1].reverse) return parts;
+        const [a, b] = parts.map(part => part.choice);
+        const eligible = (choice, i) => {
+            const leg = choice.semantic_legs[i];
+            return leg && ["RURAL", "UNCLASSIFIED_ACCESS", "FERRY"].includes(leg.edge_type)
+                && leg.autosum_allowed === false && leg.fare_rule === "USER_INPUT"
+                && leg.from_node_id && leg.to_node_id && choice.node_path[i] === leg.from_node_id
+                && choice.node_path[i + 1] === leg.to_node_id && choice.node_path.length === choice.final_path.length;
+        };
+        let common = 0;
+        while (eligible(a, common) && eligible(b, common)) {
+            const left = a.semantic_legs[common], right = b.semantic_legs[common];
+            if (left.edge_type !== right.edge_type || left.from_node_id !== right.from_node_id
+                || left.to_node_id !== right.to_node_id) break;
+            common++;
+        }
+        if (!common || [a, b].every(choice => choice.semantic_legs.length === common)) return parts;
+        return parts.map(part => ({ ...part, choice: { ...part.choice,
+            node_path: part.choice.node_path.slice(common), final_path: part.choice.final_path.slice(common),
+            semantic_legs: part.choice.semantic_legs.slice(common)
+        } }));
+    }
+
     function materializeComposition(db, parts, origin, destination, recordKey, grade, alternates = []) {
+        parts = sharedPortTransfer(parts);
         const choice = {
             route_key: recordKey + "|" + parts.map(p => (p.reverse ? "-" : "+") + p.choice.route_key).join("|"),
             node_path: joinPaths(parts, "node_path"),
@@ -740,6 +925,7 @@
         if (issues.length) return unsupported("facility_discontinuity", issues);
 
         const alternates = [];
+        const openAlternates = [];
         const rejectedAlternates = [];
         // Keep the saved island connections while checking each saved main-route alternative.
         for (const choice of trunk?.alternates || []) {
@@ -755,6 +941,9 @@
                 continue;
             }
             const alt = materializeComposition(db, alternateParts, origin, destination, recordKey, grade);
+            alt.connectedChoice = "ALT";
+            alt.__connectedRuntime.choice = "ALT";
+            openAlternates.push(alt);
             alternates.push({ choice: "ALT", routeKey: alt.__connectedRuntime.routeKey,
                 nodePath: alt.__connectedRuntime.nodePath, routeLabel: alt.routeLabel,
                 terminalRouteLabel: alt.terminalRouteLabel, fare: alt.cost,
@@ -763,13 +952,14 @@
         }
         const result = materializeComposition(db, parts, origin, destination, recordKey, grade, alternates);
         result.__ybezConnectedDirect.rejectedAlternates = rejectedAlternates;
+        if (openAlternates.length) return { status: "connected", key: recordKey, result, savedAlternates: openAlternates };
         return { status: "connected", key: recordKey, result };
     }
 
     const localSourceOrder = ["KOB", "BSTG", "TMN"];
     const localSourceAliases = { KOBUS: "KOB", "코버스": "KOB", BUSTAGO: "BSTG", "버스타고": "BSTG",
         TMONEY: "TMN", "티머니": "TMN" };
-    const localFixedFarePairs = new Set(["R020__R084", "R027__R020", "R081__R020"]);
+
 
     function localSources(rawSources) {
         const unique = [...new Set(rawSources.map(source => localSourceAliases[source.toUpperCase()] ?? source))];
@@ -803,29 +993,9 @@
         });
     }
 
-    function localDirectEdge(db, segments) {
-        const from = segments[0].connected_from_node_id;
-        const to = segments.at(-1).connected_to_node_id;
-        const directed = db.edges.get(key(from, to)) || [];
-        const options = directed.filter(edge => edge.type === "BUS").flatMap(edge =>
-            (edge.fare_options || [edge]).filter(option => busGrade(option.grade) && isMoney(option.fare))
-                .map(option => ({ ...option, edgeId: edge.edge_id })));
-        if (!options.length) return null;
-        const first = options[0];
-        const general = options.find(option => busGrade(option.grade) === "general");
-        const deluxe = options.find(option => busGrade(option.grade) === "deluxe");
-        const amountByGrade = { general: general?.fare, deluxe: deluxe?.fare };
-        if (options.some(option => option.fare !== amountByGrade[busGrade(option.grade)])) return null;
-        const matching = chosen => chosen ? options.filter(option =>
-            option.grade === chosen.grade && option.fare === chosen.fare) : [];
-        const providers = chosen => matching(chosen).map(option => option.provider).filter(Boolean);
-        return { fare: first.fare, label: first.grade, sources: providers(first),
-            general: general?.fare ?? null, deluxe: deluxe?.fare ?? null,
-            generalSources: providers(general), deluxeSources: providers(deluxe),
-            edgeIds: [...new Set([...matching(general), ...matching(deluxe)].map(option => option.edgeId))] };
-    }
-
-    function localBusDisplay(db, from, to, record, primary, reverse, recordKey, grade) {
+    function localBusDisplay(db, from, to, record, primary, reverse) {
+        // Use the selected facility chain for the title, terminal rows and map.
+        if (record.primary?.path_authority === "HUNTER_DIRECT_FIRST") return null;
         if (!db.localBusSearchIds.has(from) || !db.localBusSearchIds.has(to)) return null;
         const representativeFrom = db.localBusRepresentatives.get(from);
         const representativeTo = db.localBusRepresentatives.get(to);
@@ -836,21 +1006,12 @@
             const { from_node_id: start, to_node_id: end } = choice.semantic_legs[0];
             return reverse ? matchesRepresentatives(end, start) : matchesRepresentatives(start, end);
         };
-        const usePrimary = isRepresentativeDirect(record.primary);
-        const alternate = !reverse || usePrimary ? null : (record.alternates || []).find(choice =>
-            isRepresentativeDirect(choice) && (!reverse || reverseIsSupported(choice)));
-        const view = alternate ? materialize(db, alternate, primary.origin, primary.dest, reverse,
-            recordKey, grade, []) : primary;
-        const segments = view.areaSegments;
-        const sameEndsQualify = matchesRepresentatives(primary.areaSegments[0]?.connected_from_node_id,
-            primary.areaSegments.at(-1)?.connected_to_node_id);
-        const edge = reverse && !usePrimary && !alternate && sameEndsQualify ? localDirectEdge(db, primary.areaSegments) : null;
-        const direct = Boolean(usePrimary || alternate || edge);
+        const direct = isRepresentativeDirect(record.primary);
         if (!direct && isSingleBusChoice(record.primary)) return null;
-        const parts = edge ? [edge] : localBusParts(view);
-        const fixedFare = localFixedFarePairs.has(key(from, to));
-        const hasGeneral = !fixedFare && parts.every(part => isMoney(part.general));
-        const hasDeluxe = !fixedFare && (direct || hasGeneral) && parts.some(part => isMoney(part.deluxe));
+        const segments = primary.areaSegments;
+        const parts = localBusParts(primary);
+        const hasGeneral = parts.every(part => isMoney(part.general));
+        const hasDeluxe = (direct || hasGeneral) && parts.some(part => isMoney(part.deluxe));
         const general = hasGeneral ? parts.reduce((sum, part) => sum + part.general, 0) : null;
         const deluxe = hasDeluxe ? parts.reduce((sum, part) => sum + (part.deluxe ?? part.general), 0) : null;
         const generalRaw = hasGeneral ? parts.flatMap(part => part.generalSources) : [];
@@ -864,20 +1025,40 @@
             fromCoordinate: first.fromCoordinate && { ...first.fromCoordinate, name: origin },
             toCoordinate: last.toCoordinate && { ...last.toCoordinate, name: destination } }];
         return { kind: direct ? "direct" : "combo",
-            basis: usePrimary ? "primary" : alternate ? "alternate" : edge ? "edge" : "combo",
+            basis: direct ? "primary" : "combo",
             origin, destination, label: origin + " → " + destination,
             terminalFromId: representativeFrom ?? first.connected_from_node_id,
             terminalToId: representativeTo ?? last.connected_to_node_id,
             terminalFrom: db.facilities.facilities[representativeFrom ?? first.connected_from_node_id]?.name ?? "",
             terminalTo: db.facilities.facilities[representativeTo ?? last.connected_to_node_id]?.name ?? "",
-            fare: edge?.fare ?? view.cost, general, deluxe, fareLabel: direct ? parts[0]?.label : null,
+            fare: primary.cost, general, deluxe, fareLabel: direct ? parts[0]?.label : null,
             sources: localSources(rawSources), rawSources,
             generalSources: localSources(generalRaw), deluxeSources: localSources(deluxeRaw),
-            routeKey: edge ? null : view.__connectedRuntime.routeKey, edgeIds: edge?.edgeIds || [],
+            routeKey: primary.__connectedRuntime.routeKey, edgeIds: [],
             previousRouteKey: primary.__connectedRuntime.routeKey, previousFare: primary.cost,
-            distanceKm: direct && !edge ? first.distanceKm : null,
-            fixedFare, overridesPrimary: Boolean(alternate || edge), mapSegments };
+            distanceKm: direct ? first.distanceKm : null,
+            fixedFare: false, overridesPrimary: false, mapSegments };
     }
+    // Display only. Keep each direction's saved default and alternate routes.
+    function withOppositeBusOffers(record, opposite) {
+        const choice = record.primary;
+        const legs = choice.semantic_legs;
+        const other = opposite?.primary?.semantic_legs;
+        if (legs?.length !== 1 || other?.length !== 1) return record;
+        const [leg] = legs;
+        const [back] = other;
+        if (leg.edge_type !== "BUS" || back.edge_type !== "BUS"
+            || leg.from_node_id !== back.to_node_id || leg.to_node_id !== back.from_node_id) return record;
+        const offers = [...(leg.fare_options || [])];
+        const evidence = new Set(offers.flatMap(o => o.source_evidence_ids || []));
+        for (const offer of back.fare_options || []) {
+            if (!offer.source_evidence_ids?.some(id => !evidence.has(id))) continue;
+            offers.push({ ...offer, reverseReference: true });
+            for (const id of offer.source_evidence_ids) evidence.add(id);
+        }
+        return { ...record, primary: { ...choice, semantic_legs: [{ ...leg, fare_options: offers }] } };
+    }
+
     function savedAlternate(db, choice, origin, destination, recordKey, grade) {
         const view = materialize(db, choice, origin, destination, false, recordKey, grade, []);
         view.connectedChoice = "ALT";
@@ -885,7 +1066,166 @@
         return view;
     }
 
-    async function resolve({ origin, destination, canonicalOrigin, canonicalDestination, gradePreference }) {
+    function reversePrimary(view, previous, origin, destination) {
+        const reverseLabel = value => value?.split(" → ").reverse().join(" → ");
+        const reverseSegment = leg => ({
+            ...reverseDisplaySegment(leg), fromPlace: leg.toPlace, toPlace: leg.fromPlace,
+            referenceReverse: !leg.referenceReverse,
+            ...(leg.displayRoute ? { displayRoute: reverseLabel(leg.displayRoute) } : {})
+        });
+        const reverseSegments = legs => legs.slice().reverse().map(reverseSegment);
+        const areaSegments = reverseSegments(view.areaSegments);
+        const length = areaSegments.length;
+        const places = view.placeNames.slice().reverse();
+        const result = {
+            ...view, origin, dest: destination, userOrigin: origin, userDest: destination,
+            routeLabel: reverseLabel(view.routeLabel), mainRouteLabel: reverseLabel(view.mainRouteLabel),
+            terminalRouteLabel: reverseLabel(view.terminalRouteLabel), displayRouteLabel: reverseLabel(view.displayRouteLabel),
+            dr: reverseLabel(view.dr), placeNames: places, placeRouteLabel: places.join("-"),
+            areaSegments, mapSegments: reverseSegments(view.mapSegments),
+            fare_components: { ...view.fare_components, main: reverseSegments(view.fare_components.main) },
+            connectedAlternates: previous.connectedAlternates,
+            __connectedRuntime: { ...view.__connectedRuntime, origin, destination,
+                nodePath: view.__connectedRuntime.nodePath.slice().reverse(),
+                routeKey: view.__connectedRuntime.routeKey + "|reverse",
+                alternateCount: previous.connectedAlternates.length },
+            __ybezConnectedDirect: { ...view.__ybezConnectedDirect, reverse: !view.__ybezConnectedDirect.reverse }
+        };
+        if (view.__ybezConnectedDirect.composition) {
+            result.__ybezConnectedDirect.composition = view.__ybezConnectedDirect.composition.slice().reverse()
+                .map(part => ({ ...part, reverse: !part.reverse }));
+        }
+        if (view.gradeSegmentOverride) {
+            const original = view.gradeSegmentOverride;
+            const grades = original.gradeChoiceSegments.slice().reverse().map(grade => ({
+                ...grade, segmentIndex: length - 1 - grade.segmentIndex, from: grade.to, to: grade.from
+            }));
+            const first = grades[0];
+            result.gradeSegmentOverride = { ...original, ...first, gen: original.gen, pre: original.pre,
+                segmentGen: first.gen, segmentPre: first.pre, areaPairKey: key(origin, destination),
+                gradeChoiceSegments: grades };
+        }
+        if (view.gradeChoiceRoute) result.gradeChoiceRoute = reverseLabel(view.gradeChoiceRoute);
+        if (view.localTrunkDisplays) {
+            result.localTrunkDisplays = view.localTrunkDisplays.slice().reverse().map(trunk => ({
+                start: length - trunk.end, end: length - trunk.start, route: reverseLabel(trunk.route)
+            }));
+        }
+        if (view.localBusDisplay) {
+            const local = view.localBusDisplay;
+            result.localBusDisplay = { ...local, origin, destination, label: reverseLabel(local.label),
+                terminalFrom: local.terminalTo, terminalTo: local.terminalFrom,
+                terminalFromId: local.terminalToId, terminalToId: local.terminalFromId,
+                routeKey: result.__connectedRuntime.routeKey, mapSegments: reverseSegments(local.mapSegments) };
+        }
+        return result;
+    }
+
+    // Use the resolved Mokpo route in the requested direction, including its chosen fares and alternatives.
+    function withOfficeAccess(view, access, leaving, input, routeId) {
+        const spoke = access.areaSegments[0];
+        const port = leaving ? spoke.terminalFrom : spoke.terminalTo;
+        const portId = leaving ? spoke.connected_from_node_id : spoke.connected_to_node_id;
+        const atOffice = label => facilityName(label) === facilityName(port);
+        const endLeg = leaving ? view.areaSegments[0] : view.areaSegments.at(-1);
+        const endpoint = leaving ? endLeg?.terminalFrom : endLeg?.terminalTo;
+        const addAccess = !atOffice(endpoint);
+        const withEnd = (items, extra) => leaving ? [extra, ...items] : [...items, extra];
+        const joinLegs = (items, extra) => addAccess ? withEnd(items, extra) : items.slice();
+        const title = value => {
+            const names = String(value || "").split(/\s*→\s*/).filter(Boolean);
+            return atOffice(leaving ? names[0] : names.at(-1)) ? value : withEnd(names, port).join(" → ");
+        };
+        const areaSegments = joinLegs(view.areaSegments, spoke);
+        const mapSegments = joinLegs(view.mapSegments, access.mapSegments[0]);
+        const placeNames = areaSegments.length ? [areaSegments[0].fromPlace, ...areaSegments.map(s => s.toPlace)]
+            .filter((value, i, values) => value && value !== values[i-1]) : view.placeNames;
+        const { origin, destination } = input;
+        const old = view.__connectedRuntime;
+        const nodePath = [...old.nodePath];
+        const nodes = addAccess ? withEnd(nodePath, portId) : nodePath;
+        const routeKey = routeId + "|" + old.routeKey;
+        const offset = leaving ? Number(addAccess) : 0;
+        const result = { ...view, origin, dest:destination, userOrigin:origin, userDest:destination,
+            routeLabel:title(view.routeLabel), terminalRouteLabel:title(view.terminalRouteLabel),
+            displayRouteLabel:title(view.displayRouteLabel), mainRouteLabel:title(view.mainRouteLabel), dr:title(view.dr),
+            areaSegments, mapSegments, placeNames, placeRouteLabel:placeNames.join("-"),
+            __ybezConnectedDirect:{...view.__ybezConnectedDirect,key:routeId,parentAccess:true},
+            __connectedRuntime:{ ...old, origin, destination, routeKey, nodePath:nodes } };
+        if (view.gradeSegmentOverride) {
+            const pair = view.gradeSegmentOverride;
+            result.gradeSegmentOverride = { ...pair, areaPairKey:routeId, segmentIndex:pair.segmentIndex + offset,
+                gradeChoiceSegments:pair.gradeChoiceSegments.map(s => ({...s,segmentIndex:s.segmentIndex + offset})) };
+        }
+        if (view.localTrunkDisplays) result.localTrunkDisplays = view.localTrunkDisplays.map(trunk =>
+            ({...trunk,start:trunk.start + offset,end:trunk.end + offset}));
+        if (view.localBusDisplay) result.localBusDisplay = { ...view.localBusDisplay, origin, destination,
+            label:title(view.localBusDisplay.label), routeKey, mapSegments:joinLegs(view.localBusDisplay.mapSegments,access.mapSegments[0]) };
+        return result;
+    }
+
+    async function resolve(input) {
+        const db = await load();
+        const from = db.names.get(input.origin) || db.names.get(input.canonicalOrigin);
+        const to = db.names.get(input.destination) || db.names.get(input.canonicalDestination);
+        const officeId = "R032";
+        if (from !== to && (from === officeId || to === officeId)) {
+            const endpoints = db.connected.routes[key(from, to)]?.endpoints;
+            if (endpoints && endpoints[0]?.search_id === from && endpoints[1]?.search_id === to)
+                return resolvedPrimary(input);
+            const leaving = from === officeId;
+            const parent = db.master.search_entities[officeId].parent_role_id;
+            const other = leaving ? to : from;
+            const spoke = storedPart(db, parent, officeId, false);
+            const parentName = db.master.search_entities[parent].label;
+            if (spoke && other) {
+                const routeId = key(from, to);
+                const access = materialize(db, spoke.choice, input.origin, input.destination, leaving,
+                    spoke.key, input.gradePreference, []);
+                if (other === parent) return {status:"connected", key:routeId, result:access};
+                const parentInput = leaving ? { ...input, origin:parentName, canonicalOrigin:parentName }
+                    : { ...input, destination:parentName, canonicalDestination:parentName };
+                const trunk = await resolve(parentInput);
+                if (trunk.result) {
+                    const extend = view => withOfficeAccess(view, access, leaving, input, routeId);
+                    const result = extend(trunk.result);
+                    const savedAlternates = (trunk.savedAlternates || []).map(extend);
+                    result.connectedAlternates = result.connectedAlternates.map((item, i) => {
+                        const alt = savedAlternates[i];
+                        return alt ? { ...item, routeKey:alt.__connectedRuntime.routeKey, nodePath:alt.__connectedRuntime.nodePath,
+                            routeLabel:alt.routeLabel, terminalRouteLabel:alt.terminalRouteLabel, areaSegments:alt.areaSegments } : item;
+                    });
+                    return { ...trunk, key:routeId, result, savedAlternates };
+                }
+            }
+        }
+        const decision = await resolvedPrimary(input);
+        if (db.pairedPrimary?.[key(from, to)] !== key(to, from) || !decision.result) return decision;
+        const source = await resolvedPrimary({ ...input,
+            origin: input.destination, destination: input.origin,
+            canonicalOrigin: input.canonicalDestination, canonicalDestination: input.canonicalOrigin });
+        if (!source.result) return decision;
+        return { ...decision, result: reversePrimary(source.result, decision.result, input.origin, input.destination) };
+    }
+
+    async function resolvedPrimary(input) {
+        const decision = await resolveStored(input);
+        const args = primaryInputs.get(decision.result);
+        if (!args) return decision;
+        const [db, choice, origin, destination, reverse, recordKey, grade, alternates, parts, patches] = args;
+        const result = materialize(db, choice, origin, destination, reverse, recordKey, grade, alternates, parts, patches);
+        if (decision.result.gradeChoiceRoute) result.gradeChoiceRoute = decision.result.gradeChoiceRoute;
+        const changedPath = patches.some(p => p.shortcut);
+        if (!changedPath && decision.result.localTrunkDisplays) result.localTrunkDisplays = decision.result.localTrunkDisplays;
+        if (decision.result.localBusDisplay && !changedPath) {
+            const from = db.names.get(origin), to = db.names.get(destination);
+            const display = localBusDisplay(db, from, to, { primary: choice }, result, reverse);
+            if (display) result.localBusDisplay = display;
+        }
+        return { ...decision, result };
+    }
+
+    async function resolveStored({ origin, destination, canonicalOrigin, canonicalDestination, gradePreference }) {
         const db = await load();
         const from = db.names.get(origin) || db.names.get(canonicalOrigin);
         const to = db.names.get(destination) || db.names.get(canonicalDestination);
@@ -893,8 +1233,7 @@
         const toParent = db.islandParents.get(to);
         const keepExisting = [from, to].some(id => id === "R069"
             || Object.hasOwn(db.islands.search_entities, id)
-            || db.master.search_entities[id]?.parent_role_id === "R248")
-            || (fromParent && toParent && fromParent !== toParent);
+            || db.master.search_entities[id]?.parent_role_id === "R248");
         const grade = gradePreference === "gen" ? "gen" : "pre";
         const forward = key(from, to);
         const savedIslandPair = db.islandPairs.get(forward);
@@ -914,22 +1253,38 @@
         const island = savedIslandPair;
         const opposite = db.connected.routes[backward];
         const reverse = !exact && !island && opposite?.status === "APPROVED" && reverseIsSupported(opposite.primary);
-        const record = exact || (reverse ? opposite : null);
+        const decision = db.fareDecisions[forward];
+        const record = exact && decision?.useOppositeOffers && opposite?.status === "APPROVED"
+            ? withOppositeBusOffers(exact, opposite) : exact || (reverse ? opposite : null);
         if (record?.primary) {
             const recordKey = reverse ? backward : forward;
             const savedAlternates = [];
             const alternates = (record.alternates || []).filter(choice => !reverse || reverseIsSupported(choice)).map(choice => {
                 const saved = reverse ? materialize(db, choice, origin, destination, true, recordKey, grade, [])
                     : savedAlternate(db, choice, origin, destination, recordKey, grade);
+                if (reverse) {
+                    saved.connectedChoice = "ALT";
+                    saved.__connectedRuntime.choice = "ALT";
+                    savedAlternates.push(saved);
+                }
                 if (!reverse) savedAlternates.push(saved);
                 return { choice: "ALT", routeKey: saved.__connectedRuntime.routeKey,
                     nodePath: saved.__connectedRuntime.nodePath, routeLabel: saved.routeLabel,
                     terminalRouteLabel: saved.terminalRouteLabel, fare: isMoney(choice.fare_snapshot) ? choice.fare_snapshot : null,
                     gradeProfile: choice.grade_snapshot, areaSegments: saved.areaSegments, sources: saved.sources };
             });
-            const result = materialize(db, record.primary, origin, destination, reverse, recordKey, grade, alternates);
-            const display = localBusDisplay(db, from, to, record, result, reverse, recordKey, grade);
+            const useOpposite = decision?.useOppositePrimary && opposite?.status === "APPROVED"
+                && reverseIsSupported(opposite.primary)
+                && opposite.primary.node_path?.[0] === record.primary.node_path?.at(-1)
+                && opposite.primary.node_path?.at(-1) === record.primary.node_path?.[0];
+            const displayRecord = useOpposite ? opposite : record;
+            const displayReverse = reverse || Boolean(useOpposite);
+            const result = materialize(db, displayRecord.primary, origin, destination, displayReverse,
+                useOpposite ? backward : recordKey, grade, alternates);
+            const display = localBusDisplay(db, from, to, displayRecord, result, displayReverse);
             if (display) result.localBusDisplay = display;
+            if (exact?.primary?.grade_display === "journey")
+                result.gradeChoiceRoute = [origin, destination].join(" → ");
             return { status: "connected", key: recordKey, result, ...(savedAlternates.length ? { savedAlternates } : {}) };
         }
         if (island) return { status: "island", key: forward, result: islandResult(db, island, origin, destination, forward, grade) };
@@ -937,7 +1292,7 @@
         return { status: "outside" };
     }
 
-    function storedBusSegment(db, leg, seen, includeOtherGrade) {
+    function storedBusSegment(db, leg, seen) {
         const segment = toSegment(db, leg, leg, false, countedLeg(leg, seen));
         const label = leg.default_option_label || leg.fare_class;
         const savedGrade = busGrade(label);
@@ -952,7 +1307,7 @@
             : options.filter(option => busGrade(option.label) === otherGrade);
         const otherAmounts = new Set(otherOptions.map(option => option.amount));
         // The saved leg fixes its own grade. A different grade is selectable only if it has one amount.
-        const other = includeOtherGrade && savedGrade && otherAmounts.size === 1 ? otherOptions[0] : null;
+        const other = savedGrade && otherAmounts.size === 1 ? otherOptions[0] : null;
         const otherSources = other ? localSources(fareProviders(otherOptions.flatMap(option => option.providers || []))) : [];
         const general = savedGrade === "general" ? segment.fare : other?.amount ?? null;
         const premium = savedGrade === "deluxe" ? segment.fare : other?.amount ?? null;
@@ -965,7 +1320,7 @@
         };
         const generalSources = savedGrade === "general" ? savedSources : otherSources;
         const premiumSources = savedGrade === "deluxe" ? savedSources : otherSources;
-        return { ...segment, general, premium,
+        return { ...segment, ...gradeChoice(leg, 0), general, premium,
             gen: general ?? segment.fare, pre: premium ?? segment.fare,
             genLabel: generalLabel, preLabel: premiumLabel, generalLabel, premiumLabel,
             generalGrade: gradeKey(generalLabel), premiumGrade: gradeKey(premiumLabel),
@@ -981,14 +1336,22 @@
         const to = localId(destination);
         if (!db.localBusSearchIds.has(from) || !db.localBusSearchIds.has(to) || from === to) return null;
         const pairKey = key(from, to);
-        const record = db.connected.routes[pairKey];
+        const record = db.componentRoutes[pairKey];
         const choice = record?.status === "APPROVED" ? record.primary : null;
         if (!choice?.semantic_legs?.length || !choice.semantic_legs.every(leg => leg.edge_type === "BUS")) return null;
 
         const seen = new Set();
-        const includeOtherGrade = !localFixedFarePairs.has(pairKey);
-        const segments = choice.semantic_legs.map(leg => storedBusSegment(db, leg, seen, includeOtherGrade));
+        const segments = choice.semantic_legs.map(leg => storedBusSegment(db, leg, seen));
         const placeNames = routePlaces(db, choice.final_path || [], segments, record.origin, record.destination);
+        // Expose the registered municipality only for an approved replacement leg.
+        for (const [i, leg] of choice.semantic_legs.entries()) {
+            if (!leg.direct_first) continue;
+            const municipality = id => {
+                const node = db.nodes.nodes[db.facilities.facilities[id]?.node_id];
+                return node?.municipality?.replace(/[시군]$/, "") || null;
+            };
+            segments[i].directMunicipalities = [municipality(leg.from_node_id), municipality(leg.to_node_id)];
+        }
         const priced = segments.every(segment => segment.fare_counted);
         const fare = priced ? segments.reduce((total, segment) => total + segment.fare, 0) : null;
         const hasGeneral = priced && segments.every(segment => isMoney(segment.general));
