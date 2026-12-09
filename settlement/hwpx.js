@@ -1,0 +1,219 @@
+import {thumbnail,isFareAmount,fareCell} from "./form.js";
+import {dateLabel} from "./model.js";
+
+const HP="http://www.hancom.co.kr/hwpml/2011/paragraph";
+const templateHash="bb85c2f1e55bd5ced4c782e06e5753a8a5ffcd0abacd6178c85a63b71b4142c7";
+const children=(parent,tag)=>Array.from(parent.children).filter(n=>n.localName===tag);
+const first=(parent,tag)=>children(parent,tag)[0];
+function attrs(node, values) {
+    for(const [name,value] of Object.entries(values))node.setAttribute(name,String(value));
+    return node;
+}
+function hp(doc,name,attributes={}) {return attrs(doc.createElementNS(HP,"hp:"+name),attributes);}
+function xml(source){
+    const doc=new DOMParser().parseFromString(source,"application/xml");
+    if(doc.getElementsByTagName("parsererror").length)throw Error("서식 XML을 읽을 수 없습니다.");
+    return doc;
+}
+const serialize=doc=>'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+new XMLSerializer().serializeToString(doc.documentElement);
+function clean(value){
+    return Array.from(String(value)).filter(ch=>{
+        const n=ch.codePointAt(0);
+        return n===9||n===10||n===13||(n>=32&&n<=0xd7ff)||(n>=0xe000&&n<=0xfffd)||n>=0x10000;
+    }).join("");
+}
+function removeLayout(p){children(p,"linesegarray").forEach(node=>node.remove());}
+function textRun(sample,text,charStyle){
+    const run=sample.cloneNode(false);
+    if(charStyle!=null)run.setAttribute("charPrIDRef",String(charStyle));
+    const doc=run.ownerDocument,t=hp(doc,"t");
+    clean(text).replace(/\r\n?/g,"\n").split("\n").forEach((line,i)=>{
+        if(i)t.append(hp(doc,"lineBreak"));
+        if(line)t.append(doc.createTextNode(line));
+    });
+    run.append(t);
+    return run;
+}
+function put(p,text,charStyle){
+    const run=first(p,"run");
+    if(!run)throw Error("서식의 텍스트 문단을 찾을 수 없습니다.");
+    p.replaceChildren(textRun(run,text,charStyle));
+}
+function cellsByAddress(table){
+    const cells=new Map();
+    for(const row of children(table,"tr"))for(const cell of children(row,"tc")){
+        const a=first(cell,"cellAddr");
+        cells.set(a.getAttribute("rowAddr")+","+a.getAttribute("colAddr"),cell);
+    }
+    return cells;
+}
+function addFareStyle(header,sourceId,small=false){
+    const props=header.getElementsByTagNameNS("*","charProperties")[0];
+    const all=children(props,"charPr");
+    const style=all.find(p=>p.getAttribute("id")===sourceId).cloneNode(true);
+    const id=1+Math.max(...all.map(p=>Number(p.getAttribute("id"))));
+    props.append(attrs(style,{id,textColor:"#808080"}));
+    if(small)style.setAttribute("height","900");
+    props.setAttribute("itemCnt",String(all.length+1));
+    return id;
+}
+function putAmount(p,value,style,reference,styles) {
+    put(p,reference || value,reference?styles.reference:style);
+}
+function fillFront(table,fields,styles){
+    const cells=cellsByAddress(table);
+    for(const f of fields){
+        const cell=cells.get(f.row+","+f.col);
+        if(!cell)throw Error("서식 칸을 찾을 수 없습니다: "+f.label);
+        const list=first(cell,"subList");
+        if(f.amountCell)list.setAttribute("lineWrap","SQUEEZE");
+        const p=children(list,"p")[f.para??0];
+        if(!p)throw Error("서식 문단을 찾을 수 없습니다: "+f.label);
+        if(p.textContent===f.text && !f.muted && !f.reference)continue;
+        if(f.legId && (f.text || f.reference))p.setAttribute("paraPrIDRef",styles.dataPara);
+        putAmount(p,f.text,f.muted?styles.fare:undefined,f.reference,styles);
+    }
+    removeLayout(table.parentNode.parentNode);
+}
+// The signature grid shares column widths for the applicant and every passenger.
+function signatureGrid(front,names,applicant,styles,id){
+    const doc=front.ownerDocument, tbl=front.cloneNode(false);
+    const widths=[11200,5700,4000,8500,3900,11200];
+    const proto=cellsByAddress(front).get("6,8"), rowHeight=1640;
+    attrs(tbl,{id,rowCnt:names.length,colCnt:widths.length,borderFillIDRef:1});
+    for(const c of front.children)if(c.localName!=="tr" && c.localName!=="cellzoneList")tbl.append(c.cloneNode(true));
+    attrs(first(tbl,"sz"),{width:widths.reduce((a,b)=>a+b),height:names.length*rowHeight});
+    attrs(first(tbl,"pos"),{treatAsChar:1,vertOffset:0,horzOffset:0});
+    for(const tag of ["inMargin","outMargin"])if(first(tbl,tag))attrs(first(tbl,tag),{left:0,right:0,top:0,bottom:0});
+    names.forEach((name,r)=>{
+        const row=hp(doc,"tr"),isApplicant=applicant && r===0;
+        ["",isApplicant?"신 청 인":"동 승 인",isApplicant?"성 명":"",name,"(인)",""].forEach((value,c)=>{
+            const cell=proto.cloneNode(true),list=first(cell,"subList"),p=first(list,"p");
+            attrs(cell,{borderFillIDRef:1,hasMargin:1});
+            attrs(first(cell,"cellAddr"),{colAddr:c,rowAddr:r});
+            attrs(first(cell,"cellSpan"),{colSpan:1,rowSpan:1});
+            attrs(first(cell,"cellSz"),{width:widths[c],height:rowHeight});
+            attrs(first(cell,"cellMargin"),{left:0,right:0,top:0,bottom:0});
+            attrs(list,{lineWrap:"SQUEEZE",vertAlign:"CENTER"});
+            p.setAttribute("paraPrIDRef",styles.dataPara);
+            put(p,value,styles.form);list.replaceChildren(p);row.append(cell);
+        });tbl.append(row);
+    });
+    return tbl;
+}
+function fillSignatures(front,page,styles){
+    if(!page.passengers.length)return;
+    const list=first(cellsByAddress(front).get("10,0"),"subList");
+    const paragraphs=children(list,"p"),p=paragraphs[8],run=first(p,"run");
+    const grid=signatureGrid(front,[page.name,...page.passengers],true,styles,1700000000);
+    // Reuse the space between declaration, date and applicant for the additional signatures.
+    for(const index of [0,4,5,7,9].slice(0,page.passengers.length+2))paragraphs[index].remove();
+    run.replaceChildren(grid,hp(front.ownerDocument,"t"));p.replaceChildren(run);
+}
+function fillChecklist(table,notes){
+    const cell=cellsByAddress(table).get("1,1");
+    const list=first(cell,"subList"),sample=first(list,"p"),[heading,body]=children(sample,"run");
+    list.replaceChildren();
+    for(const [i,note] of (notes.length?notes:[{}]).entries()){
+        if(i){
+            const space=sample.cloneNode(false);space.append(textRun(body,""));list.append(space);
+        }
+        const p=sample.cloneNode(false);
+        if(note.title)p.append(textRun(heading,"☐ "+note.title+(note.text?"\n":"")));
+        if(note.text||!note.title)p.append(textRun(body,note.text||""));
+        if(note.boldText)p.append(textRun(heading," "+note.boldText));
+        list.append(p);
+    }
+    removeLayout(table.parentNode.parentNode);
+}
+// The approved reverse has its own title, spacer, table widths, margins and hanging indents.
+function fillBackPages(section,front,back,pages,styles){
+    const wrap=back.parentNode.parentNode,spacer=wrap.previousElementSibling,title=spacer.previousElementSibling;
+    const prototype=[title,spacer,wrap].map(n=>n.cloneNode(true));
+    fillChecklist(back,pages[0].right);
+    for(const [i,page] of pages.slice(1).entries()){
+        const id=Number(back.getAttribute("id"))+i+1;
+        if(page.kind==="signatures"){
+            const [t,gap,p]=prototype.map(n=>n.cloneNode(true));
+            put(t,page.title);
+            p.getElementsByTagNameNS(HP,"tbl")[0].replaceWith(signatureGrid(front,page.passengers,false,styles,id));
+            removeLayout(p);section.append(t,gap,p);
+        }else if(page.kind==="routes"){
+            appendRoutes(section,front,prototype[0],page,id,styles);
+        }else{
+            const [t,gap,p]=prototype.map(n=>n.cloneNode(true));
+            put(t,page.title);
+            const table=p.getElementsByTagNameNS(HP,"tbl")[0];
+            table.setAttribute("id",String(id));fillChecklist(table,page.right);
+            section.append(t,gap,p);
+        }
+    }
+}
+function appendRoutes(section,front,titleSample,page,id,styles){
+    const title=titleSample.cloneNode(true);
+    put(title,page.title);section.append(title);
+    const parent=front.parentNode.parentNode.cloneNode(false),run=front.parentNode.cloneNode(false);
+    const table=front.cloneNode(false),sampleCell=children(children(front,"tr")[6],"tc")[0];
+    const widths=[7800,6200,8300,8300,6900,10383],heights=[3100,...page.rows.map(()=>3430)];
+    const rows=[["일자","교통편","출발지","도착지","등급","금액"],
+        ...page.rows.map(l=>[dateLabel(l.date),l.mode,l.from,l.to,l.tier,fareCell(l).text])];
+    attrs(table,{id,colCnt:widths.length,rowCnt:rows.length});
+    for(const c of front.children)if(c.localName!=="tr")table.append(c.cloneNode(true));
+    attrs(first(table,"sz"),{width:widths.reduce((a,b)=>a+b),height:heights.reduce((a,b)=>a+b)});
+    for(const [r,row] of rows.entries()){
+        const tr=hp(section.ownerDocument,"tr");
+        row.forEach((value,c)=>{
+            const cell=sampleCell.cloneNode(true);
+            attrs(cell,{borderFillIDRef:3,hasMargin:1});
+            attrs(first(cell,"cellAddr"),{colAddr:c,rowAddr:r});
+            attrs(first(cell,"cellSpan"),{colSpan:1,rowSpan:1});
+            attrs(first(cell,"cellSz"),{width:widths[c],height:heights[r]});
+            attrs(first(cell,"cellMargin"),{left:350,right:350,top:250,bottom:250});
+            const list=first(cell,"subList"),p=first(list,"p");
+            attrs(list,{vertAlign:"CENTER",lineWrap:r>0 && c===5?"SQUEEZE":"BREAK"});p.setAttribute("paraPrIDRef",styles.dataPara);
+            const reference=r>0 && c===5?fareCell(page.rows[r-1]).reference:"";
+            putAmount(p,value,r===0?styles.heading:c===5&&isFareAmount(value)?styles.fare:styles.form,reference,styles);
+            list.replaceChildren(p);tr.append(cell);
+        });
+        table.append(tr);
+    }
+    run.append(table,hp(section.ownerDocument,"t"));parent.append(run);section.append(parent);
+}
+let templatePromise;
+function template(){
+    if(!templatePromise)templatePromise=(async()=>{
+        await import("./jszip.min.js");
+        const response=await fetch(new URL("form6.hwpx",import.meta.url));
+        if(!response.ok)throw Error("정산서 서식을 불러오지 못했습니다.");
+        const data=await response.arrayBuffer();
+        if(data.byteLength!==45771)throw Error("정산서 서식의 크기가 다릅니다.");
+        if(globalThis.crypto?.subtle){
+            const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",data)),b=>b.toString(16).padStart(2,"0")).join("");
+            if(hash!==templateHash)throw Error("정산서 서식이 다릅니다.");
+        }
+        return data;
+    })().catch(e=>{templatePromise=null;throw e;});
+    return templatePromise;
+}
+export async function exportDocument(pages){
+    const bytes=await template();
+    const zip=await window.JSZip.loadAsync(bytes,{checkCRC32:true});
+    const header=xml(await zip.file("Contents/header.xml").async("string"));
+    const body=xml(await zip.file("Contents/section0.xml").async("string"));
+    const [front,back]=body.getElementsByTagNameNS(HP,"tbl");
+    const data=first(first(cellsByAddress(front).get("6,8"),"subList"),"p");
+    const form=first(data,"run").getAttribute("charPrIDRef");
+    const check=first(first(cellsByAddress(back).get("1,1"),"subList"),"p");
+    const styles={form,dataPara:data.getAttribute("paraPrIDRef"),fare:addFareStyle(header,form),reference:addFareStyle(header,form,true),
+        heading:first(check,"run").getAttribute("charPrIDRef")};
+    fillFront(front,pages[0].fields,styles);fillSignatures(front,pages[0],styles);fillBackPages(body.documentElement,front,back,pages.slice(1),styles);
+    const thumb=await thumbnail(pages[0]);
+    const paragraphs=Array.from(body.getElementsByTagNameNS(HP,"p")).filter(p=>!p.getElementsByTagNameNS(HP,"tbl").length);
+    const bodyText=paragraphs.map(p=>Array.from(p.getElementsByTagNameNS(HP,"t")).map(t=>
+        Array.from(t.childNodes,n=>n.localName==="lineBreak"?"\r\n":n.textContent).join("")).join("")).join("\r\n");
+    const replacements=new Map([["Contents/header.xml",serialize(header)],["Contents/section0.xml",serialize(body)],
+        ["Preview/PrvText.txt",bodyText],["Preview/PrvImage.png",await thumb.arrayBuffer()]]);
+    for(const [name,value] of replacements)zip.file(name,value,{createFolders:false,
+        compression:name.endsWith(".png")?"STORE":"DEFLATE",date:zip.file(name).date});
+    return zip.generateAsync({type:"blob",mimeType:"application/hwp+zip",compression:"STORE"});
+}

@@ -4,21 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=430, maximum-scale=1.0, user-scalable=no">
 <style id="route-startup-style">
-#route-startup { display:none }
-html[data-route-startup]::before { content:""; position:fixed; inset:0; z-index:2147483645; background:#f4f9fd }
-html[data-route-startup="loading"]::after {
-    content:"로딩 중......"; position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
-    z-index:2147483647; pointer-events:none; white-space:pre; color:#173a63;
-    font:600 16px/1.5 Consolas,"Malgun Gothic",monospace;
-    animation:route-loading-dots 2.4s steps(6,jump-start) infinite;
-}
-@keyframes route-loading-dots {
-    from { clip-path:inset(0 6ch 0 0) }
-    to { clip-path:inset(0 0 0 0) }
-}
-html[data-route-startup="loading"] #route-startup [role=status] { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
-html[data-route-startup] #route-startup { position:fixed; inset:0; z-index:2147483646; display:grid; place-content:center; justify-items:center; gap:12px; color:#173a63; font:600 16px/1.5 system-ui,sans-serif }
-#route-startup button { padding:6px 16px; border:1px solid #173a63; border-radius:6px; color:inherit; background:white; cursor:pointer }
+
+#route-startup{display:none}
+html[data-route-startup]::before{content:"";position:fixed;inset:0;z-index:2147483645;background:#fff}
+html[data-route-startup] #route-startup{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:#fff;color:#173a63;font:400 16px/1.4 "Malgun Gothic",sans-serif}
+#route-startup img{display:block;width:auto;height:auto;max-width:min(94vw,1440px);max-height:78vh;object-fit:contain;opacity:0}
+#route-startup img.ready{animation:startup-photo 1.4s ease-out both}
+html[data-route-startup="loading"] #route-startup [role="status"]{font:400 25px/1 "Hakgyoansim Manito R",sans-serif;letter-spacing:.04em;animation:startup-label 1.35s ease-in-out infinite}
+html[data-route-startup="error"] #route-startup img{display:none}
+#route-startup button{padding:6px 16px;border:1px solid #173a63;border-radius:6px;color:inherit;background:white;cursor:pointer}
+#route-startup button[hidden]{display:none}
+@keyframes startup-photo{from{opacity:0}to{opacity:1}}
+@keyframes startup-label{0%,100%{opacity:1}50%{opacity:.24}}
+@media(prefers-reduced-motion:reduce){#route-startup img.ready{animation:none;opacity:1}html[data-route-startup="loading"] #route-startup [role="status"]{animation:none}}
 </style>
 <script id="route-startup-init">
 (function () {
@@ -27177,7 +27175,8 @@ html[data-ybez-ui-mode="compact"] .mobile-selection-panel > .ybez-compact-contro
 <!-- R10.4 20260822: common navy popup shell, deduction no-inner-confirm, balanced route rail, stay popover alignment -->
 
 <!-- R10.8P6D 20260824: ordered special path hierarchy / LV5-first internal / round-trip actual cost sync -->
-<div id="route-startup"><span role="status" aria-live="polite">로딩 중</span><button type="button" hidden onclick="location.reload()">다시 시도</button></div>
+<div id="route-startup"><img alt="" width="1334" height="1312" decoding="async"><span role="status" aria-live="polite">LOADING</span><button type="button" hidden onclick="location.reload()">다시 시도</button></div>
+<script>(function(){if(document.documentElement.dataset.routeStartup!=="loading")return;const img=document.querySelector("#route-startup img");img.addEventListener("load",()=>img.classList.add("ready"),{once:true});img.src="./assets/menu/loading.webp";})();</script>
 <div id="root"></div>
 <style id="ybez-transfer-v2-candidate">
 /* Transfer v2 candidate: selectable repair transfer/access + latest R108 overlay. */
@@ -30593,6 +30592,20 @@ function readMealReductionMode() {
     }
 }
 
+function lodgingCapForDestination(dest) {
+    const target = normalizeCity(dest);
+    const seoul = target === "서울" || target === "서울특별시";
+    const metroLabels = {kr_incheon:"인천광역시",kr_daejeon:"대전광역시",kr_daegu:"대구광역시",kr_busan:"부산광역시",kr_ulsan:"울산광역시"};
+    const metroId = Object.keys(metroLabels).find(areaId => {
+        const names = NATIONWIDE_MASCOT_REGION_GROUPS[areaId];
+        return names && names.has(target);
+    });
+    const metro = target === "광주" || !!metroId;
+    const officialName = seoul ? "서울특별시" : target === "광주" ? "광주광역시" : metroLabels[metroId] || target;
+    const perNight = seoul ? 100000 : metro ? 80000 : 70000;
+    return { officialName, target: target || nz(dest) || "도착지", perNight, label: seoul ? "서울" : metro ? "광역시" : "기타지역" };
+}
+
 const App = () => {
     var _a, _b;
     /* 데이터 */
@@ -31533,6 +31546,14 @@ const App = () => {
     const transportReasonDeductionUnitsRaw = transportPartialReasonIds.reduce((sum, id) => sum + (Number(transportReasonUnitsById[id]) || 0), 0);
     const transportReasonDeductionUnits = Math.min(Math.max(0, Number(effectiveTransportTripMultiplier) || 0), transportReasonDeductionUnitsRaw);
     const payableTransportTripMultiplier = Math.max(0, (Number(effectiveTransportTripMultiplier) || 0) - transportReasonDeductionUnits);
+    const setTransportReasonUnits = (id, raw) => setDed(prev => {
+        const otherTotal = transportPartialReasonIds
+            .filter(otherId => otherId !== id)
+            .reduce((sum, otherId) => sum + readTransportReasonUnits(prev, otherId, effectiveTransportTripMultiplier), 0);
+        const maxForThis = Math.max(0, (Number(effectiveTransportTripMultiplier) || 0) - otherTotal);
+        const units = clampHalfUnit(raw, maxForThis);
+        return { ...prev, [id]: units > 0, [`${id}_units`]: units };
+    });
     const formatTransportUnits = (value) => (Number(value) || 0).toFixed(1);
 
     // 출장조건 변화로 지급 가능 횟수가 줄면 각 사유값을 0.5 단위로 안전하게 clamp한다.
@@ -31565,16 +31586,7 @@ const App = () => {
     const effectiveFriendLodgingNightsForPay = Math.max(0, Number(friendLodgingNights) || 0);
     const friendLodgingAmount = effectiveFriendLodgingNightsForPay * 20000;
     const lodgingCalcActive = effectiveLodgingNightsForCap > 0 || effectiveFriendLodgingNightsForPay > 0;
-    const lodgingCapInfo = useMemo(() => {
-        const target = normalizeCity(dest);
-        const seoul = target === "서울" || target === "서울특별시";
-        const metro = target === "광주" || ["kr_incheon", "kr_daejeon", "kr_daegu", "kr_busan", "kr_ulsan"].some(areaId => {
-            const names = NATIONWIDE_MASCOT_REGION_GROUPS[areaId];
-            return names && names.has(target);
-        });
-        const perNight = seoul ? 100000 : metro ? 80000 : 70000;
-        return { target: target || nz(dest) || "도착지", perNight, label: seoul ? "서울" : metro ? "광역시" : "기타지역" };
-    }, [dest]);
+    const lodgingCapInfo = useMemo(() => lodgingCapForDestination(dest), [dest]);
     const localLodgingCapTotal = effectiveLocalLodgingNightsForCap > 0 ? lodgingCapInfo.perNight * effectiveLocalLodgingNightsForCap : 0;
     const travelLodgingCapTotal = effectiveTravelLodgingNightsForCap > 0 ? lodgingCapInfo.perNight * effectiveTravelLodgingNightsForCap : 0;
     const lodgingCapTotal = localLodgingCapTotal + travelLodgingCapTotal;
@@ -49814,32 +49826,88 @@ const App = () => {
             React.createElement("p", { style: { fontSize: 12, color: "#6E6E73", fontWeight: 600, textAlign: "center" } }, dataErr),
             React.createElement("code", { style: { fontSize: 11, color: "#AEAEB2" } }, "python -m http.server 8080")));
     const dockDesktopMenu = desktopRouteHeaderD431 && window.innerWidth >= 1100;
+    async function openSettlementForm(event) {
+        event.stopPropagation();
+        try {
+            const {openSettlement} = await import("./settlement/editor.js");
+            const {busReferenceFares} = await import("./settlement/model.js");
+            const from = nz(origin), to = nz(dest);
+            const [calculatedFrom, calculatedTo] = activeCalcKeyRef.current.split("|");
+            const source = selSub || result;
+            const parts = [...(source?.segments || []), ...(source?.areaSegments || []), ...(result?.islandLegs || [])];
+            const isMixed = parts.some(leg => /rail|train|ferry|dosun|ship|air|철도|선박|항공|기차/i.test([leg.kind,leg.mode,leg.segment_type,leg.edge_type,leg.transport].join(" "))) ||
+                source?.needsManualFare || recommendedNonLandOneWay > 0;
+            const priced = result && calcSt === "done" && !needsDirectOffer && !isMixed &&
+                normalizeCity(from) === normalizeCity(calculatedFrom || "") && normalizeCity(to) === normalizeCity(calculatedTo || "");
+            const grades = gradeSegmentsForUi.map((seg,i) => gradeChoiceForUiSegment(seg,i));
+            const selectedGrade = grades.length ? [...new Set(grades.map(k => k === "pre" ? "우등" : "일반"))].join("·") :
+                source?.pre > 0 ? (grade === "pre" ? "우등" : "일반") : "";
+            function storedFare(a,b,tier) {
+                const entry = ybezStoredPrimary(a,b);
+                if (!entry || entry.segments.some(l => /rail|ferry|air|ship/i.test([l.kind,l.edge_type,l.mode].join(" ")))) return null;
+                const premium = tier === "우등" && entry.pre > 0;
+                const amount = premium ? entry.pre : entry.gen;
+                return amount > 0 ? {amount, grade:entry.pre > 0 ? (premium ? "우등" : "일반") : ""} : null;
+            }
+            async function readBusFares(a,b) {
+                const sameRoute=!(showVia && nz(via)) && a===from && b===to && result
+                    && normalizeCity(a)===normalizeCity(calculatedFrom || "") && normalizeCity(b)===normalizeCity(calculatedTo || "");
+                if(sameRoute && isMixed)return [];
+                if(sameRoute && priced) {
+                    const activePair=(!selSub || selSub.ybezPromotedMain)?activeJneGradePair:source.gradeSegmentOverride;
+                    const picked=activePair===activeJneGradePair?gradeSegmentsForUi.map((s,i)=>
+                        s.savedOffers?.length?s.savedOffers.find(o=>o.id===activeSavedOfferId(s,i)):null):[];
+                    const refs=busReferenceFares(source,activePair || source.gradeSegmentOverride,picked);
+                    return refs.map(({label,amount})=>({label,amount:label===selectedGrade && refs.filter(r=>r.label===label).length===1
+                        ? displayOneWayFare : Math.max(0,amount-Number(integratedSelectableAccessBaseFare || 0))+displayOneWayFare-selectedFare}));
+                }
+                const resolved=await window.YBEZConnectedDirect?.resolve({origin:a,destination:b,
+                    canonicalOrigin:normalizeCity(a),canonicalDestination:normalizeCity(b),gradePreference:grade});
+                if(resolved?.result)return busReferenceFares(resolved.result);
+                return busReferenceFares(ybezStoredPrimary(a,b));
+            }
+            openSettlement({CityInput:AcInput, cityList, mascotMap, history, from, to, readBusFares, via:showVia ? nz(via) : "",
+                passengerUnits:transportReasonUnitsById.transport_passenger,
+                setPassengerUnits:units=>setTransportReasonUnits("transport_passenger", units),
+                claimClass:travelExpenseClass, meals:ded.meal_provided_count, modes:govVehicleFullyCoversTrip ? ["관용차"] :
+                    vehicleDaysInput > 0 ? ["관용차","자가용"] : ["자가용"], sponsor:ded.transport_institution_paid,
+                hotelProvided:!!(groupSelected && groupNights > 0 && groupNights >= Math.max(1,tripDays-1)),
+                groupNights:groupSelected ? groupNights : 0,
+                hotelPaid:Math.max(0,Number(lodgingTotal)||0) + Math.max(0,Number(travelLodgingTotal)||0), friends:friendLodgingNights,
+                selectedFare:priced && displayOneWayFare > 0 ? displayOneWayFare : null,
+                selectedGrade, lodgingCap:lodgingCapForDestination, storedFare});
+        } catch (error) {
+            console.error("여비정산서",error);
+            window.alert("여비정산서 화면을 열 수 없습니다. 다시 시도해 주세요.");
+        }
+    }
+
     const desktopMenu = React.createElement("div", { className: "bottom-action-bar desktop-only d22-action-bar" },
         React.createElement("div", { className: "action-item" },
             React.createElement("button", {
                 type: "button",
-                className: "action-btn c10-help-reserved-btn",
-                onClick: (e) => e.stopPropagation(),
-                title: "도움말 · 링크 준비중",
-                "aria-label": "도움말 링크 준비중"
-            }, React.createElement(YbezFinalMenuImage, { type: "help", className: "menu-icon" })),
-            React.createElement("span", { className: "action-label" }, "?")),
+                className: "action-btn st-menu-opener",
+                onClick: openSettlementForm,
+                title: "여비정산서 작성",
+                "aria-label": "여비정산서 작성"
+            }, React.createElement("img", { src: "./assets/menu/settlement.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
+            React.createElement("span", { className: "action-label" }, "여비정산서 작성")),
         React.createElement("div", { className: "action-item" },
             React.createElement("button", {
                 type: "button",
                 className: "action-btn padlet-btn",
                 onClick: (e) => {
                     e.stopPropagation();
-                    window.open("https://padlet.com/jbyhee/at-4m26339lwedx23dc", "_blank", "noopener,noreferrer");
+                    window.open("https://gaihub.net/programs/pagedesk-39egr", "_blank", "noopener,noreferrer");
                 },
-                title: "패들렛",
-                "aria-label": "패들렛 열기"
-            }, React.createElement(YbezFinalMenuImage, { type: "padlet", className: "menu-icon" })),
-            React.createElement("span", { className: "action-label" }, "패들렛")),
+                title: "PageDesk",
+                "aria-label": "PageDesk 다운로드"
+            }, React.createElement("img", { src: "./assets/menu/pagedesk.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
+            React.createElement("span", { className: "action-label" }, "PageDesk")),
         React.createElement("div", { className: "action-item d6-b17-favorite-item", style: { position: "relative" }, onPointerDown: e => e.stopPropagation() },
             React.createElement("button", { className: `action-btn fav-btn ${showFav ? "active" : ""}`, onClick: (e) => { e.stopPropagation(); setShowHist(false); setShowProof(false); setShowProofInfo(false); setShowFav(v => !v); }, title: "즐겨찾기" },
-                React.createElement(YbezFinalMenuImage, { type: "favorite", className: "menu-icon" })),
-            React.createElement("span", { className: "action-label" }, "즐겨찾기"),
+                React.createElement("img", { src: "./assets/menu/favorite.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
+            React.createElement("span", { className: "action-label" }, "즐찾"),
             showFav && React.createElement("div", { className: "hist-popup fav-popup", onClick: e => e.stopPropagation() },
                 React.createElement("div", { className: "fav-popup-head" },
                     React.createElement("span", { className: "fav-popup-title" }, "즐겨찾는 경로"),
@@ -49851,7 +49919,7 @@ const App = () => {
                         React.createElement("button", { type: "button", className: "fav-delete", title: "즐겨찾기 삭제", "aria-label": `${h.from}에서 ${h.to} 즐겨찾기 삭제`, onClick: (e) => { e.stopPropagation(); removeFavorite(i); } }, "×"))))),
         React.createElement("div", { className: "action-item", style: { position: "relative" }, onPointerDown: e => e.stopPropagation() },
             React.createElement("button", { className: `action-btn hist-btn ${showHist ? "active" : ""}`, onClick: (e) => { e.stopPropagation(); setShowFav(false); setShowProof(false); setShowProofInfo(false); setShowHist(v => !v); }, title: "히스토리" },
-                React.createElement(YbezFinalMenuImage, { type: "history", className: "menu-icon" })),
+                React.createElement("img", { src: "./assets/menu/history.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
             React.createElement("span", { className: "action-label" }, "히스토리"),
             showHist && React.createElement("div", { className: "hist-popup", onClick: e => e.stopPropagation() },
                 React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#AEAEB2", padding: "4px 14px 8px", borderBottom: "1px solid #F2F2F7" } }, "최근 검색"),
@@ -49871,10 +49939,10 @@ const App = () => {
                     setShowProof(true);
                     setShowProofInfo(false);
                 },
-                title: "받아야 할 증빙"
+                title: "증빙상세"
             },
-                React.createElement(YbezFinalMenuImage, { type: "proof", className: "menu-icon" })),
-            React.createElement("span", { className: "action-label" }, "증빙")));
+                React.createElement("img", { src: "./assets/menu/proof.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
+            React.createElement("span", { className: "action-label" }, "증빙상세")));
     /* ── 렌더 ── */
     return (React.createElement("div", {
         className: `dashboard ${desktopPagerActive ? "d51-mobile-shell" : "d51-dashboard-shell"} ${isDesktopMini ? "d31-mini-single-shell" : ""}`.trim(),
@@ -50921,14 +50989,6 @@ const App = () => {
                         "aria-label": `${ariaLabel} 늘리기`, onClick: () => onChange(normalize((Number(value) || 0) + step))
                     }, "+"));
             };
-            const setTransportReasonUnits = (id, raw) => setDed(prev => {
-                const otherTotal = transportPartialReasonIds
-                    .filter(otherId => otherId !== id)
-                    .reduce((sum, otherId) => sum + readTransportReasonUnits(prev, otherId, effectiveTransportTripMultiplier), 0);
-                const maxForThis = Math.max(0, (Number(effectiveTransportTripMultiplier) || 0) - otherTotal);
-                const units = clampHalfUnit(raw, maxForThis);
-                return { ...prev, [id]: units > 0, [`${id}_units`]: units };
-            });
             const toggleTransportReason = (id) => {
                 const isGovVehicle = id === "transport_gov_vehicle";
                 if (isGovVehicle) {

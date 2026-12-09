@@ -1,0 +1,144 @@
+import layout from "./form-layout.js";
+import {dateLabel, money, officeNotes} from "./model.js";
+
+// Logical row/column addresses come from form6.hwpx; rectangles are on its 724×1024 preview.
+export function isFareAmount(value) { return /^[\d,]+원$/.test(value); }
+export function fareCell(leg) {
+    if (leg.fare!=null || !leg.references?.length) return {text:leg.amount,reference:""};
+    const lines=["일반","우등"].flatMap(label=>{
+        const amounts=leg.references.filter(r=>r.label===label).map(r=>money(r.amount));
+        return amounts.length?[label+" "+[...new Set(amounts)].join(" · ")]:[];
+    });
+    return {text:lines.length?"":leg.amount,reference:lines.join("\n")};
+}
+export function formFields(d, v) {
+    const fields = [];
+    function field(id, label, row, col, rect, text, opts={}) {
+        const amountCell = ["advance","hotelPaid","mealAdvance","mealSpent"].includes(id) || opts.key === "fare";
+        fields.push({id,label,row,col,rect,text:String(text ?? ""),amountCell,...opts});
+    }
+    const m = s => s !== "" && s != null ? money(s) : "";
+    field("org","소속",0,1,[125,136,234,43],d.org);
+    field("rank","직급/직위",0,6,[411,136,110,43],d.rank);
+    field("name","성명",0,10,[571,136,75,43],d.name);
+    field("period","출장일시",1,2,[222,184,425,30],[dateLabel(d.start),d.startTime,"~",dateLabel(d.end),d.endTime].filter(Boolean).join(" "));
+    field("destination","출장지",2,2,[222,218,425,31],v.destination);
+    field("advance","숙박비 상한액 또는 선금",3,2,[222,253,65,55],d.advance ? m(d.advance) : v.hasHotel ? d.claimClass === 1 ? "실비" : m(v.cap) : "");
+    field("hotelPaid","숙박비 실제소요액",3,4,[352,253,67,55],m(v.paid));
+    field("overReason","숙박비 초과지출 사유",3,8,[507,253,140,55],v.hasHotel ? d.overReason : "");
+    field("mealAdvance","식비 지급받은 금액",4,2,[222,312,65,54],m(d.mealAdvance));
+    field("mealSpent","식비 실제소요액",4,4,[352,312,67,54],m(d.mealSpent));
+    field("mealReason","식비 초과지출 사유",4,8,[507,312,140,54],d.mealReason);
+    v.legs.slice(0,4).forEach((l,i)=>{
+        const y=405+41.8*i, fare=fareCell(l);
+        const columns=[
+            ["date","이동일",1,125,92, dateLabel(l.date)],["mode","교통편",2,222,65,l.mode],
+            ["from","출발지",3,292,56,l.from],["to","도착지",4,352,67,l.to],
+            ["grade","등급",7,424,79,l.tier],["fare","운임",8,507,140,fare.text]
+        ];
+        columns.forEach(([k,label,col,x,width,text]) => field(l.id+"."+k,label,6+i,col,[x,y,width,37],text,
+            {legId:l.id,key:k,reference:k==="fare"?fare.reference:"",muted:k==="fare" && isFareAmount(text)}));
+    });
+    const all=v.receipts.map((s,i)=>(i+1)+". "+s).join("   ");
+    let attachment="첨 부 : "+all;
+    if(all.length>100) attachment="첨 부 : "+v.receipts[0]+" 외 "+(v.receipts.length-1)+"종";
+    field("attachments","첨부",10,0,[76,666,565,48],attachment,{para:3,left:true});
+    field("signed","신청일",10,0,[215,744,293,36],dateLabel(d.signed),{para:6});
+    const signature="신 청 인   성 명     "+d.name+"     (인)";
+    field("signature","신청인 성명",10,0,[192,786,449,39],signature,{para:8});
+    return fields;
+}
+export function wrapLines(text, limit) {
+    const lines=[];
+    const width = text => Array.from(text).reduce((n,ch)=>n+(ch.charCodeAt(0)<256?0.58:1),0);
+    for(const paragraph of String(text).split("\n")){
+        let line="";
+        for(const word of paragraph.trim().split(/\s+/)){
+            if(line && width(line+" "+word)>limit){lines.push(line);line="";}
+            if(line)line+=" ";
+            for(const ch of word){if(line && width(line+ch)>limit){lines.push(line);line="";}line+=ch;}
+        }
+        lines.push(line);
+    }
+    return lines;
+}
+function evidencePages(notes) {
+    const pages=[[]], capacity=29;
+    let used=0;
+    function next(){pages.push([]);used=0;}
+    function append(note, cost){
+        if(used && used+1+cost>capacity)next();
+        pages.at(-1).push(note);
+        used+=(used?1:0)+cost;
+    }
+    for(const note of notes){
+        const title=note.title || "", body=note.text || "";
+        const headingLines=title?wrapLines("☐ "+title,17).length:0;
+        const bodyLines=body?wrapLines(body,17):[];
+        if(note.boldText)bodyLines.push(...wrapLines(note.boldText,17));
+        if(headingLines+bodyLines.length<=capacity){
+            append({title,text:body,boldText:note.boldText},headingLines+bodyLines.length);
+            continue;
+        }
+        // Split only entries that cannot fit on a full sheet. Ordinary notes retain the source wording.
+        if(used)next();
+        let offset=0;
+        do {
+            const first=offset===0, count=capacity-(first?headingLines:0);
+            const chunk=bodyLines.slice(offset,offset+Math.max(1,count));
+            append({title:first?title:"",text:chunk.join("\n")},(first?headingLines:0)+chunk.length);
+            offset+=chunk.length;
+            if(offset<bodyLines.length)next();
+        } while(offset<bodyLines.length);
+    }
+    return pages;
+}
+export function documentPages(d,v,seed) {
+    const passengers=(d.passengers || []).map(name=>name.trim()).filter(Boolean);
+    const pages=[{kind:"form",title:"정산서",fields:formFields(d,v),name:d.name,passengers:passengers.slice(0,3)}];
+    for(const [i,notes] of evidencePages(officeNotes(d,v,seed)).entries()){
+        pages.push({kind:"evidence",title:layout.backTitle+(i?" (계속)":""),right:notes});
+    }
+    for(let i=4;i<v.legs.length;i+=12)pages.push({kind:"routes",title:i===4?"운임 계속":"운임 계속 ("+(1+(i-4)/12)+")",
+        rows:v.legs.slice(i,i+12),start:i+1});
+    for(let i=3;i<passengers.length;i+=20)pages.push({kind:"signatures",title:"동승인 서명 (계속)"+(i>3?" "+(1+(i-3)/20):""),passengers:passengers.slice(i,i+20)});
+    return pages;
+}
+export async function thumbnail({fields,name,passengers}) {
+    const image=new Image();
+    image.src=new URL("form6.png",import.meta.url).href;
+    await Promise.all([image.decode(),document.fonts.load('16px "휴먼명조"').catch(()=>[])]);
+    const c=document.createElement("canvas");
+    c.width=image.naturalWidth;c.height=image.naturalHeight;
+    const ctx=c.getContext("2d");
+    ctx.drawImage(image,0,0);
+    for(const f of fields){
+        if(passengers.length && f.id==="signature")continue;
+        const [x,y,w,h]=f.rect;
+        ctx.fillStyle="#fff";ctx.fillRect(x,y,w,h);
+        if(!f.text && !f.reference) continue;
+        ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+        ctx.fillStyle=f.muted?"#808080":"#000000";
+        ctx.font=(12*c.width/595.28)+'px "휴먼명조","HCR Batang","바탕",serif';
+        ctx.textAlign=f.left?"left":"center";ctx.textBaseline="middle";
+        const lines=f.reference?f.reference.split("\n"):f.amountCell?[f.text]:wrapLines(f.text,Math.max(5,Math.floor(w/14)));
+        lines.forEach((line,i)=>{
+            if(f.reference){
+                ctx.font=(9*c.width/595.28)+'px "휴먼명조","HCR Batang","바탕",serif';
+                ctx.fillStyle="#808080";
+            }
+            ctx.fillText(line,f.left?x+2:x+w/2,y+h/2+(i-(lines.length-1)/2)*16,w-3);
+        });
+        ctx.restore();
+    }
+    if(passengers.length){
+        ctx.fillStyle="#fff";ctx.fillRect(120,782,485,67);
+        ctx.fillStyle="#000";ctx.textAlign="center";ctx.textBaseline="middle";
+        ctx.font='14px "휴먼명조","HCR Batang","바탕",serif';
+        [name,...passengers].forEach((person,i)=>{
+            [i?"동 승 인":"신 청 인",i?"":"성 명",person,"(인)"].forEach((t,j)=>
+                ctx.fillText(t,[263,324,409,495][j],790+i*16,[65,52,102,39][j]));
+        });
+    }
+    return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error("미리보기 저장 실패")),"image/png"));
+}
