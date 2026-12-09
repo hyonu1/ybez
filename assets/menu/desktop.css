@@ -1,0 +1,79 @@
+@font-face {
+    font-family: "Menu Pretendard";
+    src: url("../fonts/Pretendard-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+@media (min-width: 1100px) {
+    html:not(.ybez-desktop-mini,.ybez-desktop-tablet,.ybez-desktop-compact) #settlement-desktop-menu {
+        grid-template-columns: repeat(5, minmax(0, 62px)) !important;
+        column-gap: clamp(6px, calc((100% - 310px) / 4), 24px) !important;
+        padding-block: 5px !important;
+        overflow: visible !important;
+    }
+    #settlement-desktop-menu > .action-item {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 2px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 62px !important;
+        height: 68px !important;
+        min-height: 68px !important;
+        max-height: 68px !important;
+    }
+    #settlement-desktop-menu .action-btn,
+    #settlement-desktop-menu .action-btn > img.menu-icon {
+        width: 50px !important;
+        min-width: 50px !important;
+        max-width: 50px !important;
+        height: 50px !important;
+        min-height: 50px !important;
+        max-height: 50px !important;
+        flex: 0 0 50px !important;
+    }
+    #settlement-desktop-menu .action-label {
+        display: block !important;
+        position: static !important;
+        flex: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: max-content !important;
+        max-width: none !important;
+        overflow: visible !important;
+        white-space: nowrap !important;
+        font: 700 14px/1.15 "Menu Pretendard", Pretendard, sans-serif !important;
+        letter-spacing: -.025em !important;
+        color: #102e48 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    #settlement-desktop-menu :is(.st-menu-opener, [data-menu-tip]) {
+        position: relative !important;
+        overflow: visible !important;
+        -webkit-touch-callout: none;
+    }
+    #settlement-desktop-menu :is(.st-menu-opener, [data-menu-tip])::after {
+        content: attr(aria-label) !important;
+        display: none !important;
+        position: absolute !important;
+        inset: auto auto calc(100% + 3px) 0 !important;
+        z-index: 10;
+        width: max-content !important;
+        height: auto !important;
+        padding: 4px 7px;
+        border: 0 !important;
+        border-radius: 4px;
+        background: #12334e !important;
+        color: white;
+        font: 700 13px/1.2 "Menu Pretendard", Pretendard, sans-serif;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+    #settlement-desktop-menu :is(.st-menu-opener, [data-menu-tip]):is(:focus-visible, :hover, [data-touching])::after {
+        display: block !important;
+    }
+}

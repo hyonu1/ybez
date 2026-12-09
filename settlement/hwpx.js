@@ -110,7 +110,7 @@ function fillSignatures(front,page,styles){
     for(const index of [0,4,5,7,9].slice(0,page.passengers.length+2))paragraphs[index].remove();
     run.replaceChildren(grid,hp(front.ownerDocument,"t"));p.replaceChildren(run);
 }
-function fillChecklist(table,notes){
+function fillChecklist(table,notes,styles){
     const cell=cellsByAddress(table).get("1,1");
     const list=first(cell,"subList"),sample=first(list,"p"),[heading,body]=children(sample,"run");
     list.replaceChildren();
@@ -119,8 +119,9 @@ function fillChecklist(table,notes){
             const space=sample.cloneNode(false);space.append(textRun(body,""));list.append(space);
         }
         const p=sample.cloneNode(false);
-        if(note.title)p.append(textRun(heading,"☐ "+note.title+(note.text?"\n":"")));
-        if(note.text||!note.title)p.append(textRun(body,note.text||""));
+        const style=note.fareReference?styles.reference:undefined;
+        if(note.title)p.append(textRun(heading,(note.fareReference?"":"☐ ")+note.title+(note.text?"\n":""),style));
+        if(note.text||!note.title)p.append(textRun(body,note.text||"",style));
         if(note.boldText)p.append(textRun(heading," "+note.boldText));
         list.append(p);
     }
@@ -130,7 +131,7 @@ function fillChecklist(table,notes){
 function fillBackPages(section,front,back,pages,styles){
     const wrap=back.parentNode.parentNode,spacer=wrap.previousElementSibling,title=spacer.previousElementSibling;
     const prototype=[title,spacer,wrap].map(n=>n.cloneNode(true));
-    fillChecklist(back,pages[0].right);
+    fillChecklist(back,pages[0].right,styles);
     for(const [i,page] of pages.slice(1).entries()){
         const id=Number(back.getAttribute("id"))+i+1;
         if(page.kind==="signatures"){
@@ -144,7 +145,7 @@ function fillBackPages(section,front,back,pages,styles){
             const [t,gap,p]=prototype.map(n=>n.cloneNode(true));
             put(t,page.title);
             const table=p.getElementsByTagNameNS(HP,"tbl")[0];
-            table.setAttribute("id",String(id));fillChecklist(table,page.right);
+            table.setAttribute("id",String(id));fillChecklist(table,page.right,styles);
             section.append(t,gap,p);
         }
     }

@@ -1,3 +1,5 @@
+export {busReferenceFares} from "./reference.js";
+import {tripFareLines} from "./reference.js";
 export const modes = ["관용차", "자가용", "동승", "철도", "선박", "항공"];
 export const proofOptions = {
     "관용차": [],
@@ -16,26 +18,47 @@ export function isoDate(date) {
 export function dateLabel(str) {
     return str ? str.split("-").map((v, i) => i ? Number(v) : v).join(". ") + "." : "";
 }
+function endAfterDays(start, days) {
+    const date=new Date(start+"T12:00:00");
+    date.setDate(date.getDate()+Math.max(1,Number(days)||1)-1);
+    return isoDate(date);
+}
 export function newLeg(part, from = null, to = null) {
     return {id: crypto.randomUUID?.() || Math.random().toString(36).slice(2), part, from, to,
         date: "", mode: "", fare: null};
+}
+function preferredMode(chosen) {
+    return chosen.includes("자가용") ? "자가용" : chosen[0] || "";
 }
 export function createDraft(seed) {
     const today = new Date();
     const yesterday = new Date(today);
     yesterday.setDate(today.getDate() - 1);
     const stops = [seed.from, ...(seed.via ? [seed.via] : []), seed.to];
-    const legs = stops.slice(1).map((stop, i) => newLeg("out", i === 0 ? seed.from : null, stop));
-    legs.push(newLeg("back"));
+    const legs = stops.slice(1).map((stop, i) => newLeg("out", stops[i] || "", stop || ""));
+    legs.push(newLeg("back", seed.to || "", seed.from || ""));
+    const selectedModes = seed.modes?.length ? [...seed.modes] : (seed.desktop ? ["자가용"] : []);
+    if (seed.desktop) {
+        for (const leg of legs) leg.mode = preferredMode(selectedModes);
+    }
+    const firstEntry = legs.length === 2 ? {
+        origin: seed.from ? null : "",
+        destination: seed.to ? null : ""
+    } : null;
+    const stay=seed.desktop && seed.lodging;
+    const start=isoDate(yesterday), days=stay?.days || 1;
+    const automaticLocal=stay && stay.automaticLocal && stay.localNights===Math.max(0,days-1-(seed.groupNights||0)-(seed.friends||0));
     return {
-        org: "", rank: "", name: "", passengers: [], purpose: "", reference: "",
-        start: isoDate(yesterday), end: isoDate(yesterday), startTime: "09:00", endTime: "18:00",
-        signed: isoDate(today), claimClass: seed.claimClass, legs,
-        modes: [...seed.modes], proofs: [], proofLegs: {}, extras: "",
+        org: seed.profile?.org || "", rank: "", name: "", passengers: [], purpose: "", reference: "",
+        start, end:endAfterDays(start,days), dateTouched:days>1, startTime: "08:30", endTime: "16:30",
+        signed: isoDate(today), claimClass: seed.claimClass, legs, firstEntry, blankRoute: !seed.from && !seed.to,
+        modes: selectedModes, proofs: [], proofLegs: {}, extras: "",
         sameDay: false, intraDate: "", meals: Math.max(0, seed.meals || 0),
-        mealProvided: (seed.meals || 0) > 0, hotelProvided: !!seed.hotelProvided,
-        providedNights: seed.hotelProvided ? 0 : Math.max(0,Number(seed.groupNights)||0),
-        hotelPaid: seed.hotelPaid ? String(seed.hotelPaid) : "", hotelProof: !!seed.hotelPaid,
+        mealProvided: (seed.meals || 0) > 0, hotelProvided: stay?false:!!seed.hotelProvided,
+        providedNights: seed.hotelProvided && !stay ? 0 : Math.max(0,Number(seed.groupNights)||0),
+        hotelPaid: stay ? String(stay.localPaid || "") : seed.hotelPaid ? String(seed.hotelPaid) : "", hotelProof: !!seed.hotelPaid,
+        ...(seed.desktop && {tripDays:days,localNights:(!stay || automaticLocal)?null:stay.localNights,
+            travelNights:stay?.travelNights || 0,travelPaid:String(stay?.travelPaid || ""),actualPaid:null}),
         friends: seed.friends || 0, advance: "", overReason: "", extraClaim: "",
         mealAdvance: "", mealSpent: "", mealReason: "",
         sponsor: !!seed.sponsor, support: seed.sponsor ? ["교통비"] : [], memo: ""
@@ -50,13 +73,38 @@ export function withDate(d, field, value) {
     }
     return next;
 }
+export function finishPlace(d, id, field) {
+    if (!d.firstEntry) return d;
+    const owner = id + "." + field;
+    const pair = Object.keys(d.firstEntry).find(k => d.firstEntry[k] === owner);
+    if (!pair) return d;
+    const row = d.legs.find(l => l.id === id);
+    return {...d, firstEntry:{...d.firstEntry,[pair]: row?.[field] ? null : ""}};
+}
 export function updateLeg(d, id, field, value) {
     const old = d.legs.find(l => l.id === id);
     if (!old) return d;
     const next = d.legs.map(l => l.id === id ? {...l, [field]: value} : l);
+    if (d.firstEntry && (field === "from" || field === "to")) {
+        const i = next.findIndex(l => l.id === id);
+        const pair = (i === 0) === (field === "from") ? "origin" : "destination";
+        const partner = next[1-i], opposite = field === "from" ? "to" : "from";
+        const owner = id + "." + field;
+        if (d.firstEntry[pair] === owner || (d.firstEntry[pair] === "" && !partner[opposite] && value)) {
+            next[1-i] = {...partner,[opposite]:value};
+            d = {...d,firstEntry:{...d.firstEntry,[pair]:owner}};
+        } else if (d.firstEntry[pair] && d.firstEntry[pair] !== owner) {
+            d = {...d,firstEntry:{...d.firstEntry,[pair]:null}};
+        }
+        return reconcileLegs(d,next);
+    }
     // Clear manual amounts only when their referenced segment has really changed.
     const routeChanged = ["from","to","mode"].includes(field) && old[field] !== value;
     if (!routeChanged) return {...d, legs: next};
+    if(field==="to"){
+        const i=next.findIndex(l=>l.id===id);
+        if(next[i+1]?.from==="")next[i+1]={...next[i+1],from:null};
+    }
     return reconcileLegs(d, next);
 }
 export function route(d) {
@@ -92,8 +140,28 @@ export function addStop(d, part) {
     const legs = [...d.legs];
     const index = legs.findLastIndex(l => l.part === part);
     const previous = legs[index];
-    legs.splice(index, 1, newLeg(part, previous.from, ""), {...previous, from: null});
-    return reconcileLegs(d, legs);
+    if (d.firstEntry && part === "out" && d.blankRoute && previous.to && legs[index+1]?.from === previous.to) {
+        legs[index+1] = {...legs[index+1],from:null};
+    }
+    if(d.blankRoute && previous.to)legs.splice(index+1,0,newLeg(part,null,""));
+    else legs.splice(index, 1, newLeg(part, previous.from, ""), {...previous, from: null});
+    return reconcileLegs({...d,firstEntry:null}, legs);
+}
+export function insertWaypoint(d, id) {
+    const index = d.legs.findIndex(leg => leg.id === id);
+    if (index < 0) return d;
+    const leg = d.legs[index];
+    const mode = d.modes.includes(leg.mode) ? leg.mode : preferredMode(d.modes);
+    const first = {...leg, mode, to:"", fare:null};
+    const onward = {...newLeg(leg.part, null, leg.to), mode, date:leg.date};
+    const legs = [...d.legs];
+    legs.splice(index, 1, first, onward);
+    return reconcileLegs({...d, firstEntry:null}, legs);
+}
+export function resetRoute(d) {
+    const mode = preferredMode(d.modes);
+    const legs = ["out","back"].map(part => ({...newLeg(part, "", ""), mode}));
+    return reconcileLegs({...d, blankRoute:true, firstEntry:{origin:"", destination:""}}, legs);
 }
 export function removeStop(d, id) {
     const index = d.legs.findIndex(l => l.id === id);
@@ -103,13 +171,14 @@ export function removeStop(d, id) {
     legs.splice(index, 1);
     return reconcileLegs(d, legs);
 }
-export function changeModes(d, mode) {
+export function changeModes(d, mode, selectFallback=false) {
     const chosen = d.modes.includes(mode) ? d.modes.filter(k => k !== mode) : [...d.modes,mode];
     const allowed = new Set(chosen.flatMap(k => proofOptions[k]));
     const previous = new Map(route(d).map(l => [l.id,l.mode]));
+    const fallback = selectFallback || chosen.length === 1 ? preferredMode(chosen) : "";
     const legs = d.legs.map(l => {
         const prior = previous.get(l.id);
-        const mode = chosen.length === 1 ? chosen[0] : chosen.includes(prior) ? prior : "";
+        const mode = chosen.includes(prior) ? prior : fallback;
         return mode === prior ? {...l,mode} : {...l,mode,fare:null};
     });
     return {...d,modes:chosen,legs,proofs:d.proofs.filter(p=>allowed.has(p)),
@@ -129,6 +198,57 @@ export function majority(history) {
 function asNumber(text) {
     return /^\d+$/.test(String(text)) && Number.isSafeInteger(Number(text)) ? Number(text) : null;
 }
+function stayLimit(value, ceiling) {
+    return Math.min(ceiling,Math.max(0,Math.trunc(Number(value)||0)));
+}
+const hasAmount=value=>value!=null && value!=="";
+export function setStayNights(d,kind,value,max) {
+    const count=stayLimit(value,max);
+    if(kind==="group")return {...d,hotelProvided:false,providedNights:count};
+    return {...d,[{local:"localNights",travel:"travelNights",friends:"friends"}[kind]]:count};
+}
+export function setStayReceipt(d,key,value) {
+    const next={...d,[key]:value,actualPaid:null};
+    const present=hasAmount(next.hotelPaid)||hasAmount(next.travelPaid);
+    const wasPresent=hasAmount(d.hotelPaid)||hasAmount(d.travelPaid)||hasAmount(d.actualPaid);
+    return {...next,hotelProof:present && (!wasPresent || d.hotelProof)};
+}
+export function setActualPaid(d,stay,value) {
+    if(stay.paidNights>0 && !stay.travelNights && !hasAmount(d.travelPaid))return setStayReceipt(d,"hotelPaid",value);
+    if(stay.travelNights>0 && !stay.paidNights && !hasAmount(d.hotelPaid))return setStayReceipt(d,"travelPaid",value);
+    return {...d,actualPaid:value,hotelProof:hasAmount(value) && (!hasAmount(stay.actualPaid) || d.hotelProof)};
+}
+export function restoreTripDays(d,days) {
+    return d.start?{...d,tripDays:days,end:endAfterDays(d.start,days),dateTouched:days>1}:d;
+}
+function desktopLodging(d,seed,info,nights,provided,friends) {
+    const available=nights-provided-friends;
+    const paidNights=d.localNights==null ? available : stayLimit(d.localNights,available);
+    const travelNights=stayLimit(d.travelNights,2);
+    const hasHotel=paidNights+travelNights>0;
+    const cap=d.claimClass===2 && info && hasHotel ? info.perNight*(paidNights+travelNights) : null;
+    const entered=[d.hotelPaid,d.travelPaid].filter(hasAmount).map(asNumber);
+    const subtotal=entered.length && !entered.includes(null)?entered.reduce((a,b)=>a+b,0):"";
+    const actualPaid=d.actualPaid??subtotal;
+    // One receipt category can use the amount entered on the form directly.
+    // For a mixed stay, keep the independently entered receipts and their separate caps.
+    const localOnly=paidNights>0 && !travelNights && !hasAmount(d.travelPaid);
+    const travelOnly=travelNights>0 && !paidNights && !hasAmount(d.hotelPaid);
+    const localReceipt=(localOnly?d.actualPaid:null)??d.hotelPaid??"";
+    const travelReceipt=(travelOnly?d.actualPaid:null)??d.travelPaid??"";
+    const matches=d.actualPaid==null || !hasAmount(d.actualPaid) || localOnly || travelOnly || asNumber(d.actualPaid)===subtotal;
+    const amounts=[[paidNights,asNumber(localReceipt)],[travelNights,asNumber(travelReceipt)]]
+        .filter(([count,amount])=>count>0 && amount!=null);
+    const friendAmount=friends*(seed.lodging?.friendRate || 0);
+    let recognized=friendAmount || null;
+    if(matches && amounts.length && (d.claimClass===1 || info)){
+        recognized=amounts.reduce((sum,[count,amount])=>sum+(d.claimClass===1?amount:Math.min(amount,count*info.perNight)),friendAmount);
+    }
+    const reservedLocal=d.localNights==null?0:paidNights;
+    return {paidNights,travelNights,hasHotel,cap,paid:asNumber(actualPaid),actualPaid,recognized,
+        localReceipt,travelReceipt,limits:{local:available,group:nights-friends-reservedLocal,
+            friends:nights-provided-reservedLocal,travel:2}};
+}
 export function details(d, seed) {
     const legs = route(d);
     const destination = legs.filter(l => l.part === "out").at(-1)?.to || "";
@@ -144,7 +264,8 @@ export function details(d, seed) {
     const selectedProofs=legs.some(l=>l.mode==="동승")
         ? d.proofs.filter(proof=>legs.some(l=>proofOptions[l.mode]?.includes(proof)))
         : d.proofs;
-    const receipts = [...selectedProofs, ...(hasHotel && d.hotelProof ? [hotelSlip] : []),
+    const lodging=seed.desktop ? desktopLodging(d,seed,info,nights,provided,friends) : {paidNights,hasHotel,cap,paid,recognized};
+    const receipts = [...selectedProofs, ...(lodging.hasHotel && d.hotelProof ? [hotelSlip] : []),
         ...d.extras.split(/\n/).map(s => s.trim()).filter(Boolean)];
     const fares = legs.map(l => {
         let amount = "";
@@ -160,7 +281,7 @@ export function details(d, seed) {
         const references=l.mode==="자가용" ? seed.fareReferences?.(l.from,l.to) : undefined;
         return {...l,tier,amount,references};
     });
-    return {legs:fares, destination, nights, friends, provided, paidNights, hasHotel, info, cap, paid, recognized, receipts:[...new Set(receipts)]};
+    return {legs:fares,destination,nights,friends,provided,info,...lodging,receipts:[...new Set(receipts)]};
 }
 export function validation(d, v) {
     if (!d.start || !d.end || !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.endTime))
@@ -174,8 +295,9 @@ export function validation(d, v) {
         if (l.fare != null && l.fare !== "" && asNumber(l.fare) == null) return "운임을 원 단위 숫자로 입력해 주세요.";
     }
     if (d.sameDay && d.intraDate && (d.intraDate < d.start || d.intraDate > d.end)) return "관내출장 날짜를 출장 기간 안에서 선택해 주세요.";
-    if (v.hasHotel && d.hotelPaid && asNumber(d.hotelPaid) == null) return "숙박비 실제 결제액을 원 단위 숫자로 입력해 주세요.";
-    if (v.hasHotel && d.extraClaim && (asNumber(d.extraClaim) == null || (v.cap != null && Number(d.extraClaim) > Math.min(Math.max(0,v.paid-v.cap),Math.floor(v.cap*0.3))))) return "추가 신청액은 실제 초과액과 숙박비 상한의 30% 중 작은 금액 이내로 입력해 주세요.";
+    const amounts=v.limits?[d.hotelPaid,d.travelPaid,d.actualPaid]:v.hasHotel?[d.hotelPaid]:[];
+    if (amounts.some(n=>hasAmount(n) && asNumber(n)==null)) return "숙박비 실제 결제액을 원 단위 숫자로 입력해 주세요.";
+    if (!v.limits && v.hasHotel && d.extraClaim && (asNumber(d.extraClaim) == null || (v.cap != null && Number(d.extraClaim) > Math.min(Math.max(0,v.paid-v.cap),Math.floor(v.cap*0.3))))) return "추가 신청액은 실제 초과액과 숙박비 상한의 30% 중 작은 금액 이내로 입력해 주세요.";
     if (d.mealProvided && (!Number.isInteger(Number(d.meals)) || Number(d.meals) < 1)) return "제공받은 식사 횟수를 입력해 주세요.";
     return "";
 }
@@ -187,7 +309,16 @@ function fuelNote(legs, destination) {
     const dates=[...new Set(legs.map(l=>l.date).filter(Boolean))].map(dateLabel);
     return (dates.join(" · ") || "출장일에")+" "+(destination || "출장지")+"에서 주유했는지 확인.";
 }
-export function receiptHint(name,d,v) {
+export function receiptHint(name,d,v,desktop=false) {
+    if (desktop && proofOptions["자가용"].includes(name)) {
+        const legDates = carEvidenceLegs(name,d,v).map(leg => leg.date).filter(Boolean);
+        const dates = [...new Set(legDates.length ? legDates : [d.start,d.end].filter(Boolean))];
+        const day = dates.map(value => dateLabel(value).replaceAll(" ", "")).join(" · ") || "출장일";
+        const place = v.destination || "출장지";
+        if (name === "주유영수증") return day+"에 "+place+"(또는 이동 경로상)에서 주유한 영수증";
+        if (name === "하이패스 이용내역") return day+" "+place+"까지 도착했음을 소명하는 하이패스 영수증";
+        return day+"에 "+(v.destination ? v.destination+" " : "")+"출장지 주차장 또는 인근 주차장에서 발행한 영수증";
+    }
     if (name === "주유영수증") return fuelNote(carEvidenceLegs(name,d,v),v.destination);
     if (name === "하이패스 이용내역") return "출장일과 통행 구간이 보이는 내역";
     if (name === "주차영수증") return "출장지와 이용일이 보이는 영수증";
@@ -196,9 +327,14 @@ export function receiptHint(name,d,v) {
 }
 export function officeNotes(d,v,seed) {
     const list = [];
+    const lines=tripFareLines(v.legs);
+    if(lines.length)list.push({title:"총 교통비(참고)",text:lines.join("\n"),fareReference:true});
     const trip=[...new Set([d.start,d.end].filter(Boolean))].map(dateLabel).join(" ~ ");
     const period=trip+"(전·후 이동일 포함)";
-    const reference=d.reference.trim() ? "「"+d.reference.trim()+"」" : "출장근거 공문";
+    const purpose = d.purpose.trim(), number = d.reference.trim();
+    const documentLabel = (purpose ? purpose+" 관련 공문" : "출장근거 공문") + (number ? "("+number+")" : "");
+    if ((purpose || number) && !(d.mealProvided && Number(d.meals)>0)) list.push({text:documentLabel});
+    const reference = documentLabel;
     const add = (title,text,boldText) => list.push({title,text,boldText});
     if (d.mealProvided && Number(d.meals)>0) add("식사 제공 "+d.meals+"식","① "+reference+"에서 식사 제공 여부를 확인하세요.\n② 품의접수목록에서 해당 출장의 지출품의를 확인하세요.\n③ "+trip+" 당일과 전후 원인행위 목록에서 실제 결제된 식대를 확인하세요.");
     if (d.sameDay) add("관내·관외출장 중복", "일비와 교통비는 지급하고, 식비는 출장시간에 따라 감액하세요. (식비의 절반 이상 감액을 권장합니다.)");
@@ -221,8 +357,8 @@ export function officeNotes(d,v,seed) {
     }
     if (v.provided) add("숙박 제공 "+v.provided+"박",period+" 중 실제 숙박한 날짜와 해당 날짜의 세부 지출내역을 확인하세요.");
     if(v.recognized!=null) add((v.info?.officialName||v.destination)+" 인정금액 "+money(v.recognized));
-    if(v.hasHotel && v.cap!=null && v.paid>v.cap && d.extraClaim) add("상한 초과 신청 "+money(d.extraClaim),"출장 종료 다음 날부터 1주일 안에 신청했는지, 부득이한 사유와 매출전표가 있는지 확인하세요. 추가 지급 한도는 숙박비 상한의 30%입니다.");
-    if(d.sponsor) add("주최기관 여비 지원"+(d.support.length?" · "+d.support.join("·"):""),"공문과 지급 내역을 대조해 다른 기관이 부담한 금액을 같은 항목에서 빼세요.");
+    if(!seed.desktop && v.hasHotel && v.cap!=null && v.paid>v.cap && d.extraClaim) add("상한 초과 신청 "+money(d.extraClaim),"출장 종료 다음 날부터 1주일 안에 신청했는지, 부득이한 사유와 매출전표가 있는지 확인하세요. 추가 지급 한도는 숙박비 상한의 30%입니다.");
+    if(d.sponsor) add((seed.desktop?"주최기관 여비지급":"주최기관 여비 지원")+(d.support.length?" · "+d.support.join("·"):""),"공문과 지급 내역을 대조해 다른 기관이 부담한 금액을 같은 항목에서 빼세요.");
     const work=seed.frequent;
     if(work && v.legs[0].from && v.legs[0].from!==work){
         const last=work.charCodeAt(work.length-1), finalConsonant=(last-0xac00)%28;
@@ -232,56 +368,6 @@ export function officeNotes(d,v,seed) {
     if(d.memo.trim()) add("출장자 전달사항", d.memo.trim());
     return list;
 }
-// A saved segment can repeat its only price in gen/pre. Its offer labels identify the grades actually sold.
-export function busReferenceFares(view, pair = view?.gradeSegmentOverride, pickedOffers = []) {
-    if (!view || view.partialRoute) return [];
-    const legs = view.areaSegments?.length ? view.areaSegments : view.segments || [];
-    if (legs.some(l=>/rail|train|ferry|dosun|ship|air|철도|선박|항공/i.test([l.kind,l.mode,l.edge_type].join(" ")))) return [];
-    const rows = pair?.gradeChoiceSegments || [];
-    const grades = [["일반","gen","general"],["우등","pre","premium"]];
-    const fixed = rows.length ? Math.max(0,(pair.gen ?? 0)-rows.reduce((sum,r)=>sum+(r.gen || 0),0)) : 0;
-    const result = [];
-    for (const [label,column,storedKey] of grades) {
-        let amounts = [];
-        if (rows.length) {
-            let available = false;
-            let totals = [fixed + (pair.fixedExtra || 0)];
-            for (const [i,row] of rows.entries()) {
-                const offers = row.savedOffers || [];
-                const matching = offers.filter(o=>o.label.includes(label) && o.amount>0);
-                const named = row[column+"Label"];
-                const declared = matching.length>0 || (!offers.length && row[column]>0 && (!named || named.includes(label)));
-                available ||= declared;
-                const chosen = pickedOffers[i];
-                const preferred = chosen?.label?.includes(label) && chosen.amount>0 ? chosen.amount : row[column];
-                let values;
-                if (matching.length) {
-                    values = matching.some(o=>o.amount===preferred) ? [preferred] : [...new Set(matching.map(o=>o.amount))];
-                } else {
-                    // When a feeder has one grade, the existing itinerary uses it for either through fare.
-                    const fixedLeg = row[column] || chosen?.amount || (offers.every(o=>o.amount===offers[0]?.amount) ? offers[0]?.amount : null);
-                    values = fixedLeg>0 ? [fixedLeg] : [];
-                }
-                totals = [...new Set(totals.flatMap(total=>values.map(value=>total+value)))];
-            }
-            if (available) amounts=totals;
-        } else {
-            const known = Number(view[storedKey] ?? view.localBusDisplay?.[column==="pre"?"deluxe":"general"]);
-            const labels = legs.filter(l=>l.fare_counted!==false).map(l=>l.fareClass || l.fareType || l.grade || "");
-            const sold = labels.some(s=>s.includes(label));
-            const hasGradeLabels = labels.some(s=>/일반|우등/.test(s));
-            if (known>0 && (view[storedKey]!=null || !hasGradeLabels || sold)) amounts=[known];
-            else if (pair?.[column]>0 || (view.gradeSelectable && view[column]>0)) amounts=[(pair?.[column] ?? view[column]) + (pair?.fixedExtra || 0)];
-            else if (sold && labels.filter(s=>/일반|우등/.test(s)).every(s=>s.includes(label))) {
-                const fare=view.fare ?? view.cost ?? view.gen;
-                if (fare>0) amounts=[fare];
-            }
-        }
-        for(const amount of amounts)if(Number.isSafeInteger(amount) && amount>0)result.push({label,amount});
-    }
-    return result;
-}
-
 export function chosenFareLookup(seed, stored) {
     const from=seed.from, to=seed.to;
     const current = seed.selectedFare != null && !seed.via && from && to ? {amount:seed.selectedFare,grade:seed.selectedGrade} : null;

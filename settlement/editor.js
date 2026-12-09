@@ -1,5 +1,6 @@
-import {createDraft,details,withDate,updateLeg,addStop,removeStop,changeModes,validation,proofOptions,
-    modes,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,chosenFareLookup,majority,passengerUnits} from "./model.js";
+import {createDraft,details,withDate,updateLeg,finishPlace,addStop,insertWaypoint,removeStop,resetRoute,changeModes,validation,proofOptions,
+    modes,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,chosenFareLookup,majority,passengerUnits,
+    setStayNights,setStayReceipt,setActualPaid,restoreTripDays} from "./model.js";
 import {documentPages,isFareAmount,fareCell} from "./form.js";
 import layout from "./form-layout.js";
 
@@ -7,11 +8,22 @@ const {createElement:h,useState,useRef,useEffect}=window.React;
 const button=(label,onClick,props={})=>h("button",{type:"button",onClick,...props},label);
 const input=(value,onChange,label,props={})=>h("input",{type:"text",value:value??"","aria-label":label,
     onChange:e=>onChange(e.target.value),...props});
+function ResetGlyph() {
+    return h("svg",{width:"18",height:"18",viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",
+        strokeWidth:"2.2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},
+        h("path",{d:"M4 4v6h6"}),h("path",{d:"M5.5 15a7.5 7.5 0 1 0 1.8-7.8L4 10"}));
+}
+function TripPlace({value="",city,change,label}) {
+    const suffix=city ? "("+city+")" : "";
+    return h("label",{className:"st-trip-place"},
+        input(value,change,label,{onBlur:()=>{if(suffix && value.trimEnd().endsWith(suffix))change(value.trimEnd().slice(0,-suffix.length).trimEnd());}}),
+        suffix && !value.trimEnd().endsWith(suffix) && h("span",null,suffix));
+}
 function Field({title,required=false,children,hint}) {
     return h("div",{className:"st-field"},h("div",{className:"st-label"},title,required&&h("span",{"aria-hidden":true}," *"),hint&&h("small",null,hint)),h("div",{className:"st-control"},children));
 }
-function Check({label,on,change,title}) {
-    return h("label",{className:"st-check",title},h("input",{type:"checkbox",checked:on,onChange:change}),label);
+function Check({label,on,change,title,describedBy}) {
+    return h("label",{className:"st-check",title},h("input",{type:"checkbox",checked:on,onChange:change,"aria-describedby":describedBy}),label);
 }
 function Segments({labels,selected,choose,aria}) {
     return h("div",{className:"st-segment",role:"group","aria-label":aria},labels.map((s,i)=>button(s,()=>choose(i),{key:s,"aria-pressed":i===selected})));
@@ -37,15 +49,19 @@ function Period({d,apply}) {
         input(d[k],v=>apply(s=>withDate(s,k,v)),i?"종료일":"시작일",{type:"date",required:true,onClick:e=>{try{e.currentTarget.showPicker?.();}catch{}}}),
         h(TimeBox,{value:d[k+"Time"],label:i?"종료 시각":"시작 시각",change:v=>apply(s=>({...s,[k+"Time"]:v}))}))));
 }
-function City({value,change,label,seed}) {
-    return h("div",{className:"st-city",role:"group","aria-label":label},h(seed.CityInput,{
+function City({value,change,finish,focus,label,seed}) {
+    return h("div",{className:"st-city",role:"group","aria-label":label,
+        onBlur:finish,onFocus:focus,
+        onClick:finish && (e=>{if (e.target.closest(".sug-item")) finish();}),
+        onKeyUp:finish && (e=>{if (e.key==="Enter" && (!seed.desktop || (!e.nativeEvent.isComposing && e.nativeEvent.keyCode!==229))) finish();})},h(seed.CityInput,{
         value,onChange:change,onSelect:change,onClear:()=>change(""),placeholder:label,label:"",
         list:seed.cityList,mascotMap:seed.mascotMap}));
 }
 function patchPaid(s,value){
     return {...s,hotelPaid:value,hotelProof:!value?false:!s.hotelPaid?true:s.hotelProof};
 }
-function Evidence({d,v,apply}) {
+function Evidence({d,v,apply,desktop}) {
+    const groupId=window.React.useId();
     const list=d.modes.flatMap(mode=>proofOptions[mode].map(name=>[mode,name]));
     function toggle(name){
         apply(s=>{
@@ -54,11 +70,13 @@ function Evidence({d,v,apply}) {
             return {...s,proofs,proofLegs};
         });
     }
-    return h("div",{className:"st-evidence-options"},list.map(([mode,name])=>{
+    return h("div",{className:"st-evidence-options"},list.map(([mode,name],i)=>{
         const selected=d.proofs.includes(name), legs=v.legs.filter(l=>l.mode===mode);
-        return h("div",{key:name},h(Check,{label:name,on:selected,change:()=>toggle(name)}),
-            selected&&h("small",null,receiptHint(name,d,v)),
-            selected&&legs.length>1&&h("details",null,h("summary",null,"해당 구간"),legs.map(l=>{
+        const hintId=groupId+"-proof-"+i;
+        return h("div",{key:name},h(Check,{label:name,on:selected,change:()=>toggle(name),describedBy:desktop&&proofOptions["자가용"].includes(name)?hintId:undefined}),
+            (desktop?proofOptions["자가용"].includes(name):selected)&&h("small",{id:desktop?hintId:undefined},receiptHint(name,d,v,desktop),
+                desktop&&name==="주유영수증"&&h("strong",{className:"st-proof-exclusion"},"※ 출발지에서 주유한 영수증 ×")),
+            !desktop&&selected&&legs.length>1&&h("details",null,h("summary",null,"해당 구간"),legs.map(l=>{
                 const ids=d.proofLegs[name] ?? legs.map(row=>row.id);
                 return h(Check,{key:l.id,label:(l.from||"출발지")+" → "+(l.to||"도착지"),on:ids.includes(l.id),
                     change:()=>{const next=ids.includes(l.id)?ids.filter(id=>id!==l.id):[...ids,l.id];
@@ -67,22 +85,115 @@ function Evidence({d,v,apply}) {
             })));
     }));
 }
+function LegMode({leg,options,choose,label}) {
+    return h("div",{className:"st-leg-modes",role:"radiogroup","aria-label":label},options.map(mode=>
+        h("label",{key:mode},h("input",{type:"radio",name:"st-mode-"+leg.id,value:mode,
+            checked:leg.mode===mode,onChange:()=>choose(mode)}),h("span",null,mode))));
+}
 function RouteEditor({d,v,seed,apply}) {
+    const [activeId,setActiveId]=useState(null);
+    const container=useRef(null), focusAfterAdd=useRef(null);
+    const legs=v.legs, desktop=seed.desktop;
+    const hasWaypoint=i=>i>=0 && i+1<legs.length && legs[i].part===legs[i+1].part;
+    const edited=legs.findIndex(l=>l.id===activeId);
+    const anchor=edited<0 ? legs.findLastIndex((_,i)=>hasWaypoint(i))
+        : !hasWaypoint(edited) && hasWaypoint(edited-1) ? edited-1 : edited;
+    // Until a row has been edited, keep the add button below reset and insert on the outbound trip.
+    const addRow=anchor<0 ? 1 : anchor;
+    const splitRow=anchor<0 ? 0 : hasWaypoint(anchor) ? anchor+1 : anchor;
+    const options=modes.filter(m=>d.modes.includes(m));
     const change=(id,k,val)=>apply(s=>updateLeg(s,id,k,val));
-    return h("div",{className:"st-routes"},v.legs.map((l,i)=>{
-        const lastInPart=v.legs[i+1]?.part!==l.part;
-        return h("div",{className:"st-leg",key:l.id},
-            h("div",{className:"st-leg-places"},
-                h(City,{value:l.from,change:t=>change(l.id,"from",i && t===v.legs[i-1].to?null:t),label:(i+1)+"구간 출발지",seed}),
-                h("span",{"aria-hidden":true},"→"),
-                h(City,{value:l.to,change:t=>change(l.id,"to",i===v.legs.length-1 && t===v.legs[0].from?null:t),label:(i+1)+"구간 도착지",seed}),
-                button(lastInPart?"+":"−",()=>apply(s=>lastInPart?addStop(s,l.part):removeStop(s,l.id)),
-                    {title:lastInPart?"경유지 추가":"경유지 삭제","aria-label":(l.part==="out"?"가는":"돌아오는")+" 경유지 "+(lastInPart?"추가":"삭제")})),
-            (d.modes.length>1||d.legs.length>2)&&h("div",{className:"st-leg-info"},
-                d.modes.length>1&&h("select",{value:l.mode,"aria-label":(i+1)+"구간 교통수단",onChange:e=>change(l.id,"mode",e.target.value)},
-                    h("option",{value:""},"수단 선택"),d.modes.map(m=>h("option",{key:m},m))),
-                d.legs.length>2&&input(l.date,t=>change(l.id,"date",t),(i+1)+"구간 이동일",{type:"date",min:d.start,max:d.end})));
+    const finish=(id,k)=>apply(s=>finishPlace(s,id,k));
+
+    function insert() {
+        const id=legs[splitRow].id;
+        focusAfterAdd.current=id;
+        setActiveId(id);
+        apply(s=>insertWaypoint(s,id));
+    }
+    window.React.useLayoutEffect(()=>{
+        if(focusAfterAdd.current) {
+            const row=container.current?.querySelector('[data-leg-id="'+CSS.escape(focusAfterAdd.current)+'"]');
+            row?.querySelector(".st-route-destination input.input-field")?.focus();
+            focusAfterAdd.current=null;
+        }
+    },[d.legs]);
+
+    return h("div",{className:"st-routes",ref:container},legs.map((l,i)=>{
+        const via=hasWaypoint(i);
+        const field=(key,name)=>h(City,{value:l[key],change:t=>change(l.id,key,t),finish:()=>finish(l.id,key),
+            focus:desktop?()=>setActiveId(l.id):undefined,label:(i+1)+"구간 "+name,seed});
+        const destination=field("to","도착지");
+        const modeLabel=(i+1)+"구간 교통수단";
+        const legActions=desktop
+            ? h("div",{className:"st-route-actions"},
+                i===addRow&&button("+",insert,{className:"d2-route-action st-search-symbol st-add-waypoint",
+                    title:"경유지 추가","aria-label":"경유지 추가"}),
+                i===0&&button(h(ResetGlyph),()=>{setActiveId(null);apply(resetRoute);},
+                    {className:"d2-route-action st-search-symbol st-reset-route",title:"리셋","aria-label":"리셋"}))
+            : button(via?"−":"+",()=>apply(s=>via?removeStop(s,l.id):addStop(s,l.part)),
+                {title:via?"경유지 삭제":"경유지 추가","aria-label":(l.part==="out"?"가는":"돌아오는")+" 경유지 "+(via?"삭제":"추가")});
+        return h("div",{className:"st-leg",key:l.id,"data-leg-id":desktop?l.id:undefined},
+            h("div",{className:"st-leg-places"},field("from","출발지"),h("span",{"aria-hidden":true},"→"),
+                desktop ? h("div",{className:"st-route-destination"},destination,
+                    via&&button("−",()=>apply(s=>removeStop(s,l.id)),{className:"st-remove-waypoint",
+                        title:"경유지 삭제","aria-label":(i+1)+"구간 경유지 삭제"})) : destination,
+                legActions),
+            (d.modes.length>1||legs.length>2)&&h("div",{className:"st-leg-info"},
+                d.modes.length>1&&(desktop
+                    ? h(LegMode,{leg:l,options,choose:m=>change(l.id,"mode",m),label:modeLabel})
+                    : h("select",{value:l.mode,"aria-label":modeLabel,onChange:e=>change(l.id,"mode",e.target.value)},
+                        h("option",{value:""},"수단 선택"),d.modes.map(m=>h("option",{key:m},m)))),
+                legs.length>2&&input(l.date,t=>change(l.id,"date",t),(i+1)+"구간 이동일",{type:"date",min:d.start,max:d.end})));
     }));
+}
+const stayOptions=[
+    {kind:"local",name:"현지",count:"paidNights",receipt:"hotelPaid"},
+    {kind:"group",name:"합숙제공",count:"provided"},
+    {kind:"travel",name:"이동일",count:"travelNights",receipt:"travelPaid"},
+    {kind:"friends",name:"친지집",count:"friends"}
+];
+function DesktopLodging({v,open}) {
+    return h("div",{className:"st-lodging-buttons",role:"group","aria-label":"숙박"},stayOptions.map(option=>{
+        const count=v[option.count];
+        return button(option.name+(count?" "+count+"박":""),e=>open(option,e.currentTarget),{
+            key:option.kind,className:"st-quick-button","aria-haspopup":"dialog","data-stay":option.kind,"data-active":count>0?true:undefined});
+    }));
+}
+function StayPopup({stay,v,apply,close}) {
+    const ref=useRef(null), {option}=stay;
+    const {kind,name,receipt}=option;
+    const count=v[option.count],limit=v.limits[kind];
+    window.React.useLayoutEffect(()=>{
+        const panel=ref.current,trigger=stay.trigger;
+        panel.showModal();
+        const place=()=>{
+            const anchor=trigger.getBoundingClientRect();
+            const bounds=trigger.closest(".st-editor").getBoundingClientRect();
+            const left=Math.min(bounds.right-panel.offsetWidth-8,Math.max(bounds.left+8,anchor.left+(anchor.width-panel.offsetWidth)/2));
+            const below=anchor.bottom+6;
+            panel.style.left=left+"px";
+            panel.style.top=(below+panel.offsetHeight<=bounds.bottom-8?below:Math.max(bounds.top+6,anchor.top-panel.offsetHeight-6))+"px";
+        };
+        place();
+        const scroll=trigger.closest(".st-editor-scroll");
+        scroll.addEventListener("scroll",place,{passive:true});window.addEventListener("resize",place);
+        return ()=>{scroll.removeEventListener("scroll",place);window.removeEventListener("resize",place);panel.close();trigger.focus({preventScroll:true});};
+    },[stay]);
+    function setCount(raw){
+        apply(s=>setStayNights(s,kind,raw,limit));
+    }
+    return h("dialog",{ref,className:"st-stay-popup","aria-label":name,onCancel:e=>{e.preventDefault();e.stopPropagation();close();},
+        onClick:e=>{if(e.target!==ref.current)return;const b=ref.current.getBoundingClientRect();
+            if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close();}},
+        h("div",{className:"st-stay-popup-head"},h("strong",null,name),button("확인",close,{className:"st-quick-button"})),
+        h("div",{className:"st-stay-popup-row"},h("span",null,"박수"),h("span",{className:"st-popup-count"},
+            button("−",()=>setCount(count-1),{"aria-label":name+" 1박 줄이기",disabled:count<=0}),
+            h(Numeric,{label:name+" 박수",value:count,max:limit,onFocus:e=>e.target.select(),onChange:setCount}),
+            button("+",()=>setCount(count+1),{"aria-label":name+" 1박 늘리기",disabled:count>=limit}))),
+        receipt&&h("label",{className:"st-stay-popup-row"},h("span",null,"영수증 금액"),h("span",{className:"st-popup-money"},
+            h(Numeric,{value:kind==="local"?v.localReceipt:v.travelReceipt,label:name+" 영수증 금액",
+                onChange:t=>apply(s=>setStayReceipt(s,receipt,t))}),"원")));
 }
 function Lodging({d,v,apply}) {
     const patch=(k,val)=>apply(s=>({...s,[k]:val}));
@@ -122,25 +233,25 @@ function amountContent(value,reference) {
 function signatureRow(name,applicant=false) {
     return [applicant?"신 청 인":"동 승 인",applicant?"성 명":"",name,"(인)"].map((s,i)=>h("span",{key:i},s));
 }
-function BackSheet({page,edit}) {
+function BackSheet({page,edit,cellEditor,passengerCell}) {
     if(page.kind==="signatures")return h("article",{className:"st-back-paper"},h("h3",null,page.title),
-        page.passengers.map((name,i)=>h("div",{key:i,className:"st-sign-grid"},signatureRow(name))));
+        page.passengers.map((name,i)=>h("div",{key:i,className:"st-sign-grid"},signatureRow(passengerCell(page.start+i,name)))));
     return h("article",{className:"st-back-paper"},h("h3",null,page.title),page.kind==="evidence"
         ?h("div",{className:"st-back-grid"},[["증빙 붙이는 곳",[]],["여비담당자 체크",page.right]].map(([title,notes])=>
-            h("section",{key:title},h("h4",null,title),notes.map((note,i)=>h("div",{className:"st-check-note",key:i},
-                note.title && h("strong",null,"☐ "+note.title),note.text && h("p",null,note.text,note.boldText && h("strong",null," "+note.boldText)))))))
+            h("section",{key:title},h("h4",null,title),notes.map((note,i)=>h("div",{className:"st-check-note"+(note.fareReference?" st-office-fare":""),key:i},
+                note.title && h("strong",null,(note.fareReference?"":"☐ ")+note.title),note.text && h("p",null,note.fareReference?note.text.split("\n").map((line,n)=>h(MoneyText,{key:n,value:line})):note.text,note.boldText && h("strong",null," "+note.boldText)))))))
         :h("table",null,h("thead",null,h("tr",null,["일자","교통편","출발지","도착지","등급","금액"].map(c=>h("th",{key:c},c)))),
             h("tbody",null,page.rows.map((l,i)=>{
                 const fare=fareCell(l);
                 const cells=[["date","이동일",dateLabel(l.date)],["mode","교통편",l.mode],["from","출발지",l.from],
                     ["to","도착지",l.to],["grade","등급",l.tier],["fare","운임",fare.text]];
-                return h("tr",{key:l.id},cells.map(([key,label,value])=>h("td",{key},button(
+                return h("tr",{key:l.id},cells.map(([key,label,value])=>h("td",{key},cellEditor(l.id+"."+key) || button(
                     key==="fare"?amountContent(value,fare.reference):value||"\u00a0",
-                    ()=>edit({id:l.id+"."+key,legId:l.id,key,label}),{"aria-label":label+" "+(page.start+i)+"구간",
+                    ()=>edit({id:l.id+"."+key,legId:l.id,key,label}),{"aria-label":label+" "+(page.start+i)+"구간","data-st-cell":l.id+"."+key,
                         className:key==="fare" && (fare.reference || isFareAmount(value))?"st-ref-fare":undefined}))));
             }))));
 }
-function FrontSheet({fields,passengers,name,edit,changeOrg}) {
+function FrontSheet({fields,passengers,name,edit,changeOrg,desktop,patch,cellEditor,passengerCell}) {
     const byCell=new Map(fields.map(f=>[f.row+","+f.col,f]));
     const byId=new Map(fields.map(f=>[f.id,f]));
     function control(f) {
@@ -148,9 +259,13 @@ function FrontSheet({fields,passengers,name,edit,changeOrg}) {
         if(f.id==="org"){
             return input(f.text,changeOrg,label,{className:"st-cell-input",onFocus:()=>edit("")});
         }
-        return button(f.amountCell?amountContent(f.text,f.reference):f.text || "\u00a0",()=>edit(f.id),{
+        if(desktop && (f.id==="name" || f.id==="rank")){
+            return input(f.text,t=>patch(f.id,t),label,{className:"st-cell-input",onFocus:()=>edit(""),
+                list:f.id==="rank"?"st-rank-history":undefined,onBlur:f.id==="rank"?e=>rememberRank(e.target.value):undefined});
+        }
+        return cellEditor(f.id) || button(f.amountCell?amountContent(f.text,f.reference):f.text || "\u00a0",()=>edit(f.id),{
             className:"st-sheet-cell"+(f.muted || f.reference?" st-ref-fare":"")+(f.left?" st-left":""),
-            "aria-label":label,title:f.label
+            "aria-label":label,title:f.label,"data-st-cell":f.id
         });
     }
     const total=layout.columns.reduce((a,b)=>a+b,0);
@@ -165,52 +280,105 @@ function FrontSheet({fields,passengers,name,edit,changeOrg}) {
             }))),
             h("tr",null,h("td",{colSpan:layout.columns.length,className:"st-signature"},
                 h("p",null,layout.declaration),control(byId.get("attachments")),
-                control(byId.get("signed")),passengers.length?[
-                    button(signatureRow(name,true),()=>edit("signature"),{key:"applicant",className:"st-sheet-cell st-sign-grid","aria-label":"정산서 신청인 성명"}),
-                    ...passengers.map((person,i)=>h("div",{key:i,className:"st-sign-grid"},signatureRow(person)))
+                control(byId.get("signed")),desktop||passengers.length?[
+                    desktop?h("div",{key:"applicant",className:"st-sign-grid"},signatureRow(
+                        input(name,t=>patch("name",t),"정산서 신청인 성명",{className:"st-cell-input",onFocus:()=>edit("")}),true)):
+                        button(signatureRow(name,true),()=>edit("signature"),{key:"applicant",className:"st-sheet-cell st-sign-grid","aria-label":"정산서 신청인 성명"}),
+                    ...passengers.map((person,i)=>h("div",{key:i,className:"st-sign-grid"},signatureRow(passengerCell(i,person))))
                 ]:control(byId.get("signature")))))),
         layout.footnotes.map((t,i)=>h("p",{key:i,className:"st-form-footnote"},t)));
 }
 function InlineEditor({field:f,d,v,seed,apply,onClose}) {
     const box=useRef(null);
-    useEffect(()=>{box.current?.querySelector("input,select,textarea")?.focus();},[f.id]);
+    useEffect(()=>{
+        if(!seed.desktop)box.current?.querySelector("input,select,textarea")?.focus();
+    },[f.id]);
+    window.React.useLayoutEffect(()=>{
+        if(!seed.desktop)return;
+        const control=box.current?.querySelector("input:not(:disabled),select,textarea") ||
+            box.current?.querySelector("button[aria-pressed=true],button");
+        control?.focus({preventScroll:true});
+    },[f.id]);
     const patch=(k,val)=>apply(s=>({...s,[k]:val}));
     let control;
     if(f.legId){
         const l=v.legs.find(l=>l.id===f.legId),change=val=>apply(s=>updateLeg(s,l.id,f.key,val));
         if(f.key==="from"||f.key==="to"){
-            const row=v.legs.indexOf(l);
-            control=h(City,{value:l[f.key],change:t=>change(f.key==="from" && row>0 && t===v.legs[row-1].to || f.key==="to" && row===v.legs.length-1 && t===v.legs[0].from ? null:t),label:f.label,seed});
+            control=h(City,{value:l[f.key],change,finish:()=>apply(s=>finishPlace(s,l.id,f.key)),label:f.label,seed});
         }else if(f.key==="mode") control=h("select",{value:l.mode,onChange:e=>{
             const m=e.target.value;
             apply(s=>{const next=s.modes.includes(m)?s:{...s,modes:[...s.modes,m],legs:s.legs.map(leg=>({...leg,mode:s.modes.length===1?s.modes[0]:leg.mode}))};return updateLeg(next,l.id,"mode",m);});
         },"aria-label":"교통편"},h("option",{value:"",disabled:true},"선택"),modes.map(m=>h("option",{key:m},m)));
         else if(f.key==="date")control=input(l.date,change,"이동일",{type:"date",min:d.start,max:d.end});
         else if(f.key==="grade")control=h(ClaimClass,{value:d.claimClass,choose:i=>patch("claimClass",i)});
-        else control=h("div",null,h(Numeric,{value:l.fare??l.amount.replace(/[^0-9]/g,""),label:"구간 운임",onChange:change,disabled:["관용차","동승"].includes(l.mode),placeholder:"금액"}),
-            !["관용차","동승"].includes(l.mode)&&button("기본값",()=>change(null),{className:"st-link"}));
+        else {
+            const fixed=["관용차","동승"].includes(l.mode);
+            const amount=h(Numeric,{value:l.fare??"",label:"구간 운임",onChange:t=>change(seed.desktop && t===""?null:t),disabled:fixed,
+                placeholder:seed.desktop?undefined:"금액"});
+            control=seed.desktop?amount:h("div",null,amount,!fixed&&button("기본값",()=>change(null),{className:"st-link"}));
+        }
     }else if(f.id==="period")control=h(Period,{d,apply});
-    else if(f.id==="destination"){
+    else if(f.id==="destination" && seed.desktop){
+        control=h(TripPlace,{value:d.tripPlace,city:v.destination,change:t=>patch("tripPlace",t),label:"정산서 출장(부임)지"});
+    }else if(f.id==="destination"){
         const leg=v.legs.filter(l=>l.part==="out").at(-1);
-        control=h(City,{seed,value:v.destination,change:t=>apply(s=>updateLeg(s,leg.id,"to",t)),label:"출장지"});
-    }else if(f.id==="attachments")control=h("div",null,h(Evidence,{d,v,apply}),v.hasHotel&&h(Check,{label:hotelSlip,on:d.hotelProof,change:()=>patch("hotelProof",!d.hotelProof)}),
-        h("textarea",{value:d.extras,"aria-label":"추가 첨부",placeholder:"추가 첨부 (한 줄에 하나)",onChange:e=>patch("extras",e.target.value)}));
+        control=h(City,{seed,value:v.destination,change:t=>apply(s=>updateLeg(s,leg.id,"to",t)),finish:()=>apply(s=>finishPlace(s,leg.id,"to")),label:"출장지"});
+    }else if(f.id==="attachments")control=h("div",null,h(Evidence,{d,v,apply,desktop:seed.desktop}),v.hasHotel&&h(Check,{label:hotelSlip,on:d.hotelProof,change:()=>patch("hotelProof",!d.hotelProof)}),
+        h("textarea",{value:d.extras,"aria-label":"추가 첨부",placeholder:seed.desktop?undefined:"추가 첨부 (한 줄에 하나)",onChange:e=>patch("extras",e.target.value)}));
     else if(f.id==="signed")control=input(d.signed,t=>patch("signed",t),"신청일",{type:"date"});
-    else if(f.id==="hotelPaid")control=v.hasHotel?h(Numeric,{label:f.label,value:d.hotelPaid,onChange:t=>apply(s=>patchPaid(s,t))}):h("span",null,"숙박하는 날짜와 현지 숙박을 선택하면 입력할 수 있어요.");
-    else if(["advance","mealAdvance","mealSpent"].includes(f.id))control=h(Numeric,{label:f.label,value:d[f.id],onChange:t=>patch(f.id,t),placeholder:f.text||"금액"});
-    else{const k=f.id==="signature"?"name":f.id;control=input(d[k],t=>patch(k,t),f.label);}
+    else if(f.id==="hotelPaid")control=seed.desktop||v.hasHotel
+        ? h(Numeric,{label:f.label,value:seed.desktop?v.actualPaid:d.hotelPaid,onChange:t=>apply(s=>seed.desktop?setActualPaid(s,v,t):patchPaid(s,t))})
+        : h("span",null,"숙박하는 날짜와 현지 숙박을 선택하면 입력할 수 있어요.");
+    else if(["advance","mealAdvance","mealSpent"].includes(f.id))control=h(Numeric,{label:f.label,value:d[f.id],onChange:t=>patch(f.id,t),placeholder:seed.desktop?undefined:(f.text||"금액")});
+    else{const k=f.id==="signature"?"name":f.id;control=input(d[k],t=>patch(k,t),f.label,k==="rank"?{list:"st-rank-history",onBlur:e=>rememberRank(e.target.value)}:{});}
+    if(seed.desktop){
+        function closeOnKey(e){
+            if(e.nativeEvent.isComposing || e.nativeEvent.keyCode===229)return;
+            const enter=e.key==="Enter" && !e.defaultPrevented && e.target.matches("input:not([type=checkbox]):not([type=radio])") && !e.target.closest(".st-city,.st-period");
+            if(e.key!=="Escape" && !enter)return;
+            e.preventDefault();e.stopPropagation();
+            const cell=box.current.parentElement;
+            if(f.legId && (f.key==="from" || f.key==="to"))apply(s=>finishPlace(s,f.legId,f.key));
+            onClose();
+            requestAnimationFrame(()=>cell.querySelector('[data-st-cell="'+CSS.escape(f.id)+'"]')?.focus({preventScroll:true}));
+        }
+        return h("div",{className:"st-in-cell",ref:box,onKeyDown:closeOnKey,
+            onBlur:e=>{if(!e.currentTarget.contains(e.relatedTarget))onClose();}},control);
+    }
     return h("div",{className:"st-inline",ref:box,onKeyDown:e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();onClose();}}},
         h("div",{className:"st-inline-head"},h("strong",null,f.label),button("닫기",onClose)),control);
 }
+const profileKey = "ybez.settlement.applicant";
+function readProfile() {
+    try {
+        const saved=JSON.parse(localStorage.getItem(profileKey)) || {};
+        return {org:typeof saved.org==="string"?saved.org:"",
+            ranks:Array.isArray(saved.ranks)?saved.ranks.filter(v=>typeof v==="string" && v.trim()):[]};
+    } catch { return {org:"",ranks:[]}; }
+}
+function persistProfile(profile) {
+    try { localStorage.setItem(profileKey,JSON.stringify(profile)); } catch { /* Storage is optional. */ }
+}
+function rememberRank(value) {
+    const rank=value.trim(), profile=readProfile();
+    if (rank && !profile.ranks.includes(rank)) persistProfile({...profile,ranks:[rank,...profile.ranks]});
+}
+function rememberOrg(value) {
+    const org=value.trim(), profile=readProfile();
+    if (org!==profile.org) persistProfile({...profile,org});
+}
+
 function Editor({initial,seed,remember,close,launchElement}) {
     const [d,apply]=useState(initial),[pageNo,setPage]=useState(0),[editId,edit]=useState(""),
         [busy,setBusy]=useState(false),[error,setError]=useState("");
     const running=useRef(false);
-    const v=details(d,seed),pages=documentPages(d,v,seed),pageIndex=Math.min(pageNo,pages.length-1),page=pages[pageIndex];
+    const [stayEditor,setStayEditor]=useState(null);
+    const openStay=(option,trigger)=>setStayEditor({option,trigger});
+    const v=details(d,seed),pages=documentPages(d,v,seed,seed.desktop),pageIndex=Math.min(pageNo,pages.length-1),page=pages[pageIndex];
     function chooseMode(mode) {
         apply(current=>{
-            const next=changeModes(current,mode);
-            if(mode!=="동승" || current.modes.includes(mode))return next;
+            const next=changeModes(current,mode,seed.desktop);
+            if(seed.desktop || mode!=="동승" || current.modes.includes(mode))return next;
             return reconcileLegs(next,next.legs.map(leg=>({...leg,mode:"동승",fare:null})));
         });
     }
@@ -230,11 +398,32 @@ function Editor({initial,seed,remember,close,launchElement}) {
     },[fareRoutes,seed]);
     const field=page.kind==="form"?page.fields.find(f=>f.id===editId):typeof editId==="object"&&v.legs.some(l=>l.id===editId.legId)?editId:null;
     const patch=(k,val)=>apply(s=>({...s,[k]:val}));
-    useEffect(()=>{remember(d);setError("");},[d]);
+    const changePassenger=(index,value)=>apply(s=>({...s,passengers:s.passengers.map((name,i)=>i===index?value:name)}));
+    const passengerCell=(index,name)=>seed.desktop ? input(name,t=>changePassenger(index,t),"정산서 동승인 "+(index+1)+" 성명",
+        {className:"st-cell-input",onFocus:()=>edit("")}) : name;
+    const changeOrg=value=>{patch("org",value);rememberOrg(value);};
+    const editor=field && h(InlineEditor,{key:field.id,field,d,v,seed,apply,onClose:()=>edit("")});
+    const cellEditor=id=>seed.desktop && field?.id===id ? editor : null;
+    window.React.useLayoutEffect(()=>{remember(d);},[d]);
+    useEffect(()=>{setError("");},[d]);
     useEffect(()=>{
-        const cancel=e=>{e.preventDefault();if(field)edit("");else if(!running.current)close();};
+        const cancel=e=>{if(e.target!==launchElement)return;e.preventDefault();if(field)edit("");else if(!running.current)close();};
+        let beganOutside=false;
+        const outside=e=>{
+            if(e.target!==launchElement)return false;
+            const r=launchElement.getBoundingClientRect();
+            return e.clientX<r.left || e.clientX>=r.right || e.clientY<r.top || e.clientY>=r.bottom;
+        };
+        const down=e=>{beganOutside=e.button===0 && outside(e);};
+        const click=e=>{if(beganOutside && outside(e) && !running.current)close();beganOutside=false;};
+        launchElement.addEventListener("pointerdown",down);
+        launchElement.addEventListener("click",click);
         launchElement.addEventListener("cancel",cancel);
-        return ()=>launchElement.removeEventListener("cancel",cancel);
+        return ()=>{
+            launchElement.removeEventListener("pointerdown",down);
+            launchElement.removeEventListener("click",click);
+            launchElement.removeEventListener("cancel",cancel);
+        };
     },[field?.id]);
     async function output() {
         if(running.current)return;
@@ -250,37 +439,57 @@ function Editor({initial,seed,remember,close,launchElement}) {
             a.href=url;a.download=["여비정산서",d.start,d.name || v.destination].join("_").replace(/[<>:"/\\|?*\x00-\x1f]/g,"_")+".hwpx";
             document.body.append(a);a.click();a.remove();
             setTimeout(()=>URL.revokeObjectURL(url),60000);
+            close("exported",d);
         }catch(e){setError("HWPX를 만들지 못했어요. "+e.message);}
         finally{running.current=false;setBusy(false);}
     }
     return h("div",{className:"st-shell"},h("header",{className:"st-header"},h("span",null,"여비이지"),h("h1",null,"여비정산서"),
-            button("여비이지로",close,{disabled:busy})),
+            button("여비이지로",()=>close(),{disabled:busy})),
         h("div",{className:"st-columns"},h("section",{className:"st-preview"},
             h("nav",{"aria-label":"출력 미리보기"},pages.map((p,i)=>button(p.title,()=>{setPage(i);edit("");},{key:i,"aria-pressed":pageIndex===i}))),
-            h("div",{className:"st-page-scroll"},page.kind==="form"?h(FrontSheet,{fields:page.fields,passengers:page.passengers,name:d.name,edit,changeOrg:value=>patch("org",value)}):h(BackSheet,{page,edit})),
-            field&&h(InlineEditor,{field,d,v,seed,apply,onClose:()=>edit("")})),
-        h("section",{className:"st-editor"},h("h2",null,"정산서 작성"),h("div",{className:"st-editor-scroll"},
-            h(Field,{title:"신청인"},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급/직위","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>h("label",{key:k},label,input(d[k],t=>patch(k,t),label,{placeholder})))),
+            h("div",{className:"st-page-scroll"},page.kind==="form"?h(FrontSheet,{
+                fields:page.fields,passengers:page.passengers,name:d.name,edit,changeOrg,desktop:seed.desktop,patch,cellEditor,passengerCell
+            }):h(BackSheet,{page,edit,cellEditor,passengerCell})),
+            !seed.desktop&&editor),
+        h("section",{className:"st-editor"},stayEditor&&h(StayPopup,{stay:stayEditor,v,apply,close:()=>setStayEditor(null)}),h("h2",null,"정산서 작성"),h("div",{className:"st-editor-scroll"},
+            h(Field,{title:"신청인"},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급/직위","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>h("label",{key:k},label,input(d[k],k==="org"?changeOrg:t=>patch(k,t),label,{
+                    placeholder,list:k==="rank"?"st-rank-history":undefined,
+                    onBlur:k==="rank"?e=>rememberRank(e.target.value):undefined})))),
+                h("datalist",{id:"st-rank-history"},seed.profile.ranks.map(rank=>h("option",{key:rank,value:rank}))),
                 h("div",{className:"st-passengers"},(d.passengers || []).map((person,i)=>h("label",{key:i},"동승인",
-                    input(person,val=>apply(s=>({...s,passengers:s.passengers.map((v,j)=>j===i?val:v)})),"동승인 "+(i+1)+" 성명",{placeholder:"성명"}),"(인)",
+                    input(person,val=>changePassenger(i,val),"동승인 "+(i+1)+" 성명",{placeholder:"성명"}),"(인)",
                     button("−",()=>apply(s=>({...s,passengers:s.passengers.filter((_,j)=>j!==i)})),{className:"st-link","aria-label":"동승인 "+(i+1)+" 삭제"}))),
-                    button("+",()=>apply(s=>({...s,passengers:[...(s.passengers || []),""]})),{className:"st-link","aria-label":"동승인 추가",title:"동승인 추가"})))),
+                    button(seed.desktop?"동승인 추가":"+",()=>apply(s=>({...s,passengers:[...(s.passengers || []),""]})),{
+                        className:seed.desktop?"st-quick-button st-add-passenger":"st-link",
+                        "aria-label":"동승인 추가",title:"동승인 추가"})))),
             h(Field,{title:"출장목적"},input(d.purpose,t=>patch("purpose",t),"출장목적")),
+            seed.desktop&&h(Field,{title:"출장(부임)지"},h(TripPlace,{value:d.tripPlace,city:v.destination,
+                change:t=>patch("tripPlace",t),label:"출장(부임)지"})),
             h(Field,{title:"근거공문"},input(d.reference,t=>patch("reference",t),"근거공문",{placeholder:"예: 총무과-1207(2026. 12. 7.)"})),
             h(Field,{title:"출장일시",required:true},h(Period,{d,apply}),
                 h(Check,{label:"같은 날 관내출장",on:d.sameDay,change:()=>patch("sameDay",!d.sameDay)}),
                 d.sameDay&&v.nights>0&&input(d.intraDate||d.start,t=>patch("intraDate",t),"관내출장일",{type:"date",min:d.start,max:d.end})),
             h(Field,{title:"출장경로",hint:"운임",required:true},h(RouteEditor,{d,v,seed,apply}),
-                seed.frequent&&v.legs[0].from&&seed.frequent!==v.legs[0].from&&h("small",null,"자주 검색한 출발지는 "+seed.frequent+"입니다. 실제 출발지를 확인해 주세요.")),
+                seed.frequent&&v.legs.every(l=>l.from&&l.to)&&seed.frequent!==v.legs[0].from&&h("small",null,"자주 검색한 출발지는 "+seed.frequent+"입니다. 실제 출발지를 확인해 주세요.")),
             h(Field,{title:"여비 지급등급"},h(ClaimClass,{value:d.claimClass,choose:i=>patch("claimClass",i)})),
-            h(Field,{title:"교통수단"},h("div",{className:"st-modes"},modes.map(m=>button(m,()=>chooseMode(m),{key:m,"aria-pressed":d.modes.includes(m),
-                title:m==="관용차"?"기관 임차차량·전세버스 포함":m}))),h(Evidence,{d,v,apply})),
-            v.nights>0&&h(Field,{title:"숙박"},h(Lodging,{d,v,apply})),
+            h(Field,{title:"교통수단"},h("div",{className:"st-modes",role:seed.desktop?"group":undefined,"aria-label":seed.desktop?"교통수단":undefined},modes.map(m=>{
+                const title=m==="관용차"?"기관 임차차량·전세버스 포함":m;
+                return seed.desktop ? h(Check,{key:m,label:m,on:d.modes.includes(m),change:()=>chooseMode(m),title})
+                    : button(m,()=>chooseMode(m),{key:m,"aria-pressed":d.modes.includes(m),title});
+            })),h(Evidence,{d,v,apply,desktop:seed.desktop})),
+            seed.desktop?h(Field,{title:"숙박"},h(DesktopLodging,{v,open:openStay}),
+                v.hasHotel&&h(Check,{label:hotelSlip+"(영수증)",on:d.hotelProof,change:()=>patch("hotelProof",!d.hotelProof)}))
+                :v.nights>0&&h(Field,{title:"숙박"},h(Lodging,{d,v,apply})),
             h(Field,{title:"식사"},h("div",{className:"st-row"},h(Segments,{aria:"식사 제공",labels:["미제공","제공"],selected:d.mealProvided?1:0,choose:i=>apply(s=>({...s,mealProvided:!!i,meals:i?(s.meals||1):0}))}),
                 d.mealProvided&&h("label",null,h(Numeric,{value:d.meals,min:1,onChange:t=>patch("meals",t),label:"제공받은 식사 횟수"})," 식"))),
             h("details",{className:"st-extra"},h("summary",null,"추가 사항"),
-                h(Field,{title:"주최기관"},h(Check,{label:"여비 지원",on:d.sponsor,change:()=>patch("sponsor",!d.sponsor)}),
-                    d.sponsor&&h("div",{className:"st-row"},["교통비","식비","숙박비"].map(a=>h(Check,{key:a,label:a,on:d.support.includes(a),change:()=>patch("support",d.support.includes(a)?d.support.filter(x=>x!==a):[...d.support,a])})))),
+                h(Field,{title:"주최기관"},h(seed.desktop?"div":window.React.Fragment,seed.desktop?{className:"st-sponsor-row"}:null,
+                    h(Check,{label:seed.desktop?"여비지급":"여비 지원",on:d.sponsor,change:()=>apply(s=>({...s,sponsor:!s.sponsor,
+                        support:seed.desktop?(s.sponsor?[]:["일비","식비","숙박비"]):s.support}))}),
+                    d.sponsor&&h("div",{className:seed.desktop?"st-sponsor-items":"st-row",role:"group","aria-label":"주최기관 지급 항목"},
+                        (seed.desktop?["일비","식비","숙박비","교통비"]:["교통비","식비","숙박비"]).map(a=>
+                            h(Check,{key:a,label:seed.desktop && ["숙박비","교통비"].includes(a)?a.slice(0,-1):a,on:d.support.includes(a),
+                                change:()=>apply(s=>({...s,support:s.support.includes(a)?s.support.filter(x=>x!==a):[...s.support,a]}))}))))),
                 h(Field,{title:"전달사항"},h("textarea",{value:d.memo,"aria-label":"출장자 전달사항",onChange:e=>patch("memo",e.target.value)})))),
             h("footer",null,error&&h("div",{role:"alert"},error),button(busy?"HWPX 작성 중…":"HWPX 출력",output,{className:"st-output",disabled:busy})))));
 }
@@ -291,6 +500,7 @@ export function openSettlement(seed) {
         const css=document.createElement("link");css.rel="stylesheet";css.href=new URL("editor.css",import.meta.url).href;
         css.dataset.settlement="";document.head.append(css);
     }
+    seed.profile=readProfile();
     seed.fareFor=chosenFareLookup(seed,seed.storedFare);
     const referenceCache=new Map(), knownCities=new Set(seed.cityList);
     const keyFor=(from,to)=>JSON.stringify([from,to]);
@@ -314,9 +524,25 @@ export function openSettlement(seed) {
         return pending.length?Promise.all(pending):null;
     };
     seed.frequent=majority(seed.history);
-    const fingerprint=JSON.stringify([seed.from,seed.via,seed.to,seed.claimClass,seed.selectedFare,seed.selectedGrade,
-        seed.meals,seed.modes,seed.sponsor,seed.hotelPaid,seed.hotelProvided,seed.groupNights,seed.friends]);
-    let draft=lastDraft?.key===fingerprint?lastDraft.value:createDraft(seed);
+    const tripKey=JSON.stringify([seed.from,seed.via,seed.to]);
+    const initial=createDraft(seed);
+    let draft=initial;
+    if (lastDraft?.key===tripKey) {
+        const previous=lastDraft.initial;
+        draft={...lastDraft.value,claimClass:initial.claimClass,meals:initial.meals,mealProvided:initial.mealProvided};
+        if (String(previous.modes)!==String(initial.modes)) {
+            for (const mode of [...draft.modes]) if (!initial.modes.includes(mode)) draft=changeModes(draft,mode);
+            for (const mode of initial.modes) if (!draft.modes.includes(mode)) draft=changeModes(draft,mode);
+        }
+        if(seed.desktop && initial.tripDays!==previous.tripDays)draft=restoreTripDays(draft,initial.tripDays);
+        if(seed.desktop && (initial.hotelPaid!==previous.hotelPaid || initial.travelPaid!==previous.travelPaid)) {
+            draft={...draft,actualPaid:null,hotelProof:initial.hotelProof};
+        }
+        for (const key of ["hotelProvided","providedNights","hotelPaid","hotelProof","friends","sponsor","support","localNights","travelNights","travelPaid"]) {
+            if (JSON.stringify(previous[key])!==JSON.stringify(initial[key])) draft[key]=initial[key];
+        }
+    }
+    if(seed.desktop && Object.keys(draft.proofLegs || {}).length)draft={...draft,proofLegs:{}};
     // A half trip in the calculator has no direction. Preserve a direction chosen in this draft.
     const storedUnits=passengerUnits(details(draft,seed).legs);
     if(seed.passengerUnits>=1 && storedUnits!==1){
@@ -328,12 +554,30 @@ export function openSettlement(seed) {
         const available=[...new Set([...draft.modes,...seed.modes,"동승"])];
         draft=reconcileLegs({...draft,modes:available},draft.legs.map(l=>({...l,mode:"",fare:null})));
     }
-    const dialog=document.createElement("dialog");dialog.className="st-dialog";dialog.setAttribute("aria-label","여비정산서 작성");
+    const dialog=document.createElement("dialog");dialog.className=seed.desktop?"st-dialog st-desktop-form":"st-dialog";dialog.setAttribute("aria-label","여비정산서 작성");
     const trigger=document.activeElement;
     document.body.append(dialog);active=dialog;
     const root=ReactDOM.createRoot(dialog);
-    const close=()=>dialog.close();
+    let current=draft;
+    const close=(reason,value=current)=>{
+        if (!dialog.open) return;
+        rememberOrg(value.org);
+        rememberRank(value.rank);
+        if (reason==="exported") {
+            lastDraft=null;
+            seed.afterDownload(value.legs[0]?.from?.trim() || seed.from, value.legs.filter(l=>l.part==="out").at(-1)?.to);
+        } else {
+            if (value.firstEntry) {
+                for (const leg of value.legs) {
+                    value=finishPlace(finishPlace(value,leg.id,"from"),leg.id,"to");
+                }
+            }
+            lastDraft={key:tripKey,initial,value};
+            seed.applySettlement(value.claimClass,value.mealProvided ? Number(value.meals) : 0);
+        }
+        dialog.close();
+    };
     dialog.addEventListener("close",()=>{root.unmount();dialog.remove();active=null;trigger?.focus();},{once:true});
     dialog.showModal();
-    root.render(h(Editor,{initial:draft,seed,launchElement:dialog,close,remember:value=>{lastDraft={key:fingerprint,value};}}));
+    root.render(h(Editor,{initial:draft,seed,launchElement:dialog,close,remember:value=>{current=value;}}));
 }

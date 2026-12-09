@@ -539,7 +539,7 @@
             segment_type: kind === "hub_transfer" ? kind : leg.edge_type === "FERRY" ? "ferry" : "fare",
             fare: amount, gen: amount, pre: amount, fare_counted: counted,
             fareClass: leg.fare_class, fareType: leg.fare_class || fareKind,
-            grade: leg.canonical_grade, gradeSelectable: false, referenceReverse: reverse,
+            grade: leg.canonical_grade, gradeSelectable: false, referenceReverse: reverse || leg.referenceReverse === true,
             actual_expense_input_required: actualExpense,
             distanceKm: storedDistance(leg),
             distanceRequired: !["BUS", "AIR", "RAIL"].includes(leg.edge_type) || jejuLocalAccess(leg),
@@ -1226,7 +1226,48 @@
         return { ...decision, result };
     }
 
-    async function resolveStored({ origin, destination, canonicalOrigin, canonicalDestination, gradePreference }) {
+    // Index-only override until the next Route_Sim fare import. Keep the collector stop distinct from 남악 (8133).
+    const yeongamJunctionLeg = {
+        leg_id: "bustago_7b94f1b004774d44e1fd4051c9b8",
+        from_node_id: "NODE_0191", to_node_id: "BUSTAGO:8314",
+        from_label: "영암여객자동차터미널(영암)", to_label: "도청입",
+        edge_type: "BUS", transport_mode: "BUS", settle_bucket: "MAIN_FARE",
+        fare_rule: "FIXED", amount_role: "OBSERVED_BUS_FARE", autosum_allowed: true,
+        amount: 4500, fare_class: "시외일반", canonical_grade: "intercity_normal",
+        source: "버스타고", route_ref: "808047802401",
+        fare_provenance: {
+            providers: ["bustago"], from_code: "8047", to_code: "8314",
+            from_name: "영암", to_name: "도청입", service_date: "2026-10-04",
+            source_evidence_ids: ["bustago_7b94f1b004774d44e1fd4051c9b8"]
+        }
+    };
+
+    function junctionPrimary(db, from, to) {
+        const outbound = from === "R075" && to === "R027";
+        if (!outbound && !(from === "R027" && to === "R075")) return null;
+        const side = outbound ? "to" : "from";
+        function importedChoice(a, b, stopSide) {
+            const choice = db.connected.routes[key(a, b)]?.primary;
+            const leg = choice?.semantic_legs?.[0];
+            if (choice?.semantic_legs?.length !== 1 || leg.edge_type !== "BUS" || !isMoney(leg.amount)) return null;
+            const hasStop = facilityName(leg[stopSide + "_label"]) === yeongamJunctionLeg.to_label
+                || leg[stopSide + "_node_id"] === yeongamJunctionLeg.to_node_id;
+            return hasStop ? choice : null;
+        }
+        const exact = importedChoice(from, to, side);
+        const collected = exact || (outbound ? null : importedChoice(to, from, "to"));
+        const sourceLeg = collected?.semantic_legs[0] || yeongamJunctionLeg;
+        const reverseReference = !outbound && !exact;
+        const leg = { ...(reverseReference ? reverseLeg(sourceLeg) : sourceLeg),
+            [side + "_label"]: "도청입구사거리", direct_first: true,
+            referenceReverse: reverseReference || sourceLeg.referenceReverse === true };
+        return { ...exact, route_key: exact?.route_key || key(from, to) + "__BUSTAGO_8314",
+            node_path: [leg.from_node_id, leg.to_node_id], final_path: [leg.from_label, leg.to_label],
+            semantic_legs: [leg], direct: true, fare_snapshot: leg.amount, grade_snapshot: leg.fare_class,
+            fareAuthority: collected ? "connected_7.json" : "버스타고" };
+    }
+
+    async function resolveStored({ origin, destination, canonicalOrigin, canonicalDestination, gradePreference, desktopRegionalFare }) {
         const db = await load();
         const from = db.names.get(origin) || db.names.get(canonicalOrigin);
         const to = db.names.get(destination) || db.names.get(canonicalDestination);
@@ -1279,10 +1320,22 @@
                 && opposite.primary.node_path?.[0] === record.primary.node_path?.at(-1)
                 && opposite.primary.node_path?.at(-1) === record.primary.node_path?.[0];
             const displayRecord = useOpposite ? opposite : record;
-            const displayReverse = reverse || Boolean(useOpposite);
-            const result = materialize(db, displayRecord.primary, origin, destination, displayReverse,
-                useOpposite ? backward : recordKey, grade, alternates);
-            const display = localBusDisplay(db, from, to, displayRecord, result, displayReverse);
+            const junction = desktopRegionalFare && junctionPrimary(db, from, to);
+            const displayReverse = !junction && (reverse || Boolean(useOpposite));
+            // The old regional direct-fare patches price the Samho leg of the former route.
+            const result = materialize(db, junction || displayRecord.primary, origin, destination, displayReverse,
+                useOpposite && !junction ? backward : recordKey, grade, alternates, null, junction ? [] : undefined);
+            if (junction) {
+                result.fareAuthority = junction.fareAuthority;
+                // The regional map shows the searched places. Keep its Namak marker separate from the fare stop.
+                const mapLeg = result.mapSegments[0];
+                const stopPoint = from === "R027" ? "fromCoordinate" : "toCoordinate";
+                if (!mapLeg[stopPoint]) {
+                    const place = coordinates(db, db.localBusRepresentatives.get("R027"), "BUS", "남악");
+                    result.mapSegments = [{ ...mapLeg, [stopPoint]: place }];
+                }
+            }
+            const display = !junction && localBusDisplay(db, from, to, displayRecord, result, displayReverse);
             if (display) result.localBusDisplay = display;
             if (exact?.primary?.grade_display === "journey")
                 result.gradeChoiceRoute = [origin, destination].join(" → ");
@@ -1331,14 +1384,15 @@
             sourceLabel: savedSources.join("·") };
     }
 
-    function approvedPrimary(db, origin, destination) {
+    function approvedPrimary(db, origin, destination, desktopRegionalFare) {
         const localId = value => db.localBusSearchIds.has(value) ? value : db.names.get(value);
         const from = localId(origin);
         const to = localId(destination);
         if (!db.localBusSearchIds.has(from) || !db.localBusSearchIds.has(to) || from === to) return null;
         const pairKey = key(from, to);
         const record = db.componentRoutes[pairKey];
-        const choice = record?.status === "APPROVED" ? record.primary : null;
+        const junction = desktopRegionalFare && junctionPrimary(db, from, to);
+        const choice = junction || (record?.status === "APPROVED" ? record.primary : null);
         if (!choice?.semantic_legs?.length || !choice.semantic_legs.every(leg => leg.edge_type === "BUS")) return null;
 
         const seen = new Set();
@@ -1372,7 +1426,7 @@
         const db = await load();
         const representativeIds = new Map([...db.localBusRepresentatives].map(([id, facility]) => [facility, id]));
         return {
-            getPrimary: (origin, destination) => approvedPrimary(db, origin, destination),
+            getPrimary: (origin, destination, desktopRegionalFare) => approvedPrimary(db, origin, destination, desktopRegionalFare),
             sortSources: localSources,
             localSearchIdForFacility: facility => representativeIds.get(facility) ?? null
         };

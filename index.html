@@ -27168,6 +27168,7 @@ html[data-ybez-ui-mode="compact"] .mobile-selection-panel > .ybez-compact-contro
 #root:has(.desktop-fare-status) .ybez-v12-modal[aria-label="구간별 일반·우등"] .ybez-v12-modal-choice-top {font-size:14px!important;}
 #root:has(.desktop-fare-status) .ybez-v12-modal[aria-label="구간별 일반·우등"] .ybez-v12-modal-choice-bottom {font-size:17px!important;}
 </style>
+<link rel="stylesheet" href="./assets/menu/desktop.css">
 </head>
 <body>
 <!-- R10.2 20260822: deduction modal unit UX; transport proof/passenger/institution half-unit counters; gov daily remains integer -->
@@ -28463,8 +28464,8 @@ const SOURCES_INFO = [
 const JNE_CITIES = new Set(["광주","목포","여수","순천","나주","광양","담양","곡성","구례","고흥","보성","화순","장흥","강진","해남","영암","무안","함평","영광","장성","완도","진도","남악"]);
 let ybezStoredFares;
 // Adapt the approved bus chain for the existing island, via and nationwide calculators.
-function ybezStoredPrimary(from, to) {
-    const saved = ybezStoredFares?.getPrimary(from, to);
+function ybezStoredPrimary(from, to, desktopRegionalFare = false) {
+    const saved = ybezStoredFares?.getPrimary(from, to, desktopRegionalFare);
     if (!saved || !Number.isFinite(saved.fare) || !saved.segments.length) return null;
     const gradeSelectable = saved.general != null && saved.premium != null;
     const segments = saved.segments.map((segment, index) => ({ ...segment,
@@ -31584,7 +31585,8 @@ const App = () => {
     const effectiveTravelLodgingNightsForCap = Math.max(0, Number(tabletTravelLodgingNights) || 0);
     const effectiveLodgingNightsForCap = effectiveLocalLodgingNightsForCap + effectiveTravelLodgingNightsForCap;
     const effectiveFriendLodgingNightsForPay = Math.max(0, Number(friendLodgingNights) || 0);
-    const friendLodgingAmount = effectiveFriendLodgingNightsForPay * 20000;
+    const friendLodgingRate = 20000;
+    const friendLodgingAmount = effectiveFriendLodgingNightsForPay * friendLodgingRate;
     const lodgingCalcActive = effectiveLodgingNightsForCap > 0 || effectiveFriendLodgingNightsForPay > 0;
     const lodgingCapInfo = useMemo(() => lodgingCapForDestination(dest), [dest]);
     const localLodgingCapTotal = effectiveLocalLodgingNightsForCap > 0 ? lodgingCapInfo.perNight * effectiveLocalLodgingNightsForCap : 0;
@@ -39957,7 +39959,8 @@ const App = () => {
             setCalcSt("working");
             Promise.all([window.YBEZConnectedDirect.resolve({
                 origin: enteredFrom, destination: enteredTo,
-                canonicalOrigin: rawFrom, canonicalDestination: rawTo, gradePreference: grade
+                canonicalOrigin: rawFrom, canonicalDestination: rawTo, gradePreference: grade,
+                desktopRegionalFare: desktopRouteHeaderD431
             }), ybezReadAccessGeometry()]).then(([decision, geometry]) => {
                 if (calcGeneration !== calcGenerationRef.current || activeCalcKeyRef.current !== calcKey) return;
                 window.__YBEZ_CONNECTED_DIRECT_LAST__ = {
@@ -49830,7 +49833,7 @@ const App = () => {
         event.stopPropagation();
         try {
             const {openSettlement} = await import("./settlement/editor.js");
-            const {busReferenceFares} = await import("./settlement/model.js");
+            const {routeFareGroups,countedRuralFare} = await import("./settlement/reference.js");
             const from = nz(origin), to = nz(dest);
             const [calculatedFrom, calculatedTo] = activeCalcKeyRef.current.split("|");
             const source = selSub || result;
@@ -49843,7 +49846,7 @@ const App = () => {
             const selectedGrade = grades.length ? [...new Set(grades.map(k => k === "pre" ? "우등" : "일반"))].join("·") :
                 source?.pre > 0 ? (grade === "pre" ? "우등" : "일반") : "";
             function storedFare(a,b,tier) {
-                const entry = ybezStoredPrimary(a,b);
+                const entry = ybezStoredPrimary(a,b,desktopRouteHeaderD431);
                 if (!entry || entry.segments.some(l => /rail|ferry|air|ship/i.test([l.kind,l.edge_type,l.mode].join(" ")))) return null;
                 const premium = tier === "우등" && entry.pre > 0;
                 const amount = premium ? entry.pre : entry.gen;
@@ -49852,46 +49855,79 @@ const App = () => {
             async function readBusFares(a,b) {
                 const sameRoute=!(showVia && nz(via)) && a===from && b===to && result
                     && normalizeCity(a)===normalizeCity(calculatedFrom || "") && normalizeCity(b)===normalizeCity(calculatedTo || "");
-                if(sameRoute && isMixed)return [];
-                if(sameRoute && priced) {
-                    const activePair=(!selSub || selSub.ybezPromotedMain)?activeJneGradePair:source.gradeSegmentOverride;
-                    const picked=activePair===activeJneGradePair?gradeSegmentsForUi.map((s,i)=>
-                        s.savedOffers?.length?s.savedOffers.find(o=>o.id===activeSavedOfferId(s,i)):null):[];
-                    const refs=busReferenceFares(source,activePair || source.gradeSegmentOverride,picked);
-                    return refs.map(({label,amount})=>({label,amount:label===selectedGrade && refs.filter(r=>r.label===label).length===1
-                        ? displayOneWayFare : Math.max(0,amount-Number(integratedSelectableAccessBaseFare || 0))+displayOneWayFare-selectedFare}));
+                let view, pair, adjustment=0;
+                if(sameRoute) {
+                    view=source;
+                    pair=(!selSub || selSub.ybezPromotedMain)?activeJneGradePair:source.gradeSegmentOverride;
+                    // Rural reference options replace the manual rural entry. Preserve selected access charges.
+                    adjustment=Number(activeAccessOneWay || 0)+Number(pairRepairSelectedExtraOneWay || 0);
+                    if(!view.__ybezConnectedDirect)adjustment-=Number(integratedSelectableAccessBaseFare || 0);
+                } else {
+                    const resolved=await window.YBEZConnectedDirect?.resolve({origin:a,destination:b,
+                        canonicalOrigin:normalizeCity(a),canonicalDestination:normalizeCity(b),gradePreference:grade,
+                        desktopRegionalFare:desktopRouteHeaderD431});
+                    view=resolved?.result || ybezStoredPrimary(a,b,desktopRouteHeaderD431);
                 }
-                const resolved=await window.YBEZConnectedDirect?.resolve({origin:a,destination:b,
-                    canonicalOrigin:normalizeCity(a),canonicalDestination:normalizeCity(b),gradePreference:grade});
-                if(resolved?.result)return busReferenceFares(resolved.result);
-                return busReferenceFares(ybezStoredPrimary(a,b));
+                if(!view)return [];
+                if(view.__ybezConnectedDirect){
+                    if(!sameRoute)adjustment=(connectedAccessPlansFor(view) || []).reduce((sum,plan)=>
+                        sum+(accessChoiceForPlan(plan)==="fare"?Number(plan.oneway || 0):0),0);
+                    // Rural fare replacement is handled inside routeFareGroups for every direction.
+                    adjustment-=connectedIncludedAccess(view)-countedRuralFare(view);
+                }
+                const rural=connectedInputRows(r108p6CollectManualRuralLegs(view,a,b),[]);
+                return routeFareGroups(view,pair || view.gradeSegmentOverride,rural,adjustment);
             }
-            openSettlement({CityInput:AcInput, cityList, mascotMap, history, from, to, readBusFares, via:showVia ? nz(via) : "",
+            openSettlement({desktop:dockDesktopMenu, CityInput:AcInput, cityList, mascotMap, history, from, to, readBusFares, via:showVia ? nz(via) : "",
                 passengerUnits:transportReasonUnitsById.transport_passenger,
                 setPassengerUnits:units=>setTransportReasonUnits("transport_passenger", units),
                 claimClass:travelExpenseClass, meals:ded.meal_provided_count, modes:govVehicleFullyCoversTrip ? ["관용차"] :
                     vehicleDaysInput > 0 ? ["관용차","자가용"] : ["자가용"], sponsor:ded.transport_institution_paid,
                 hotelProvided:!!(groupSelected && groupNights > 0 && groupNights >= Math.max(1,tripDays-1)),
                 groupNights:groupSelected ? groupNights : 0,
+                lodging:dockDesktopMenu ? {days:tripDays,localNights:effectiveLocalLodgingNightsForCap,automaticLocal:autoDesktopNights.current && tripType==="general",
+                    travelNights:effectiveTravelLodgingNightsForCap,localPaid:lodgingTotal,travelPaid:travelLodgingTotal,friendRate:friendLodgingRate} : null,
                 hotelPaid:Math.max(0,Number(lodgingTotal)||0) + Math.max(0,Number(travelLodgingTotal)||0), friends:friendLodgingNights,
                 selectedFare:priced && displayOneWayFare > 0 ? displayOneWayFare : null,
-                selectedGrade, lodgingCap:lodgingCapForDestination, storedFare});
+                selectedGrade, lodgingCap:lodgingCapForDestination, storedFare,
+                applySettlement:(claimClass,meals)=>{
+                    setTravelExpenseClass(claimClass===1 ? 1 : 2);
+                    const provided=Math.min(Math.max(3,tripDays*3),Math.max(0,Math.round(Number(meals)||0)));
+                    setDed(prev=>prev.meal_provided_count===provided ? prev : {...prev,meal_provided_count:provided});
+                },
+                afterDownload:(keptOrigin,tripDestination)=>{
+                    resetTripConditionsForDestination(tripDestination || to);
+                    tripConditionConfirmedDestRef.current="";
+                    resetToMainKeepOrigin();
+                    setOrigin(keptOrigin || "");
+                    setTravelExpenseClass(2);
+                }});
         } catch (error) {
             console.error("여비정산서",error);
             window.alert("여비정산서 화면을 열 수 없습니다. 다시 시도해 주세요.");
         }
     }
 
-    const desktopMenu = React.createElement("div", { className: "bottom-action-bar desktop-only d22-action-bar" },
+    function menuHint(text, legacy) {
+        if (!dockDesktopMenu && legacy) return legacy;
+        return {
+            "aria-label": text,
+            "data-menu-tip": dockDesktopMenu ? text : undefined,
+            onPointerDown(e) { if (e.pointerType === "touch") e.currentTarget.dataset.touching = "true"; },
+            onPointerUp(e) { delete e.currentTarget.dataset.touching; },
+            onPointerCancel(e) { delete e.currentTarget.dataset.touching; },
+            onLostPointerCapture(e) { delete e.currentTarget.dataset.touching; }
+        };
+    }
+    const desktopMenu = React.createElement("div", { id:"settlement-desktop-menu", className: "bottom-action-bar desktop-only d22-action-bar" },
         React.createElement("div", { className: "action-item" },
             React.createElement("button", {
                 type: "button",
                 className: "action-btn st-menu-opener",
                 onClick: openSettlementForm,
-                title: "여비정산서 작성",
-                "aria-label": "여비정산서 작성"
-            }, React.createElement("img", { src: "./assets/menu/settlement.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
-            React.createElement("span", { className: "action-label" }, "여비정산서 작성")),
+                ...menuHint("여비정산서 작성")
+            }, React.createElement("img", { src: "./assets/menu/desktop-settlement.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
+            React.createElement("span", { className: "action-label" }, "여비정산서")),
         React.createElement("div", { className: "action-item" },
             React.createElement("button", {
                 type: "button",
@@ -49900,13 +49936,12 @@ const App = () => {
                     e.stopPropagation();
                     window.open("https://gaihub.net/programs/pagedesk-39egr", "_blank", "noopener,noreferrer");
                 },
-                title: "PageDesk",
-                "aria-label": "PageDesk 다운로드"
-            }, React.createElement("img", { src: "./assets/menu/pagedesk.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
+                ...menuHint("PageDesk 소개 및 다운로드", {title:"PageDesk", "aria-label":"PageDesk 다운로드"})
+            }, React.createElement("img", { src: "./assets/menu/desktop-pagedesk.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
             React.createElement("span", { className: "action-label" }, "PageDesk")),
         React.createElement("div", { className: "action-item d6-b17-favorite-item", style: { position: "relative" }, onPointerDown: e => e.stopPropagation() },
-            React.createElement("button", { className: `action-btn fav-btn ${showFav ? "active" : ""}`, onClick: (e) => { e.stopPropagation(); setShowHist(false); setShowProof(false); setShowProofInfo(false); setShowFav(v => !v); }, title: "즐겨찾기" },
-                React.createElement("img", { src: "./assets/menu/favorite.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
+            React.createElement("button", { className: `action-btn fav-btn ${showFav ? "active" : ""}`, onClick: (e) => { e.stopPropagation(); setShowHist(false); setShowProof(false); setShowProofInfo(false); setShowFav(v => !v); }, ...menuHint("즐겨찾는 경로", {title:"즐겨찾기"}) },
+                React.createElement("img", { src: "./assets/menu/desktop-favorite.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
             React.createElement("span", { className: "action-label" }, "즐찾"),
             showFav && React.createElement("div", { className: "hist-popup fav-popup", onClick: e => e.stopPropagation() },
                 React.createElement("div", { className: "fav-popup-head" },
@@ -49918,8 +49953,8 @@ const App = () => {
                         React.createElement("span", { className: "fav-route", title: `${h.from} → ${h.to}` }, h.from, " ", React.createElement("span", { style: { color: "#C7C7CC" } }, "→"), " ", h.to),
                         React.createElement("button", { type: "button", className: "fav-delete", title: "즐겨찾기 삭제", "aria-label": `${h.from}에서 ${h.to} 즐겨찾기 삭제`, onClick: (e) => { e.stopPropagation(); removeFavorite(i); } }, "×"))))),
         React.createElement("div", { className: "action-item", style: { position: "relative" }, onPointerDown: e => e.stopPropagation() },
-            React.createElement("button", { className: `action-btn hist-btn ${showHist ? "active" : ""}`, onClick: (e) => { e.stopPropagation(); setShowFav(false); setShowProof(false); setShowProofInfo(false); setShowHist(v => !v); }, title: "히스토리" },
-                React.createElement("img", { src: "./assets/menu/history.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
+            React.createElement("button", { className: `action-btn hist-btn ${showHist ? "active" : ""}`, onClick: (e) => { e.stopPropagation(); setShowFav(false); setShowProof(false); setShowProofInfo(false); setShowHist(v => !v); }, ...menuHint("찾은 경로", {title:"히스토리"}) },
+                React.createElement("img", { src: "./assets/menu/desktop-history.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
             React.createElement("span", { className: "action-label" }, "히스토리"),
             showHist && React.createElement("div", { className: "hist-popup", onClick: e => e.stopPropagation() },
                 React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#AEAEB2", padding: "4px 14px 8px", borderBottom: "1px solid #F2F2F7" } }, "최근 검색"),
@@ -49939,10 +49974,10 @@ const App = () => {
                     setShowProof(true);
                     setShowProofInfo(false);
                 },
-                title: "증빙상세"
+                ...menuHint("여비 증빙 상세 설명", {title:"증빙안내"})
             },
-                React.createElement("img", { src: "./assets/menu/proof.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
-            React.createElement("span", { className: "action-label" }, "증빙상세")));
+                React.createElement("img", { src: "./assets/menu/desktop-proof.png", className: "menu-icon ybez-final-menu-image", alt: "", draggable: false })),
+            React.createElement("span", { className: "action-label" }, "증빙안내")));
     /* ── 렌더 ── */
     return (React.createElement("div", {
         className: `dashboard ${desktopPagerActive ? "d51-mobile-shell" : "d51-dashboard-shell"} ${isDesktopMini ? "d31-mini-single-shell" : ""}`.trim(),

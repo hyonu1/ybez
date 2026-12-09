@@ -4,14 +4,10 @@ import {dateLabel, money, officeNotes} from "./model.js";
 // Logical row/column addresses come from form6.hwpx; rectangles are on its 724×1024 preview.
 export function isFareAmount(value) { return /^[\d,]+원$/.test(value); }
 export function fareCell(leg) {
-    if (leg.fare!=null || !leg.references?.length) return {text:leg.amount,reference:""};
-    const lines=["일반","우등"].flatMap(label=>{
-        const amounts=leg.references.filter(r=>r.label===label).map(r=>money(r.amount));
-        return amounts.length?[label+" "+[...new Set(amounts)].join(" · ")]:[];
-    });
-    return {text:lines.length?"":leg.amount,reference:lines.join("\n")};
+    const automatic=leg.fare==null || leg.fare==="";
+    return {text:automatic && isFareAmount(leg.amount)?"":leg.amount,reference:""};
 }
-export function formFields(d, v) {
+export function formFields(d, v, desktop=false) {
     const fields = [];
     function field(id, label, row, col, rect, text, opts={}) {
         const amountCell = ["advance","hotelPaid","mealAdvance","mealSpent"].includes(id) || opts.key === "fare";
@@ -22,10 +18,14 @@ export function formFields(d, v) {
     field("rank","직급/직위",0,6,[411,136,110,43],d.rank);
     field("name","성명",0,10,[571,136,75,43],d.name);
     field("period","출장일시",1,2,[222,184,425,30],[dateLabel(d.start),d.startTime,"~",dateLabel(d.end),d.endTime].filter(Boolean).join(" "));
-    field("destination","출장지",2,2,[222,218,425,31],v.destination);
+    const institution=desktop ? (d.tripPlace || "").trim() : "";
+    const city=v.destination;
+    const suffix=city ? "("+city+")" : "";
+    const tripPlace=institution && city && !institution.endsWith(suffix) ? institution+suffix : institution || city;
+    field("destination","출장지",2,2,[222,218,425,31],tripPlace);
     field("advance","숙박비 상한액 또는 선금",3,2,[222,253,65,55],d.advance ? m(d.advance) : v.hasHotel ? d.claimClass === 1 ? "실비" : m(v.cap) : "");
-    field("hotelPaid","숙박비 실제소요액",3,4,[352,253,67,55],m(v.paid));
-    field("overReason","숙박비 초과지출 사유",3,8,[507,253,140,55],v.hasHotel ? d.overReason : "");
+    field("hotelPaid","숙박비 실제소요액",3,4,[352,253,67,55],m(desktop ? v.actualPaid : v.paid));
+    field("overReason","숙박비 초과지출 사유",3,8,[507,253,140,55],desktop || v.hasHotel ? d.overReason : "");
     field("mealAdvance","식비 지급받은 금액",4,2,[222,312,65,54],m(d.mealAdvance));
     field("mealSpent","식비 실제소요액",4,4,[352,312,67,54],m(d.mealSpent));
     field("mealReason","식비 초과지출 사유",4,8,[507,312,140,54],d.mealReason);
@@ -77,7 +77,7 @@ function evidencePages(notes) {
         const bodyLines=body?wrapLines(body,17):[];
         if(note.boldText)bodyLines.push(...wrapLines(note.boldText,17));
         if(headingLines+bodyLines.length<=capacity){
-            append({title,text:body,boldText:note.boldText},headingLines+bodyLines.length);
+            append({...note,title,text:body},headingLines+bodyLines.length);
             continue;
         }
         // Split only entries that cannot fit on a full sheet. Ordinary notes retain the source wording.
@@ -86,22 +86,23 @@ function evidencePages(notes) {
         do {
             const first=offset===0, count=capacity-(first?headingLines:0);
             const chunk=bodyLines.slice(offset,offset+Math.max(1,count));
-            append({title:first?title:"",text:chunk.join("\n")},(first?headingLines:0)+chunk.length);
+            append({...note,title:first?title:"",text:chunk.join("\n"),boldText:undefined},(first?headingLines:0)+chunk.length);
             offset+=chunk.length;
             if(offset<bodyLines.length)next();
         } while(offset<bodyLines.length);
     }
     return pages;
 }
-export function documentPages(d,v,seed) {
-    const passengers=(d.passengers || []).map(name=>name.trim()).filter(Boolean);
-    const pages=[{kind:"form",title:"정산서",fields:formFields(d,v),name:d.name,passengers:passengers.slice(0,3)}];
+export function documentPages(d,v,seed,editPassengers=false) {
+    const names=d.passengers || [];
+    const passengers=editPassengers ? names : names.map(name=>name.trim()).filter(Boolean);
+    const pages=[{kind:"form",title:"정산서",fields:formFields(d,v,seed.desktop),name:d.name,passengers:passengers.slice(0,3)}];
     for(const [i,notes] of evidencePages(officeNotes(d,v,seed)).entries()){
         pages.push({kind:"evidence",title:layout.backTitle+(i?" (계속)":""),right:notes});
     }
     for(let i=4;i<v.legs.length;i+=12)pages.push({kind:"routes",title:i===4?"운임 계속":"운임 계속 ("+(1+(i-4)/12)+")",
         rows:v.legs.slice(i,i+12),start:i+1});
-    for(let i=3;i<passengers.length;i+=20)pages.push({kind:"signatures",title:"동승인 서명 (계속)"+(i>3?" "+(1+(i-3)/20):""),passengers:passengers.slice(i,i+20)});
+    for(let i=3;i<passengers.length;i+=20)pages.push({kind:"signatures",title:"동승인 서명 (계속)"+(i>3?" "+(1+(i-3)/20):""),start:i,passengers:passengers.slice(i,i+20)});
     return pages;
 }
 export async function thumbnail({fields,name,passengers}) {
