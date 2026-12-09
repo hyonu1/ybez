@@ -318,7 +318,13 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
     color: white;
     box-shadow: none;
 }
-.st-desktop-form .st-lodging-buttons + .st-check { margin-top: 5px; }
+.st-desktop-form .st-receipt-total {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 5px;
+    white-space: nowrap;
+}
 .st-desktop-form .st-sponsor-row, .st-desktop-form .st-sponsor-items {
     display: flex;
     align-items: center;

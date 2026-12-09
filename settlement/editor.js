@@ -478,7 +478,10 @@ function Editor({initial,seed,remember,close,launchElement}) {
                     : button(m,()=>chooseMode(m),{key:m,"aria-pressed":d.modes.includes(m),title});
             })),h(Evidence,{d,v,apply,desktop:seed.desktop})),
             seed.desktop?h(Field,{title:"숙박"},h(DesktopLodging,{v,open:openStay}),
-                v.hasHotel&&h(Check,{label:hotelSlip+"(영수증)",on:d.hotelProof,change:()=>patch("hotelProof",!d.hotelProof)}))
+                v.hasHotel&&h("div",{className:"st-receipt-total"},
+                    h(Check,{label:hotelSlip+"(영수증)",on:d.hotelProof,change:()=>patch("hotelProof",!d.hotelProof)}),
+                    h("label",{className:"st-popup-money"},"영수증 총액",
+                        h(Numeric,{label:"숙박 영수증 총액",value:v.actualPaid,onChange:t=>apply(s=>setActualPaid(s,v,t))}),"원")))
                 :v.nights>0&&h(Field,{title:"숙박"},h(Lodging,{d,v,apply})),
             h(Field,{title:"식사"},h("div",{className:"st-row"},h(Segments,{aria:"식사 제공",labels:["미제공","제공"],selected:d.mealProvided?1:0,choose:i=>apply(s=>({...s,mealProvided:!!i,meals:i?(s.meals||1):0}))}),
                 d.mealProvided&&h("label",null,h(Numeric,{value:d.meals,min:1,onChange:t=>patch("meals",t),label:"제공받은 식사 횟수"})," 식"))),
