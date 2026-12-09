@@ -98,10 +98,17 @@
         }
 
         const edges = new Map();
+        const bustagoGeneral = new Map();
         for (const edge of db.edges) {
             const k = key(edge.from_facility_id, edge.to_facility_id);
             if (!edges.has(k)) edges.set(k, []);
             edges.get(k).push(edge);
+            if (edge.provider === "BUSTAGO" && modeForEdge[edge.type] === "BUS" && edge.grade === "시외일반"
+                && isMoney(edge.fare) && edge.fare > 0 && edge.from_code && edge.to_code) {
+                const stopPair = key(String(edge.from_code).replace(/^BUSTAGO:/, ""), String(edge.to_code).replace(/^BUSTAGO:/, ""));
+                if (!bustagoGeneral.has(stopPair)) bustagoGeneral.set(stopPair, []);
+                bustagoGeneral.get(stopPair).push(edge);
+            }
         }
 
         const islandPairs = new Map();
@@ -155,7 +162,7 @@
             regionalBusRuns:legs => regionalBusRuns(db, legs),
             regionalBusGrades:(legs, rows) => regionalBusGrades(db, legs, rows),
             routes:db.componentRoutes, display:db.display, islandRoutes:db.islands.routes, masterNodes:db.master.nodes, searchNames:names.keys.bind(names), resolveId:(id,type) => displayId(db,id,type)});
-        return { names, edges, islandPairs, origins, references, representativesBySearch,
+        return { names, edges, bustagoGeneral, islandPairs, origins, references, representativesBySearch,
             islandParents, localBusSearchIds, localBusRepresentatives, localTrunkLinks, countyByFacility: new Map() };
     }
 
@@ -1200,7 +1207,9 @@
                 }
             }
         }
-        const decision = await resolvedPrimary(input);
+        const useMuanTransfer = input.desktopRegionalFare && from === "R075" && to === "R023";
+        const decision = await resolvedPrimary(useMuanTransfer ? { ...input, useMuanTransfer } : input);
+        if (useMuanTransfer) return decision;
         if (db.pairedPrimary?.[key(from, to)] !== key(to, from) || !decision.result) return decision;
         const source = await resolvedPrimary({ ...input,
             origin: input.destination, destination: input.origin,
@@ -1242,6 +1251,43 @@
         }
     };
 
+    // Namak has separate drop-off and boarding facilities for this transfer.
+    function muanPrimary(db) {
+        function busLeg(fromCode, toCode, fromLabel, toLabel, fallback) {
+            const rows = db.bustagoGeneral.get(key(fromCode, toCode)) || [];
+            if (!rows.length) return fallback;
+            const newest = rows.reduce((date, edge) => edge.collected_at > date ? edge.collected_at : date, "");
+            const current = rows.filter(edge => (edge.collected_at || "") === newest);
+            const edge = current[0];
+            if (!edge || !current.every(row => row.fare === edge.fare)) return null;
+            return {
+                leg_id: edge.edge_id, edge_type: "BUS", transport_mode: "INTERCITY_BUS",
+                from_node_id: edge.from_facility_id, to_node_id: edge.to_facility_id,
+                from_label: fromLabel, to_label: toLabel, fare_rule: "FIXED",
+                settle_bucket: "MAIN_FARE", amount_role: "OBSERVED_BUS_FARE", amount_basis: "ONEWAY",
+                autosum_allowed: true, amount: edge.fare, fare_class: edge.grade,
+                canonical_grade: "intercity_normal", route_ref: edge.edge_id, source: "버스타고",
+                fare_provenance: { providers: ["bustago"], from_code: fromCode, to_code: toCode,
+                    source_evidence_ids: edge.evidence_id ? [edge.evidence_id] : [] }
+            };
+        }
+        const savedArrival = junctionPrimary(db, "R075", "R027").semantic_legs[0];
+        const savedCodes = savedArrival.fare_provenance || {};
+        const pinnedArrival = (savedCodes.from_code === "8047" && savedCodes.to_code === "8314")
+            || (savedArrival.from_node_id === yeongamJunctionLeg.from_node_id
+                && savedArrival.to_node_id === yeongamJunctionLeg.to_node_id
+                && savedCodes.providers?.includes("bustago"));
+        const savedLeg = pinnedArrival && savedArrival.fare_class === "시외일반" ? savedArrival : yeongamJunctionLeg;
+        const first = busLeg("8047", "8314", "영암여객자동차터미널(영암)", "도청입구사거리",
+            { ...savedLeg, to_label: "도청입구사거리", direct_first: false });
+        const last = busLeg("8133", "8025", "남악정류소(무안)", "무안버스터미널(무안)", null);
+        if (!first || !last) return null;
+        return { route_key: "R075__R023__BUSTAGO_8047_8314__8133_8025", direct: false,
+            node_path: [first.from_node_id, first.to_node_id, last.from_node_id, last.to_node_id],
+            final_path: [first.from_label, first.to_label, last.from_label, last.to_label],
+            semantic_legs: [first, last] };
+    }
+
     function junctionPrimary(db, from, to) {
         const outbound = from === "R075" && to === "R027";
         if (!outbound && !(from === "R027" && to === "R075")) return null;
@@ -1267,7 +1313,7 @@
             fareAuthority: collected ? "connected_7.json" : "버스타고" };
     }
 
-    async function resolveStored({ origin, destination, canonicalOrigin, canonicalDestination, gradePreference, desktopRegionalFare }) {
+    async function resolveStored({ origin, destination, canonicalOrigin, canonicalDestination, gradePreference, desktopRegionalFare, useMuanTransfer }) {
         const db = await load();
         const from = db.names.get(origin) || db.names.get(canonicalOrigin);
         const to = db.names.get(destination) || db.names.get(canonicalDestination);
@@ -1315,6 +1361,14 @@
                     terminalRouteLabel: saved.terminalRouteLabel, fare: isMoney(choice.fare_snapshot) ? choice.fare_snapshot : null,
                     gradeProfile: choice.grade_snapshot, areaSegments: saved.areaSegments, sources: saved.sources };
             });
+            if (useMuanTransfer) {
+                const choice = muanPrimary(db);
+                if (!choice) return { status: "held", key: forward };
+                const result = materialize(db, choice, origin, destination, false, forward, grade, alternates, null, []);
+                result.localBusDisplay = localBusDisplay(db, from, to, {primary: choice}, result, false);
+                result.fareAuthority = "버스타고";
+                return { status: "connected", key: forward, result, ...(savedAlternates.length ? { savedAlternates } : {}) };
+            }
             const useOpposite = decision?.useOppositePrimary && opposite?.status === "APPROVED"
                 && reverseIsSupported(opposite.primary)
                 && opposite.primary.node_path?.[0] === record.primary.node_path?.at(-1)
@@ -1392,7 +1446,8 @@
         const pairKey = key(from, to);
         const record = db.componentRoutes[pairKey];
         const junction = desktopRegionalFare && junctionPrimary(db, from, to);
-        const choice = junction || (record?.status === "APPROVED" ? record.primary : null);
+        const choice = desktopRegionalFare && from === "R075" && to === "R023" ? muanPrimary(db)
+            : junction || (record?.status === "APPROVED" ? record.primary : null);
         if (!choice?.semantic_legs?.length || !choice.semantic_legs.every(leg => leg.edge_type === "BUS")) return null;
 
         const seen = new Set();
