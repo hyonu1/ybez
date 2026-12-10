@@ -1,5 +1,5 @@
 import {createDraft,details,withDate,updateLeg,finishPlace,addStop,insertWaypoint,removeStop,resetRoute,changeModes,validation,proofOptions,
-    modes,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,chosenFareLookup,majority,passengerUnits,
+    modes,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,chosenFareLookup,majority,passengerUnits,
     setStayNights,setStayReceipt,setActualPaid,restoreTripDays} from "./model.js";
 import {documentPages,isFareAmount,fareCell} from "./form.js";
 import layout from "./form-layout.js";
@@ -75,7 +75,7 @@ function Evidence({d,v,apply,desktop}) {
         const hintId=groupId+"-proof-"+i;
         return h("div",{key:name},h(Check,{label:name,on:selected,change:()=>toggle(name),describedBy:desktop&&proofOptions["자가용"].includes(name)?hintId:undefined}),
             (desktop?proofOptions["자가용"].includes(name):selected)&&h("small",{id:desktop?hintId:undefined},receiptHint(name,d,v,desktop),
-                desktop&&name==="주유영수증"&&h("strong",{className:"st-proof-exclusion"},"※ 출발지에서 주유한 영수증 ×")),
+                desktop&&name==="주유영수증"&&h("strong",{className:"st-proof-exclusion"},fuelExclusion(v))),
             !desktop&&selected&&legs.length>1&&h("details",null,h("summary",null,"해당 구간"),legs.map(l=>{
                 const ids=d.proofLegs[name] ?? legs.map(row=>row.id);
                 return h(Check,{key:l.id,label:(l.from||"출발지")+" → "+(l.to||"도착지"),on:ids.includes(l.id),
@@ -288,7 +288,7 @@ function FrontSheet({fields,passengers,name,edit,changeOrg,desktop,patch,cellEdi
                 ]:control(byId.get("signature")))))),
         layout.footnotes.map((t,i)=>h("p",{key:i,className:"st-form-footnote"},t)));
 }
-function InlineEditor({field:f,d,v,seed,apply,onClose}) {
+function InlineEditor({field:f,d,v,seed,apply,patch,onClose}) {
     const box=useRef(null);
     useEffect(()=>{
         if(!seed.desktop)box.current?.querySelector("input,select,textarea")?.focus();
@@ -299,7 +299,6 @@ function InlineEditor({field:f,d,v,seed,apply,onClose}) {
             box.current?.querySelector("button[aria-pressed=true],button");
         control?.focus({preventScroll:true});
     },[f.id]);
-    const patch=(k,val)=>apply(s=>({...s,[k]:val}));
     let control;
     if(f.legId){
         const l=v.legs.find(l=>l.id===f.legId),change=val=>apply(s=>updateLeg(s,l.id,f.key,val));
@@ -397,12 +396,17 @@ function Editor({initial,seed,remember,close,launchElement}) {
         return ()=>{active=false;};
     },[fareRoutes,seed]);
     const field=page.kind==="form"?page.fields.find(f=>f.id===editId):typeof editId==="object"&&v.legs.some(l=>l.id===editId.legId)?editId:null;
-    const patch=(k,val)=>apply(s=>({...s,[k]:val}));
+    const patch=(key,value)=>apply(current=>{
+        if(seed.desktop && key==="rank" && current.rank!==value){
+            return {...current,rank:value,claimClass:/교육장|교장|장학관/.test(value) ? 1 : 2};
+        }
+        return {...current,[key]:value};
+    });
     const changePassenger=(index,value)=>apply(s=>({...s,passengers:s.passengers.map((name,i)=>i===index?value:name)}));
     const passengerCell=(index,name)=>seed.desktop ? input(name,t=>changePassenger(index,t),"정산서 동승인 "+(index+1)+" 성명",
         {className:"st-cell-input",onFocus:()=>edit("")}) : name;
     const changeOrg=value=>{patch("org",value);rememberOrg(value);};
-    const editor=field && h(InlineEditor,{key:field.id,field,d,v,seed,apply,onClose:()=>edit("")});
+    const editor=field && h(InlineEditor,{key:field.id,field,d,v,seed,apply,patch,onClose:()=>edit("")});
     const cellEditor=id=>seed.desktop && field?.id===id ? editor : null;
     window.React.useLayoutEffect(()=>{remember(d);},[d]);
     useEffect(()=>{setError("");},[d]);

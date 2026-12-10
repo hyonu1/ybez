@@ -309,15 +309,34 @@ function fuelNote(legs, destination) {
     const dates=[...new Set(legs.map(l=>l.date).filter(Boolean))].map(dateLabel);
     return (dates.join(" · ") || "출장일에")+" "+(destination || "출장지")+"에서 주유했는지 확인.";
 }
+export function fuelExclusion(v) {
+    return "※ "+(v.legs[0]?.from || "출발지")+"에서 주유한 영수증 ×";
+}
 export function receiptHint(name,d,v,desktop=false) {
     if (desktop && proofOptions["자가용"].includes(name)) {
-        const legDates = carEvidenceLegs(name,d,v).map(leg => leg.date).filter(Boolean);
-        const dates = [...new Set(legDates.length ? legDates : [d.start,d.end].filter(Boolean))];
-        const day = dates.map(value => dateLabel(value).replaceAll(" ", "")).join(" · ") || "출장일";
+        const legs = carEvidenceLegs(name,d,v);
+        const legDates = legs.map(leg => leg.date).filter(Boolean);
+        const parking = name==="주차영수증";
+        const tripDates = [d.start,d.end].filter(Boolean);
+        const dates = [...new Set(parking || !legDates.length ? tripDates : legDates)];
+        const day = (dates.map(value => dateLabel(value).replaceAll(" ", "")).join(parking ? " ~ " : " · ") || "출장일")
+            +(v.travelNights>0 ? "(전·후 이동일 포함)" : "");
         const place = v.destination || "출장지";
-        if (name === "주유영수증") return day+"에 "+place+"(또는 이동 경로상)에서 주유한 영수증";
-        if (name === "하이패스 이용내역") return day+" "+place+"까지 도착했음을 소명하는 하이패스 영수증";
-        return day+"에 "+(v.destination ? v.destination+" " : "")+"출장지 주차장 또는 인근 주차장에서 발행한 영수증";
+        const via = [...new Set(legs.flatMap(leg => [leg.from,leg.to]))]
+            .filter(city => city && city!==v.legs[0]?.from && city!==v.destination);
+        const path = via.length ? via.join("·")+" 경유" : "";
+        if (name === "주유영수증") {
+            return day+"에 "+place+"(또는 "+(via.length ? via.join("·")+" 등 " : "")+"이동 경로상)에서 주유한 영수증";
+        }
+        if (name === "하이패스 이용내역") {
+            return day+" "+place+"까지 도착했음을 소명하는 하이패스 영수증"+(path ? " ("+path+")" : "");
+        }
+        const institution = (d.tripPlace || "").trim();
+        const suffix = v.destination ? "("+v.destination+")" : "";
+        const building = institution
+            ? (institution.endsWith(suffix) ? institution : institution+suffix)
+            : (v.destination ? place+"의 출장 장소" : "출장 장소");
+        return day+"에 "+building+" 건물 주차장 또는 인근 주차장에서 발행한 영수증";
     }
     if (name === "주유영수증") return fuelNote(carEvidenceLegs(name,d,v),v.destination);
     if (name === "하이패스 이용내역") return "출장일과 통행 구간이 보이는 내역";
@@ -328,20 +347,30 @@ export function receiptHint(name,d,v,desktop=false) {
 export function officeNotes(d,v,seed) {
     const list = [];
     const lines=tripFareLines(v.legs);
-    if(lines.length)list.push({title:"총 교통비(참고)",text:lines.join("\n"),fareReference:true});
+    if(lines.length)list.push({title:seed.desktop ? "왕복 교통비 ※참고" : "총 교통비(참고)",text:lines.join("\n"),fareReference:true});
     const trip=[...new Set([d.start,d.end].filter(Boolean))].map(dateLabel).join(" ~ ");
-    const period=trip+"(전·후 이동일 포함)";
+    const period=trip+(!seed.desktop || v.travelNights>0 ? "(전·후 이동일 포함)" : "");
     const purpose = d.purpose.trim(), number = d.reference.trim();
     const documentLabel = (purpose ? purpose+" 관련 공문" : "출장근거 공문") + (number ? "("+number+")" : "");
     if ((purpose || number) && !(d.mealProvided && Number(d.meals)>0)) list.push({text:documentLabel});
     const reference = documentLabel;
     const add = (title,text,boldText) => list.push({title,text,boldText});
+    function modeDates(mode) {
+        if (!seed.desktop) return "";
+        const routes=v.legs.filter(l=>l.mode===mode && l.from && l.to)
+            .map(l=>dateLabel(l.date)+" "+l.from+" → "+l.to);
+        return routes.length ? routes.join("\n")+"\n" : "";
+    }
     if (d.mealProvided && Number(d.meals)>0) add("식사 제공 "+d.meals+"식","① "+reference+"에서 식사 제공 여부를 확인하세요.\n② 품의접수목록에서 해당 출장의 지출품의를 확인하세요.\n③ "+trip+" 당일과 전후 원인행위 목록에서 실제 결제된 식대를 확인하세요.");
-    if (d.sameDay) add("관내·관외출장 중복", "일비와 교통비는 지급하고, 식비는 출장시간에 따라 감액하세요. (식비의 절반 이상 감액을 권장합니다.)");
-    if (v.legs.some(l=>l.mode==="관용차")) add("관용차 이용","기관 임차차량을 포함해 실제 이용일의 일비가 절반으로 감액됐는지 확인하세요.");
+    if (d.sameDay) add("관내·관외출장 중복", (seed.desktop ? dateLabel((v.nights && d.intraDate) || d.start)+" " : "")+"일비와 교통비는 지급하고, 식비는 출장시간에 따라 감액하세요. (식비의 절반 이상 감액을 권장합니다.)");
+    if (v.legs.some(l=>l.mode==="관용차")) add("관용차 이용",modeDates("관용차")+"기관 임차차량을 포함해 실제 이용일의 일비가 절반으로 감액됐는지 확인하세요.");
     for (const name of d.proofs.filter(s=>proofOptions["자가용"].includes(s))) {
         const legs=carEvidenceLegs(name,d,v);
         if (!legs.length) continue;
+        if (seed.desktop) {
+            add(name,receiptHint(name,d,v,true),name==="주유영수증" ? fuelExclusion(v) : undefined);
+            continue;
+        }
         if (name==="주유영수증") add(name,period+"에 도착지 또는 중간 경유지에서 주유한 영수증인지 확인하세요.","※ 출발지에서 주유한 영수증 인정하지 않음.");
         else if(name==="주차영수증") add(name,"주차영수증에서 이용일이 "+period+"에 해당하는지, 주차장 소재지가 도착지인지 확인하세요.");
         else add(name,"출장일 이용 내역에 도착지나 경로상 톨게이트가 나오는지 확인하세요.");
@@ -349,11 +378,13 @@ export function officeNotes(d,v,seed) {
     const tier = d.claimClass === 1;
     for (const m of ["철도","선박","항공"]) if(v.legs.some(l=>l.mode===m)){
         if(m==="철도" && !tier){
-            add("철도 운임 · 제2호","승차권에서 이용일이 "+period+"에 해당하는지, 도착지 또는 그곳까지의 노선이 표시되는지 확인하세요.");
+            add("철도 운임 · 제2호",seed.desktop
+                ? modeDates(m)+"승차권에서 이용일과 해당 구간의 노선을 확인하세요."
+                : "승차권에서 이용일이 "+period+"에 해당하는지, 도착지 또는 그곳까지의 노선이 표시되는지 확인하세요.");
             continue;
         }
         const grade = m==="철도"?(tier?"특실":"일반실"):m==="선박"?(tier?"1등급":"2등급"):(tier?"해당 직위의 항공 좌석 기준":"일반석");
-        add(m+" 운임 · 제"+d.claimClass+"호","승차·탑승일과 출장 구간을 맞춰 보고, "+grade+" 기준에서 실제 결제액을 확인하세요."+(m==="항공"?" 항공운임 정산 서식은 별지 제5호입니다.":""));
+        add(m+" 운임 · 제"+d.claimClass+"호",modeDates(m)+"승차·탑승일과 출장 구간을 맞춰 보고, "+grade+" 기준에서 실제 결제액을 확인하세요."+(m==="항공"?" 항공운임 정산 서식은 별지 제5호입니다.":""));
     }
     if (v.provided) add("숙박 제공 "+v.provided+"박",period+" 중 실제 숙박한 날짜와 해당 날짜의 세부 지출내역을 확인하세요.");
     if(v.recognized!=null) add((v.info?.officialName||v.destination)+" 인정금액 "+money(v.recognized));
@@ -363,7 +394,7 @@ export function officeNotes(d,v,seed) {
     if(work && v.legs[0].from && v.legs[0].from!==work){
         const last=work.charCodeAt(work.length-1), finalConsonant=(last-0xac00)%28;
         const particle=last>=0xac00 && last<=0xd7a3 && finalConsonant!==0 && finalConsonant!==8 ? "으로":"로";
-        add("출발지 확인","근무지는 "+work+particle+" 추정됩니다. 거주지에서 출발했다면 근무지 출발 운임과 거주지 출발 운임을 비교한 뒤 지급하세요.");
+        add("출발지 확인",(seed.desktop ? "이번 출발지 "+v.legs[0].from+". " : "")+"근무지는 "+work+particle+" 추정됩니다. 거주지에서 출발했다면 근무지 출발 운임과 거주지 출발 운임을 비교한 뒤 지급하세요.");
     }
     if(d.memo.trim()) add("출장자 전달사항", d.memo.trim());
     return list;
