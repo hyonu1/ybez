@@ -1,4 +1,5 @@
 import {thumbnail,isFareAmount,fareCell} from "./form.js";
+import {attachEvidence} from "./evidence-image.js";
 import {dateLabel} from "./model.js";
 
 const HP="http://www.hancom.co.kr/hwpml/2011/paragraph";
@@ -214,6 +215,13 @@ export async function exportDocument(pages){
         Array.from(t.childNodes,n=>n.localName==="lineBreak"?"\r\n":n.textContent).join("")).join("")).join("\r\n");
     const replacements=new Map([["Contents/header.xml",serialize(header)],["Contents/section0.xml",serialize(body)],
         ["Preview/PrvText.txt",bodyText],["Preview/PrvImage.png",await thumb.arrayBuffer()]]);
+    const image=pages[1]?.evidencePng;
+    if(image){
+        const manifest=xml(await zip.file("Contents/content.hpf").async("string"));
+        attachEvidence(cellsByAddress(back).get("1,0"),manifest,zip,image);
+        replacements.set("Contents/content.hpf",serialize(manifest));
+        replacements.set("Contents/section0.xml",serialize(body));
+    }
     for(const [name,value] of replacements)zip.file(name,value,{createFolders:false,
         compression:name.endsWith(".png")?"STORE":"DEFLATE",date:zip.file(name).date});
     return zip.generateAsync({type:"blob",mimeType:"application/hwp+zip",compression:"STORE"});

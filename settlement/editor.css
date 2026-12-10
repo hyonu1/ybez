@@ -468,3 +468,36 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
     outline: 2px solid #367bb4;
     outline-offset: 1px;
 }
+
+.st-receipt-area{min-height:100%;color:#26475d}
+.st-receipt-area.is-over{background:#e6f3fa;outline:2px dashed #3981aa;outline-offset:-2px}
+.st-receipt-tools{text-align:center;padding:8px 4px;color:#626b73;font:14px/1.5 system-ui,sans-serif}
+.st-receipt-guide{border:1px dashed #a7b1b9;border-radius:6px;padding:12px 8px}
+.st-receipt-actions{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
+.st-receipt-area:focus{outline:none}
+.st-receipt-tools .st-receipt-print-hint{margin:4px 0 0;font-size:11px;color:#68727a}
+.st-receipt-tools p{margin:6px 0 2px}.st-receipt-tools small{display:block;color:inherit;font-size:12px}
+.st-receipt-tools button,.st-crop-dialog button,.st-crop-dialog select{border:1px solid #acbdc9;background:white;color:#183e59;border-radius:6px;padding:5px 10px;font:600 13px/1.4 system-ui;cursor:pointer}
+.st-receipt-board{position:relative;width:100%;aspect-ratio:855/1500}.st-receipt-board img{position:absolute}
+.st-crop-dialog{color:#183449;background:white;width:min(680px,91vw);max-height:90vh;padding:0;border:1px solid #bbc8d1;border-radius:10px;box-shadow:0 10px 45px #18344945;font:14px/1.5 system-ui,sans-serif}
+.st-crop-dialog::backdrop{background:#10283866}
+.st-crop-dialog header,.st-crop-dialog footer{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.st-crop-dialog header{border-bottom:1px solid #dae2e7}.st-crop-dialog header strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-crop-dialog header span:last-child{font-size:20px}
+.st-crop-dialog main{position:relative;background:#eff3f6;text-align:center;padding:12px}
+.st-crop-frame{display:inline-block;position:relative;vertical-align:middle;touch-action:none;cursor:crosshair;line-height:0;overflow:hidden}
+.st-crop-frame canvas{display:block;max-width:100%;max-height:58vh;width:auto;height:auto}.st-crop-frame i{position:absolute;box-sizing:border-box;border:2px dashed #27688c;box-shadow:0 0 0 9999px #13283766;pointer-events:none}
+.st-crop-dialog footer{justify-content:flex-end;flex-wrap:wrap}.st-crop-dialog footer label{margin-right:auto}.st-crop-dialog button:disabled{opacity:.45}.st-crop-dialog button.st-receipt-primary{color:white;background:#193e59}
+.st-cache-status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;padding:14px 20px;border:1px solid #b9cad6;border-radius:8px;background:#fff;color:#183e59;box-shadow:0 4px 22px #18344933;font-weight:700}
+@media print{.st-receipt-tools,.st-crop-dialog,.st-cache-status{display:none!important}}
+.st-receipt-notice{max-width:35em;margin:12px auto 0;padding:0 3px;color:inherit;text-align:left;font-size:12px;line-height:1.5}.st-receipt-notice strong{font-size:13px}.st-receipt-notice p{margin:4px 0 0}
+.st-receipt-board{overflow:hidden;isolation:isolate;outline:1px solid #d9e2e8;background:white}
+.st-receipt-piece{position:absolute;cursor:move;touch-action:none;user-select:none}
+.st-receipt-piece img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;pointer-events:none}
+.st-receipt-piece.is-selected{outline:1px solid #37779f;outline-offset:-1px}
+.st-size-handle{position:absolute;width:12px;height:12px;z-index:1}
+.st-size-handle::after{content:"";position:absolute;inset:2px;border:1px solid #37779f;background:white;border-radius:1px}
+.st-size-handle.nw,.st-size-handle.sw{left:-1px}.st-size-handle.ne,.st-size-handle.se{right:-1px}
+.st-size-handle.nw,.st-size-handle.ne{top:-1px}.st-size-handle.sw,.st-size-handle.se{bottom:-1px}
+.st-size-handle.nw,.st-size-handle.se{cursor:nwse-resize}.st-size-handle.ne,.st-size-handle.sw{cursor:nesw-resize}
+.st-dialog .st-turn-receipt{position:absolute;right:10px;top:9px;z-index:1;display:grid;place-items:center;width:24px;height:24px;margin:0;padding:0;border:1px solid #7d9caf;border-radius:50%;background:#fff;color:#183e59;font:700 18px/1 system-ui;cursor:pointer}
+@media print{.st-receipt-board,.st-receipt-piece.is-selected{outline:none}.st-size-handle,.st-turn-receipt{display:none!important}}

@@ -2,6 +2,7 @@ import {createDraft,details,withDate,updateLeg,finishPlace,addStop,insertWaypoin
     modes,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,chosenFareLookup,majority,passengerUnits,
     setStayNights,setStayReceipt,setActualPaid,restoreTripDays,overlapDates} from "./model.js";
 import {documentPages,isFareAmount,fareCell} from "./form.js";
+import {ReceiptArea,useReceipts,renderReceipts} from "./receipt-editor.js";
 import layout from "./form-layout.js";
 
 const {createElement:h,useState,useRef,useEffect}=window.React;
@@ -258,12 +259,12 @@ function amountContent(value,reference) {
 function signatureRow(name,applicant=false) {
     return [applicant?"신 청 인":"동 승 인",applicant?"성 명":"",name,"(인)"].map((s,i)=>h("span",{key:i},s));
 }
-function BackSheet({page,edit,cellEditor,passengerCell}) {
+function BackSheet({page,edit,cellEditor,passengerCell,receipts,busy}) {
     if(page.kind==="signatures")return h("article",{className:"st-back-paper"},h("h3",null,page.title),
         page.passengers.map((name,i)=>h("div",{key:i,className:"st-sign-grid"},signatureRow(passengerCell(page.start+i,name)))));
     return h("article",{className:"st-back-paper"},h("h3",null,page.title),page.kind==="evidence"
         ?h("div",{className:"st-back-grid"},[["증빙 붙이는 곳",[]],["여비담당자 체크",page.right]].map(([title,notes])=>
-            h("section",{key:title},h("h4",null,title),notes.map((note,i)=>h("div",{className:"st-check-note"+(note.fareReference?" st-office-fare":""),key:i},
+            h("section",{key:title},h("h4",null,title),title==="증빙 붙이는 곳"&&receipts&&h(ReceiptArea,{receipts,busy}),notes.map((note,i)=>h("div",{className:"st-check-note"+(note.fareReference?" st-office-fare":""),key:i},
                 note.title && h("strong",null,(note.fareReference?"":"☐ ")+note.title),note.text && h("p",null,note.fareReference?note.text.split("\n").map((line,n)=>h(MoneyText,{key:n,value:line})):note.text,note.boldText && h("strong",null," "+note.boldText)))))))
         :h("table",null,h("thead",null,h("tr",null,["일자","교통편","출발지","도착지","등급","금액"].map(c=>h("th",{key:c},c)))),
             h("tbody",null,page.rows.map((l,i)=>{
@@ -400,6 +401,8 @@ const applicantClass = rank => /교육감|교육장|교장|장학관/.test(rank)
 function Editor({initial,seed,remember,close,launchElement}) {
     const [d,apply]=useState(initial),[pageNo,setPage]=useState(0),[editId,edit]=useState(""),
         [busy,setBusy]=useState(false),[error,setError]=useState("");
+    const receipts=useReceipts();
+    const [clearing,setClearing]=useState(false);
     const running=useRef(false);
     const [stayEditor,setStayEditor]=useState(null);
     const openStay=(option,trigger)=>setStayEditor({option,trigger});
@@ -463,7 +466,7 @@ function Editor({initial,seed,remember,close,launchElement}) {
         };
     },[field?.id]);
     async function output() {
-        if(running.current)return;
+        if(running.current||receipts.editing)return;
         if(seed.desktop){
             const editor=launchElement.querySelector(".st-editor");
             const firstBlank=[...editor.querySelectorAll('.st-applicant input,.st-period input,.st-leg-places .st-city input.input-field')]
@@ -476,23 +479,46 @@ function Editor({initial,seed,remember,close,launchElement}) {
         try {
             const {exportDocument}=await import("./hwpx.js");
             await seed.prepareFares(v.legs);
-            const blob=await exportDocument(documentPages(d,details(d,seed),seed));
+            const outputPages=documentPages(d,details(d,seed),seed);
+            const withReceipts=seed.desktop && receipts.items.length>0;
+            if(withReceipts)outputPages[1].evidencePng=await renderReceipts(receipts.items);
+            const blob=await exportDocument(outputPages);
+            if(withReceipts){
+                setClearing(true);
+                await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+                outputPages[1].evidencePng.fill(0);
+                delete outputPages[1].evidencePng;
+                setClearing(false);
+            }
+            const name=["여비정산서",d.start,d.name || v.destination].join("_").replace(/[<>:"/\\|?*\x00-\x1f]/g,"_")+".hwpx";
+            if(withReceipts && window.showSaveFilePicker && navigator.userActivation?.isActive){
+                let handle;
+                try{handle=await window.showSaveFilePicker({suggestedName:name});}
+                catch(err){if(err.name==="AbortError")return;if(err.name!=="SecurityError")throw err;}
+                if(handle){
+                    const writer=await handle.createWritable();
+                    try{await writer.write(blob);await writer.close();}
+                    catch(err){await writer.abort().catch(()=>{});throw err;}
+                    close("exported",d);return;
+                }
+            }
             const url=URL.createObjectURL(blob);
             const a=document.createElement("a");
-            a.href=url;a.download=["여비정산서",d.start,d.name || v.destination].join("_").replace(/[<>:"/\\|?*\x00-\x1f]/g,"_")+".hwpx";
+            a.href=url;a.download=name;
             document.body.append(a);a.click();a.remove();
             setTimeout(()=>URL.revokeObjectURL(url),60000);
-            close("exported",d);
+            // A download link cannot report whether the user saved or cancelled.
+            if(!withReceipts)close("exported",d);
         }catch(e){setError("HWPX를 만들지 못했어요. "+e.message);}
-        finally{running.current=false;setBusy(false);}
+        finally{running.current=false;setClearing(false);setBusy(false);}
     }
-    return h("div",{className:"st-shell"},h("header",{className:"st-header"},h("span",null,"여비이지"),h("h1",null,"여비정산서"),
+    return h("div",{className:"st-shell"},receipts.dialog,clearing&&h("div",{className:"st-cache-status",role:"status"},"임시 메모리에서 증빙 캐시 삭제 중..."),h("header",{className:"st-header"},h("span",null,"여비이지"),h("h1",null,"여비정산서"),
             button("여비이지로",()=>close(),{disabled:busy})),
         h("div",{className:"st-columns"},h("section",{className:"st-preview"},
             h("nav",{"aria-label":"출력 미리보기"},pages.map((p,i)=>button(p.title,()=>{setPage(i);edit("");},{key:i,"aria-pressed":pageIndex===i}))),
             h("div",{className:"st-page-scroll"},page.kind==="form"?h(FrontSheet,{
                 fields:page.fields,passengers:page.passengers,name:d.name,edit,changeOrg,desktop:seed.desktop,patch,cellEditor,passengerCell
-            }):h(BackSheet,{page,edit,cellEditor,passengerCell})),
+            }):h(BackSheet,{page,edit,cellEditor,passengerCell,receipts:seed.desktop&&pageIndex===1?receipts:null,busy})),
             !seed.desktop&&editor),
         h("section",{className:"st-editor"},stayEditor&&h(StayPopup,{stay:stayEditor,v,apply,close:()=>setStayEditor(null)}),h("h2",null,"정산서 작성"),h("div",{className:"st-editor-scroll"},
             h(Field,{title:"신청인"},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급/직위","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>h("label",{key:k},seed.desktop?h("span",null,label,h(RequiredTag)):label,input(d[k],t=>patch(k,t),label,{

@@ -70,7 +70,10 @@ export function wrapLines(text, limit) {
     return lines;
 }
 function evidencePages(notes) {
-    const pages=[[]], capacity=29;
+    const pages=[[]];
+    // form6.hwpx: 52,900 HWP units high, 250 padding on both ends,
+    // 10 pt headings at 130% line spacing. Reserve a line for font variation.
+    const capacity=Math.floor((52900-2*250)/(1000*1.3))-1;
     let used=0;
     function next(){pages.push([]);used=0;}
     function append(note, cost){
@@ -81,8 +84,9 @@ function evidencePages(notes) {
     for(const note of notes){
         const title=note.title || "", body=note.text || "";
         const headingLines=title?wrapLines("☐ "+title,17).length:0;
-        const bodyLines=body?wrapLines(body,17):[];
-        if(note.boldText)bodyLines.push(...wrapLines(note.boldText,17));
+        const content=[body,note.boldText].filter(Boolean).join(" ");
+        const bodyLines=content?wrapLines(content,17):[];
+
         if(headingLines+bodyLines.length<=capacity){
             append({...note,title,text:body},headingLines+bodyLines.length);
             continue;

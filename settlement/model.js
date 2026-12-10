@@ -366,7 +366,7 @@ export function receiptHint(name,d,v,desktop=false) {
 export function officeNotes(d,v,seed) {
     const list = [];
     const lines=tripFareLines(v.legs);
-    if(lines.length)list.push({title:seed.desktop ? "왕복 교통비 ※참고" : "총 교통비(참고)",text:lines.join("\n"),fareReference:true});
+    if(lines.length)list.push({title:seed.desktop ? "※ 참고 왕복 교통비" : "총 교통비(참고)",text:lines.join("\n"),fareReference:true});
     const trip=[...new Set([d.start,d.end].filter(Boolean))].map(dateLabel).join(" ~ ");
     const period=trip+(!seed.desktop || v.travelNights>0 ? "(전·후 이동일 포함)" : "");
     const purpose = d.purpose.trim(), number = d.reference.trim();
@@ -381,7 +381,7 @@ export function officeNotes(d,v,seed) {
         return routes.length ? routes.join("\n")+"\n" : "";
     }
     const providedMeals=d.mealProvided && Number(d.meals)>0;
-    if (seed.desktop || providedMeals) add(providedMeals?"식사 제공 "+d.meals+"식":"식비 감액 확인","① "+reference+"에서 식사 제공 여부를 확인하세요.\n② 품의접수목록에서 해당 출장의 지출품의를 확인하세요.\n③ "+trip+" 당일과 전후 원인행위 목록에서 실제 결제된 식대를 확인하세요.");
+    if (seed.desktop || providedMeals) add(providedMeals?"식사 제공 "+d.meals+"식":"식비 감액 확인","① "+reference+"에서 식사 제공 여부를 확인하세요.\n② 품의접수목록에서 해당 출장의 지출품의를 확인하세요.\n(Tip. 교직원 식비로 품의가 되어있는지 찾으세요.)\n③ "+trip+" 실제 결제된 식대를 확인하세요.\n(Tip. 주로 협의회비 등 업무추진비로 식사가 제공되는 경우가 많음)");
     if (d.sameDay) {
         const days=seed.desktop?overlapDates(d).map(dateLabel).join(" · "):"";
         add("관내·관외출장 중복",(days?days+" ":"")+"일비와 교통비는 지급하고, 식비는 출장시간에 따라 감액하세요. (식비의 절반 이상 감액을 권장합니다.)");
