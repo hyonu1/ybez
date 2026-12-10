@@ -19,7 +19,7 @@ export function formFields(d, v, desktop=false) {
     field("name","성명",0,10,[571,136,75,43],d.name);
     field("period","출장일시",1,2,[222,184,425,30],[dateLabel(d.start),d.startTime,"~",dateLabel(d.end),d.endTime].filter(Boolean).join(" "));
     const institution=desktop ? (d.tripPlace || "").trim() : "";
-    const city=v.destination;
+    const city=desktop ? v.visitCities : v.destination;
     const suffix=city ? "("+city+")" : "";
     const tripPlace=institution && city && !institution.endsWith(suffix) ? institution+suffix : institution || city;
     field("destination","출장지",2,2,[222,218,425,31],tripPlace);
@@ -39,10 +39,17 @@ export function formFields(d, v, desktop=false) {
         columns.forEach(([k,label,col,x,width,text]) => field(l.id+"."+k,label,6+i,col,[x,y,width,37],text,
             {legId:l.id,key:k,reference:k==="fare"?fare.reference:"",muted:k==="fare" && isFareAmount(text)}));
     });
-    const all=v.receipts.map((s,i)=>(i+1)+". "+s).join("   ");
-    let attachment="첨 부 : "+all;
-    if(all.length>100) attachment="첨 부 : "+v.receipts[0]+" 외 "+(v.receipts.length-1)+"종";
-    field("attachments","첨부",10,0,[76,666,565,48],attachment,{para:3,left:true});
+    if(desktop){
+        const numbered=v.receipts.length>1;
+        const entries=v.receipts.map((s,i)=>(numbered?(i+1)+". ":"")+s+" 1부.");
+        const attachment=entries.length?"첨부  "+entries.join("\n\u3000\u3000  "):"첨부";
+        field("attachments","첨부",10,0,[76,666,565,48],attachment,{para:3,left:true,entries});
+    }else{
+        const all=v.receipts.map((s,i)=>(i+1)+". "+s).join("   ");
+        let attachment="첨 부 : "+all;
+        if(all.length>100) attachment="첨 부 : "+v.receipts[0]+" 외 "+(v.receipts.length-1)+"종";
+        field("attachments","첨부",10,0,[76,666,565,48],attachment,{para:3,left:true});
+    }
     field("signed","신청일",10,0,[215,744,293,36],dateLabel(d.signed),{para:6});
     const signature="신 청 인   성 명     "+d.name+"     (인)";
     field("signature","신청인 성명",10,0,[192,786,449,39],signature,{para:8});
@@ -122,6 +129,16 @@ export async function thumbnail({fields,name,passengers}) {
         ctx.fillStyle=f.muted?"#808080":"#000000";
         ctx.font=(12*c.width/595.28)+'px "휴먼명조","HCR Batang","바탕",serif';
         ctx.textAlign=f.left?"left":"center";ctx.textBaseline="middle";
+        if(f.entries?.length){
+            const step=Math.min(16,h/f.entries.length);
+            if(step<16)ctx.font=(step*0.9)+'px "휴먼명조","HCR Batang","바탕",serif';
+            const prefix="첨부  ", indent=ctx.measureText(prefix).width;
+            const firstY=y+h/2-(f.entries.length-1)*step/2;
+            ctx.fillText(prefix,x+2,firstY);
+            f.entries.forEach((entry,i)=>ctx.fillText(entry,x+2+indent,firstY+i*step,w-indent-3));
+            ctx.restore();
+            continue;
+        }
         const lines=f.reference?f.reference.split("\n"):f.amountCell?[f.text]:wrapLines(f.text,Math.max(5,Math.floor(w/14)));
         lines.forEach((line,i)=>{
             if(f.reference){

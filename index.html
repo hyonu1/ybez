@@ -27089,6 +27089,11 @@ html[data-ybez-ui-mode="compact"] .mobile-selection-panel > .ybez-compact-contro
 #root .d6-w34-desktop-expense-shell .expense-other-group > .expense-item {background:transparent!important;}
 .jg35-header-sources {display:flex;align-items:center;gap:6px;min-width:0;}
 .jg35-header-sources + .jg35-chevron {flex:none;white-space:nowrap;}
+.jg35-header-sources {text-align:left;overflow-wrap:anywhere;}
+.jg35-header-sources .terminal-source-names,.desktop-terminal-detail .terminal-source-names {display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;}
+.ybez-terminal-line.desktop-terminal-detail {flex-wrap:wrap;}
+.desktop-terminal-detail .ybez-terminal-route-text {white-space:normal;overflow-wrap:anywhere;min-width:0;}
+.desktop-terminal-detail .terminal-source-names {margin-left:auto;max-width:100%;overflow-wrap:anywhere;text-align:right;}
 #root .desktop-fare-status {align-content:center!important;align-items:center!important;}
 #root .desktop-fare-status:has(.d443-initial-status) {
     justify-content:center!important;min-height:46px!important;padding-block:6px!important;
@@ -28374,6 +28379,19 @@ function ybezRenderSourceTags(tags) {
                 ? React.createElement("span", { className: "ybez-carrier-dot", "aria-hidden": true }, ybezFareProviderSeparator) : null)));
     return [capsule, ...ordered.filter(tag => !ybezBadgeProvider(tag.label)).map(badge)];
 }
+function desktopTerminalSourceTags(tags) {
+    const providers = ["코버스", "티머니", "버스타고"];
+    const korean = {BSTG:"버스타고", TMN:"티머니", KOB:"코버스", NAVER:"네이버", KAKAO:"카카오",
+        KORAIL:"코레일", ASAMARU:"아사마루교통정보", ROUTE_SIM:"루트시뮬", "YBEZ 권역규칙":"여비이지 권역규칙"};
+    const names = new Map();
+    for (const {label, sourceClass} of ybezDisplaySourceTags(tags)) {
+        for (const part of label.split(/\s*[·|]\s*/)) {
+            if (part) names.set(korean[part.toUpperCase()] || part,sourceClass);
+        }
+    }
+    return [...providers.filter(name => names.has(name)), ...[...names.keys()].filter(name => !providers.includes(name))]
+        .map(name => React.createElement("span",{key:name,className:"vroute-src-tag tag-"+names.get(name)},name));
+}
 function ybezWithoutLegacyFareSource(src) {
     const text = String(src || "").trim();
     if (!ybezLegacyFareSource(text)) return text;
@@ -29414,7 +29432,7 @@ function PickerPanels35({map,places,originName,destName,onPick,onFocus,hasResult
                 className:"jg35-toggle jg35-menu-toggle",id:id+"-"+part+"-tab","aria-label":desktopTerminal ? "터미널정보" : title,
                 "aria-expanded":hidden,"aria-controls":id+"-"+part,tabIndex:hidden?-1:0,onClick:toggle},
                 desktopTerminal
-                    ? React.createElement("span",{className:"jg35-header-sources"}, "출처:", ybezRenderSourceTags(headerTags))
+                    ? React.createElement("span",{className:"jg35-header-sources"}, "출처:", React.createElement("span",{className:"terminal-source-names"},desktopTerminalSourceTags(headerTags)))
                     : !picker && React.createElement("span",null,title),
                 React.createElement("span",{className:"jg35-chevron","aria-hidden":true},picker?"▾":desktopTerminal?"터미널정보 ▲":"▲")),
             picker && !hidden && React.createElement(PickerMenuArt35,{originName,destName,onFocus}));
@@ -46088,12 +46106,24 @@ const App = () => {
     }, [terminalNameFor, result, connectedLocalAccess, eobulAccess, connectedMainFare, connectedManualRows,
         localBusDisplay, nationwideDisplay,
         activeAccessPlans, accessChoiceForPlan, transferDisplayAdminIndex, repairCostItems, repairCostSelected, effectiveRepairFare]);
-    const nationwideTerminalLine = item => {
-        const line = item.terminalRoute
-            ? item.line.replace(connectedFacilityRoute(item.terminalRoute),
-                () => connectedFacilityRoute(item.terminalRoute, " → "))
-            : item.line;
-        return line.replace(/\s*·\s*\d[\d,]*원(?=\s*(?:·|$))/g, "").replace(/\s*·\s*$/, "");
+    const terminalDetailLine = (item, formatLine, fullNames) => {
+        if (!formatLine && !fullNames) return item.line;
+        const route = item.terminalRoute;
+        let line = item.line;
+        if (route) {
+            const compact = connectedFacilityRoute(route, item.localBusKind ? " → " : "-");
+            const names = fullNames ? route.split(/\s*→\s*/).map(name => {
+                const ids = facilityNames.names.get(name);
+                const id = ids?.size === 1 ? ids.values().next().value : null;
+                const registered = facilityData?.facilities[id]?.name;
+                const suffix = name.match(/\(([^()]+)\)$/);
+                const regionalLabel = suffix && facilityNames.regions.has(suffix[1]) && name.slice(0,suffix.index).trim() === registered;
+                return registered && (regionalLabel || name === facilityDisplayName(registered, facilityNames))
+                    ? registered : name;
+            }).join(" → ") : connectedFacilityRoute(route, " → ");
+            line = line.replace(compact, () => names);
+        }
+        return formatLine ? line.replace(/\s*·\s*\d[\d,]*원(?=\s*(?:·|$))/g, "").replace(/\s*·\s*$/, "") : line;
     };
     const routeFareText = useCallback((r) => {
         if (r.kind === "missing")
@@ -48355,13 +48385,14 @@ const App = () => {
             const terminalRowNodes = terminalRows.map((item, i) => {
                 const showNationwide = nationwideDisplay && !item.localBusKind;
                 const formatLine = (showNationwide || localDisplay) && !item.localBusKind;
-                const line = formatLine ? nationwideTerminalLine(item) : item.line;
+                const desktopDetail = selectable && desktopMap;
+                const line = terminalDetailLine(item, formatLine, desktopDetail);
                 const sourceTags = rowSourceTags(item);
                 return React.createElement("div", { className: `vroute-detail-row ybez-terminal-row${item.connected ? " ybez-connected-terminal" : ""}`, key: item.key || `terminal-${i}`, "data-ybez-local-bus": item.localBusKind },
-                    React.createElement("div", { className: "vroute-detail-body ybez-terminal-line" + (item.accessChoice ? " ybez-access-state-line" : "") },
+                    React.createElement("div", { className: "vroute-detail-body ybez-terminal-line" + (desktopDetail ? " desktop-terminal-detail" : "") + (item.accessChoice ? " ybez-access-state-line" : "") },
                         React.createElement("span", { className: "ybez-terminal-route-text", title:item.terminalRoute || item.line }, line),
-                        sourceTags.length ? React.createElement("span", { className: "ybez-source-badges" },
-                                ybezRenderSourceTags(sourceTags)) : null,
+                        sourceTags.length ? React.createElement("span", { className: desktopDetail ? "terminal-source-names" : "ybez-source-badges" },
+                                desktopDetail ? desktopTerminalSourceTags(sourceTags) : ybezRenderSourceTags(sourceTags)) : null,
                         item.accessChoice === "fare" || item.accessChoice === "zero"
                             ? React.createElement("span", { className: "ybez-terminal-access-state" + (item.accessChoice === "zero" ? " is-zero" : "") },
                                 item.accessChoice === "zero" ? "정산제외" : item.accessType === "local" ? "교통비포함" : "추천값") : null));
@@ -49878,7 +49909,7 @@ const App = () => {
                 const rural=connectedInputRows(r108p6CollectManualRuralLegs(view,a,b),[]);
                 return routeFareGroups(view,pair || view.gradeSegmentOverride,rural,adjustment);
             }
-            openSettlement({desktop:dockDesktopMenu, CityInput:AcInput, cityList, mascotMap, history, from, to, readBusFares, via:showVia ? nz(via) : "",
+            openSettlement({desktop:dockDesktopMenu, CityInput:AcInput, regionLabelForName:inputRegionLabelForName, cityList, mascotMap, history, from, to, readBusFares, via:showVia ? nz(via) : "",
                 passengerUnits:transportReasonUnitsById.transport_passenger,
                 setPassengerUnits:units=>setTransportReasonUnits("transport_passenger", units),
                 claimClass:travelExpenseClass, meals:ded.meal_provided_count, modes:govVehicleFullyCoversTrip ? ["관용차"] :

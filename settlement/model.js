@@ -57,7 +57,7 @@ export function createDraft(seed) {
         mealProvided: (seed.meals || 0) > 0, hotelProvided: stay?false:!!seed.hotelProvided,
         providedNights: seed.hotelProvided && !stay ? 0 : Math.max(0,Number(seed.groupNights)||0),
         hotelPaid: stay ? String(stay.localPaid || "") : seed.hotelPaid ? String(seed.hotelPaid) : "", hotelProof: !!seed.hotelPaid,
-        ...(seed.desktop && {tripDays:days,localNights:(!stay || automaticLocal)?null:stay.localNights,
+        ...(seed.desktop && {firstStartDate:start,tripDays:days,intraDates:[],localNights:(!stay || automaticLocal)?null:stay.localNights,
             travelNights:stay?.travelNights || 0,travelPaid:String(stay?.travelPaid || ""),actualPaid:null}),
         friends: seed.friends || 0, advance: "", overReason: "", extraClaim: "",
         mealAdvance: "", mealSpent: "", mealReason: "",
@@ -66,12 +66,22 @@ export function createDraft(seed) {
 }
 export function withDate(d, field, value) {
     const next={...d,[field]:value};
-    if (!d.dateTouched && value) {
+    if (Object.hasOwn(d,"firstStartDate")) {
+        if (field==="start" && d.firstStartDate && value && value!==d.firstStartDate) {
+            next.end=value;
+            next.firstStartDate=null;
+        }
+    } else if (!d.dateTouched && value) {
         const other=field==="start"?"end":"start";
         next[other]=value;
         next.dateTouched=true;
     }
     return next;
+}
+export function overlapDates(d) {
+    if(!d.sameDay || !d.start || !d.end || d.start>d.end) return [];
+    if(d.start===d.end) return [d.start];
+    return (d.intraDates ?? (d.intraDate?[d.intraDate]:[])).filter(day=>day>=d.start && day<=d.end).sort();
 }
 export function finishPlace(d, id, field) {
     if (!d.firstEntry) return d;
@@ -112,7 +122,7 @@ export function route(d) {
     for (const leg of d.legs) {
         const first = rows[0];
         rows.push({...leg, from: leg.from ?? rows.at(-1)?.to ?? "", to: leg.to ?? first?.from ?? "",
-            date: leg.date || (leg.part === "back" ? d.end : d.start),
+            date: Object.hasOwn(d,"tripDays") && d.start===d.end ? d.start : leg.date || (leg.part === "back" ? d.end : d.start),
             mode: d.modes.length === 1 ? d.modes[0] : (d.modes.includes(leg.mode) ? leg.mode : "")});
     }
     return rows;
@@ -272,7 +282,7 @@ export function details(d, seed) {
         const tier = d.claimClass === 1 ? "1호" : "2호";
         if (l.mode === "관용차" || l.mode === "동승") amount = money(0);
         else if (["철도","선박","항공"].includes(l.mode)) {
-            amount = l.fare != null && asNumber(l.fare) !== null ? money(l.fare) : "실비정산";
+            amount = l.fare != null && asNumber(l.fare) !== null ? money(l.fare) : seed.desktop ? "" : "실비정산";
         } else if (l.mode === "자가용" && l.from && l.to && l.from !== l.to) {
             const selected = seed.fareFor(l.from,l.to);
             const v = l.fare === null ? selected?.amount : asNumber(l.fare);
@@ -281,7 +291,9 @@ export function details(d, seed) {
         const references=l.mode==="자가용" ? seed.fareReferences?.(l.from,l.to) : undefined;
         return {...l,tier,amount,references};
     });
-    return {legs:fares,destination,nights,friends,provided,info,...lodging,receipts:[...new Set(receipts)]};
+    const visits=legs.at(-1)?.part==="back" ? legs.slice(0,-1) : legs;
+    const visitCities=[...new Set(visits.map(leg=>leg.to.trim()).filter(Boolean))].join(", ");
+    return {legs:fares,destination,visitCities,nights,friends,provided,info,...lodging,receipts:[...new Set(receipts)]};
 }
 export function validation(d, v) {
     if (!d.start || !d.end || !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.endTime))
@@ -312,6 +324,13 @@ function fuelNote(legs, destination) {
 export function fuelExclusion(v) {
     return "※ "+(v.legs[0]?.from || "출발지")+"에서 주유한 영수증 ×";
 }
+function airGrade(d) {
+    if(d.claimClass!==1) return "일반석";
+    if(d.rank.includes("교육감")) return "교육감(제1호 가목) 1등석";
+    if(/교육장|교장/.test(d.rank)) return "제1호 라목 중간석";
+    if(d.rank.includes("장학관")) return "국장급 3급 상당은 중간석, 그 밖의 직위는 해당 지급구분 확인";
+    return "제1호 가목 1등석, 나~라목 중간석(3급 상당은 국장급)";
+}
 export function receiptHint(name,d,v,desktop=false) {
     if (desktop && proofOptions["자가용"].includes(name)) {
         const legs = carEvidenceLegs(name,d,v);
@@ -332,10 +351,10 @@ export function receiptHint(name,d,v,desktop=false) {
             return day+" "+place+"까지 도착했음을 소명하는 하이패스 영수증"+(path ? " ("+path+")" : "");
         }
         const institution = (d.tripPlace || "").trim();
-        const suffix = v.destination ? "("+v.destination+")" : "";
+        const suffix = v.visitCities ? "("+v.visitCities+")" : "";
         const building = institution
             ? (institution.endsWith(suffix) ? institution : institution+suffix)
-            : (v.destination ? place+"의 출장 장소" : "출장 장소");
+            : (v.visitCities ? v.visitCities+"의 출장 장소" : "출장 장소");
         return day+"에 "+building+" 건물 주차장 또는 인근 주차장에서 발행한 영수증";
     }
     if (name === "주유영수증") return fuelNote(carEvidenceLegs(name,d,v),v.destination);
@@ -352,7 +371,7 @@ export function officeNotes(d,v,seed) {
     const period=trip+(!seed.desktop || v.travelNights>0 ? "(전·후 이동일 포함)" : "");
     const purpose = d.purpose.trim(), number = d.reference.trim();
     const documentLabel = (purpose ? purpose+" 관련 공문" : "출장근거 공문") + (number ? "("+number+")" : "");
-    if ((purpose || number) && !(d.mealProvided && Number(d.meals)>0)) list.push({text:documentLabel});
+    if (!seed.desktop && (purpose || number) && !(d.mealProvided && Number(d.meals)>0)) list.push({text:documentLabel});
     const reference = documentLabel;
     const add = (title,text,boldText) => list.push({title,text,boldText});
     function modeDates(mode) {
@@ -361,8 +380,12 @@ export function officeNotes(d,v,seed) {
             .map(l=>dateLabel(l.date)+" "+l.from+" → "+l.to);
         return routes.length ? routes.join("\n")+"\n" : "";
     }
-    if (d.mealProvided && Number(d.meals)>0) add("식사 제공 "+d.meals+"식","① "+reference+"에서 식사 제공 여부를 확인하세요.\n② 품의접수목록에서 해당 출장의 지출품의를 확인하세요.\n③ "+trip+" 당일과 전후 원인행위 목록에서 실제 결제된 식대를 확인하세요.");
-    if (d.sameDay) add("관내·관외출장 중복", (seed.desktop ? dateLabel((v.nights && d.intraDate) || d.start)+" " : "")+"일비와 교통비는 지급하고, 식비는 출장시간에 따라 감액하세요. (식비의 절반 이상 감액을 권장합니다.)");
+    const providedMeals=d.mealProvided && Number(d.meals)>0;
+    if (seed.desktop || providedMeals) add(providedMeals?"식사 제공 "+d.meals+"식":"식비 감액 확인","① "+reference+"에서 식사 제공 여부를 확인하세요.\n② 품의접수목록에서 해당 출장의 지출품의를 확인하세요.\n③ "+trip+" 당일과 전후 원인행위 목록에서 실제 결제된 식대를 확인하세요.");
+    if (d.sameDay) {
+        const days=seed.desktop?overlapDates(d).map(dateLabel).join(" · "):"";
+        add("관내·관외출장 중복",(days?days+" ":"")+"일비와 교통비는 지급하고, 식비는 출장시간에 따라 감액하세요. (식비의 절반 이상 감액을 권장합니다.)");
+    }
     if (v.legs.some(l=>l.mode==="관용차")) add("관용차 이용",modeDates("관용차")+"기관 임차차량을 포함해 실제 이용일의 일비가 절반으로 감액됐는지 확인하세요.");
     for (const name of d.proofs.filter(s=>proofOptions["자가용"].includes(s))) {
         const legs=carEvidenceLegs(name,d,v);
@@ -377,6 +400,11 @@ export function officeNotes(d,v,seed) {
     }
     const tier = d.claimClass === 1;
     for (const m of ["철도","선박","항공"]) if(v.legs.some(l=>l.mode===m)){
+        if(seed.desktop){
+            const grade=m==="철도"?(tier?"특실":"일반실"):m==="선박"?(tier?"1등급":"2등급"):airGrade(d);
+            add(m+" 운임 · 제"+d.claimClass+"호",modeDates(m)+"실비정산 · "+grade+"\n이용 구간과 영수증의 실제 결제액을 확인하세요."+(m==="항공"?" 항공운임 정산 서식은 별지 제5호입니다.":""));
+            continue;
+        }
         if(m==="철도" && !tier){
             add("철도 운임 · 제2호",seed.desktop
                 ? modeDates(m)+"승차권에서 이용일과 해당 구간의 노선을 확인하세요."
@@ -387,7 +415,7 @@ export function officeNotes(d,v,seed) {
         add(m+" 운임 · 제"+d.claimClass+"호",modeDates(m)+"승차·탑승일과 출장 구간을 맞춰 보고, "+grade+" 기준에서 실제 결제액을 확인하세요."+(m==="항공"?" 항공운임 정산 서식은 별지 제5호입니다.":""));
     }
     if (v.provided) add("숙박 제공 "+v.provided+"박",period+" 중 실제 숙박한 날짜와 해당 날짜의 세부 지출내역을 확인하세요.");
-    if(v.recognized!=null) add((v.info?.officialName||v.destination)+" 인정금액 "+money(v.recognized));
+    if(v.recognized!=null) add([v.info?.officialName||v.destination,seed.desktop?"숙박비 인정금액":"인정금액",money(v.recognized)].filter(Boolean).join(" "));
     if(!seed.desktop && v.hasHotel && v.cap!=null && v.paid>v.cap && d.extraClaim) add("상한 초과 신청 "+money(d.extraClaim),"출장 종료 다음 날부터 1주일 안에 신청했는지, 부득이한 사유와 매출전표가 있는지 확인하세요. 추가 지급 한도는 숙박비 상한의 30%입니다.");
     if(d.sponsor) add((seed.desktop?"주최기관 여비지급":"주최기관 여비 지원")+(d.support.length?" · "+d.support.join("·"):""),"공문과 지급 내역을 대조해 다른 기관이 부담한 금액을 같은 항목에서 빼세요.");
     const work=seed.frequent;
