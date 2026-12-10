@@ -180,6 +180,7 @@
                 for (const [pairId, primary] of Object.entries(connected.component_primaries || {})) {
                     db.componentRoutes[pairId] = { ...connected.routes[pairId], primary };
                 }
+                db.regionalFares = fareDecisions.regionalFares;
                 db.fareDecisions = fareDecisions.directions;
                 db.directPairs = fareDecisions.directPairs;
                 db.pairedPrimary = fareDecisions.pairedPrimary;
@@ -1172,7 +1173,89 @@
         return result;
     }
 
+    function regionalChoices(db, from, to) {
+        const table = db.regionalFares;
+        const forward = table?.pairs[key(from, to)];
+        const entry = forward || table?.pairs[key(to, from)];
+        if (!entry) return null;
+        const choices = {};
+        for (const [grade, references] of Object.entries(entry)) {
+            // Regional transfers use ordinary tickets. A verified single-leg direct can keep its premium fare.
+            if (grade === "pre" && (!Array.isArray(references) || references.length !== 1)) continue;
+            let legs;
+            if (references === "storedGeneral") {
+                const sourceKey = forward ? key(from, to) : key(to, from);
+                legs = db.componentRoutes[sourceKey]?.primary?.semantic_legs;
+                if (!legs?.length || !legs.every(leg => leg.edge_type === "BUS" && busGrade(leg.fare_class) === "general")) return null;
+            } else if (references === "muanPrimary") {
+                const choice = muanPrimary(db);
+                if (!choice) return null;
+                legs = choice.semantic_legs;
+            } else {
+                legs = references.map(ref => {
+                    const observed = table.observations[ref.replace(/^-/, "")];
+                    const backward = ref.startsWith("-");
+                    const leg = backward ? reverseLeg(observed) : { ...observed };
+                    leg.referenceReverse = backward;
+                    return leg;
+                });
+            }
+            if (!forward) legs = legs.slice().reverse().map(leg => ({
+                ...reverseLeg(leg), referenceReverse: !leg.referenceReverse
+            }));
+            const nodes = [], labels = [];
+            for (const leg of legs) {
+                if (nodes.at(-1) !== leg.from_node_id) {
+                    nodes.push(leg.from_node_id);
+                    labels.push(leg.from_label);
+                }
+                nodes.push(leg.to_node_id);
+                labels.push(leg.to_label);
+            }
+            choices[grade] = { route_key: key(from, to) + "__" + grade, node_path: nodes,
+                final_path: labels, semantic_legs: legs, direct: legs.length === 1 };
+        }
+        return choices;
+    }
+
     async function resolve(input) {
+        const decision = await resolveBaseline(input);
+        if (!input.desktopRegionalFare || !decision.result) return decision;
+        const db = await load();
+        const from = db.names.get(input.origin) || db.names.get(input.canonicalOrigin);
+        const to = db.names.get(input.destination) || db.names.get(input.canonicalDestination);
+        const choices = regionalChoices(db, from, to);
+        if (!choices) return decision;
+        const views = {};
+        const total = choice => choice?.semantic_legs.reduce((sum, leg) => sum + leg.amount, 0) ?? null;
+        const general = total(choices.gen), premium = total(choices.pre);
+        for (const [grade, choice] of Object.entries(choices)) {
+            const view = materialize(db, choice, input.origin, input.destination, false, key(from, to),
+                grade, decision.result.connectedAlternates || [], null, []);
+            const first = view.areaSegments[0], last = view.areaSegments.at(-1);
+            const display = localBusDisplay(db, from, to, {primary:choice}, view, false);
+            const fromName = first.terminalFrom, toName = last.terminalTo;
+            const originPoint = coordinates(db, db.localBusRepresentatives.get(from), "BUS", input.origin) || first.fromCoordinate;
+            const endPoint = coordinates(db, db.localBusRepresentatives.get(to), "BUS", input.destination) || last.toCoordinate;
+            const mapSegments = [{ edge_type:"BUS", kind:"bus", fromPlace:input.origin, toPlace:input.destination,
+                fromCoordinate:originPoint, toCoordinate:endPoint }];
+            view.localBusDisplay = { ...display, kind:choice.direct ? "direct" : "combo", origin:input.origin,
+                destination:input.destination, label:input.origin + " → " + input.destination,
+                terminalFrom:fromName, terminalTo:toName, terminalFromId:first.from_node_id, terminalToId:last.to_node_id,
+                mapSegments, fare:view.cost, general, deluxe:premium, fareLabel:choice.direct ? first.fareClass : null,
+                sources:localSources(view.areaSegments.flatMap(l => l.displaySources)), overridesPrimary:true };
+            view.general = general;
+            view.premium = premium;
+            view.gradeChoiceRoute = view.localBusDisplay.label;
+            view.fareAuthority = "fare_candidates.json";
+            views[grade] = view;
+        }
+        const selected = input.gradePreference === "gen" ? views.gen : views.pre;
+        return { ...decision, result:selected || views.gen || views.pre, regionalViews:views };
+    }
+
+
+    async function resolveBaseline(input) {
         const db = await load();
         const from = db.names.get(input.origin) || db.names.get(input.canonicalOrigin);
         const to = db.names.get(input.destination) || db.names.get(input.canonicalDestination);
@@ -1193,7 +1276,7 @@
                 if (other === parent) return {status:"connected", key:routeId, result:access};
                 const parentInput = leaving ? { ...input, origin:parentName, canonicalOrigin:parentName }
                     : { ...input, destination:parentName, canonicalDestination:parentName };
-                const trunk = await resolve(parentInput);
+                const trunk = await resolveBaseline(parentInput);
                 if (trunk.result) {
                     const extend = view => withOfficeAccess(view, access, leaving, input, routeId);
                     const result = extend(trunk.result);
@@ -1446,7 +1529,8 @@
         const pairKey = key(from, to);
         const record = db.componentRoutes[pairKey];
         const junction = desktopRegionalFare && junctionPrimary(db, from, to);
-        const choice = desktopRegionalFare && from === "R075" && to === "R023" ? muanPrimary(db)
+        const choices = desktopRegionalFare && regionalChoices(db, from, to);
+        const choice = choices ? choices.pre || choices.gen : desktopRegionalFare && from === "R075" && to === "R023" ? muanPrimary(db)
             : junction || (record?.status === "APPROVED" ? record.primary : null);
         if (!choice?.semantic_legs?.length || !choice.semantic_legs.every(leg => leg.edge_type === "BUS")) return null;
 
@@ -1466,13 +1550,14 @@
         const fare = priced ? segments.reduce((total, segment) => total + segment.fare, 0) : null;
         const hasGeneral = priced && segments.every(segment => isMoney(segment.general));
         const hasPremium = hasGeneral && segments.some(segment => isMoney(segment.premium));
-        const general = hasGeneral ? segments.reduce((total, segment) => total + segment.general, 0) : null;
-        const premium = hasPremium ? segments.reduce((total, segment) => total + (segment.premium ?? segment.general), 0) : null;
+        const sumChoice = choice => choice?.semantic_legs.reduce((sum, leg) => sum + leg.amount, 0) ?? null;
+        const general = choices ? sumChoice(choices.gen) : hasGeneral ? segments.reduce((total, segment) => total + segment.general, 0) : null;
+        const premium = choices ? sumChoice(choices.pre) : hasPremium ? segments.reduce((total, segment) => total + (segment.premium ?? segment.general), 0) : null;
         const sources = localSources(segments.flatMap(segment => hasPremium
             ? [...segment.generalSources, ...segment.premiumSources, ...segment.sources]
             : segment.sources));
         return { kind: segments.length === 1 ? "direct" : "combo", fare, general, premium,
-            single: hasPremium ? null : fare, segments, sources, sourceLabel: sources.join("·"),
+            single: premium != null && general != null ? null : fare, segments, sources, sourceLabel: sources.join("·"),
             origin: record.origin, destination: record.destination, placeNames,
             routeKey: choice.route_key, nodePath: [...choice.node_path] };
     }
