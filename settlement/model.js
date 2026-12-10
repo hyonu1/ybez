@@ -18,6 +18,34 @@ export function isoDate(date) {
 export function dateLabel(str) {
     return str ? str.split("-").map((v, i) => i ? Number(v) : v).join(". ") + "." : "";
 }
+// ISO dates sort chronologically. Only merge consecutive days in a selection.
+function shortDate(date, previous = "") {
+    const [year, month, day] = date.split("-").map(Number);
+    const [prevYear, prevMonth] = previous.split("-").map(Number);
+    if (year === prevYear && month === prevMonth) return day + ".";
+    const nextYear = year === prevYear + 1 && month < prevMonth;
+    const prefix = year === prevYear || nextYear ? "" : year + ".";
+    return prefix + month + "." + day + ".";
+}
+function datePeriod(start, end) {
+    if (!start) return end ? shortDate(end) : "";
+    if (!end || start === end) return shortDate(start);
+    return shortDate(start) + "~" + shortDate(end, start);
+}
+function selectedDates(values) {
+    const days = [...new Set(values.filter(Boolean))].sort();
+    const runs = [];
+    let previous = "";
+    for (let i = 0; i < days.length; i++) {
+        const start = days[i];
+        while (i + 1 < days.length && Date.parse(days[i + 1]) - Date.parse(days[i]) === 86400000) i++;
+        const end = days[i];
+        const range = end === start ? "" : "~" + shortDate(end, start);
+        runs.push(shortDate(start, previous) + range);
+        previous = end;
+    }
+    return runs.join("·");
+}
 function endAfterDays(start, days) {
     const date=new Date(start+"T12:00:00");
     date.setDate(date.getDate()+Math.max(1,Number(days)||1)-1);
@@ -318,8 +346,8 @@ function carEvidenceLegs(name,d,v) {
     return v.legs.filter(l=>l.mode==="자가용" && (!selected?.length || selected.includes(l.id)));
 }
 function fuelNote(legs, destination) {
-    const dates=[...new Set(legs.map(l=>l.date).filter(Boolean))].map(dateLabel);
-    return (dates.join(" · ") || "출장일에")+" "+(destination || "출장지")+"에서 주유했는지 확인.";
+    const dates=selectedDates(legs.map(l=>l.date));
+    return (dates || "출장일에")+" "+(destination || "출장지")+"에서 주유했는지 확인.";
 }
 export function fuelExclusion(v) {
     return "※ "+(v.legs[0]?.from || "출발지")+"에서 주유한 영수증 ×";
@@ -336,16 +364,16 @@ export function receiptHint(name,d,v,desktop=false) {
         const legs = carEvidenceLegs(name,d,v);
         const legDates = legs.map(leg => leg.date).filter(Boolean);
         const parking = name==="주차영수증";
-        const tripDates = [d.start,d.end].filter(Boolean);
-        const dates = [...new Set(parking || !legDates.length ? tripDates : legDates)];
-        const day = (dates.map(value => dateLabel(value).replaceAll(" ", "")).join(parking ? " ~ " : " · ") || "출장일")
+        const wholeTrip = parking || !legDates.length || (!d.proofLegs[name]?.length && legs.length === v.legs.length);
+        const dates = wholeTrip ? datePeriod(d.start, d.end) : selectedDates(legDates);
+        const day = (dates || "출장일")
             +(v.travelNights>0 ? "(전·후 이동일 포함)" : "");
         const place = v.destination || "출장지";
         const via = [...new Set(legs.flatMap(leg => [leg.from,leg.to]))]
             .filter(city => city && city!==v.legs[0]?.from && city!==v.destination);
         const path = via.length ? via.join("·")+" 경유" : "";
         if (name === "주유영수증") {
-            return day+"에 "+place+"(또는 "+(via.length ? via.join("·")+" 등 " : "")+"이동 경로상)에서 주유한 영수증";
+            return day+"에 "+place+"(또는 "+(via.length ? via.join("·")+" 등 " : "")+"이동 경로 상)\n에서 주유한 영수증";
         }
         if (name === "하이패스 이용내역") {
             return day+" "+place+"까지 도착했음을 소명하는 하이패스 영수증"+(path ? " ("+path+")" : "");
@@ -367,7 +395,7 @@ export function officeNotes(d,v,seed) {
     const list = [];
     const lines=tripFareLines(v.legs);
     if(lines.length)list.push({title:seed.desktop ? "※ 참고 왕복 교통비" : "총 교통비(참고)",text:lines.join("\n"),fareReference:true});
-    const trip=[...new Set([d.start,d.end].filter(Boolean))].map(dateLabel).join(" ~ ");
+    const trip=datePeriod(d.start,d.end);
     const period=trip+(!seed.desktop || v.travelNights>0 ? "(전·후 이동일 포함)" : "");
     const purpose = d.purpose.trim(), number = d.reference.trim();
     const documentLabel = (purpose ? purpose+" 관련 공문" : "출장근거 공문") + (number ? "("+number+")" : "");
@@ -377,13 +405,13 @@ export function officeNotes(d,v,seed) {
     function modeDates(mode) {
         if (!seed.desktop) return "";
         const routes=v.legs.filter(l=>l.mode===mode && l.from && l.to)
-            .map(l=>dateLabel(l.date)+" "+l.from+" → "+l.to);
+            .map(l=>(l.date ? shortDate(l.date) : "")+" "+l.from+" → "+l.to);
         return routes.length ? routes.join("\n")+"\n" : "";
     }
     const providedMeals=d.mealProvided && Number(d.meals)>0;
-    if (seed.desktop || providedMeals) add(providedMeals?"식사 제공 "+d.meals+"식":"식비 감액 확인","① "+reference+"에서 식사 제공 여부를 확인하세요.\n② 품의접수목록에서 해당 출장의 지출품의를 확인하세요.\n(Tip. 교직원 식비로 품의가 되어있는지 찾으세요.)\n③ "+trip+" 실제 결제된 식대를 확인하세요.\n(Tip. 주로 협의회비 등 업무추진비로 식사가 제공되는 경우가 많음)");
+    if (seed.desktop || providedMeals) add(providedMeals?"식사 제공 "+d.meals+"식":"식비 감액 확인","① "+reference+"에서 식사 제공 여부를 확인하세요.\n② 품의접수목록에서 해당 출장의 지출품의를 확인하세요.\n(Tip. 교직원 식비로 품의가 되어있는지 찾으세요.)\n③ "+trip+" 실제 결제된 식대를 확인하세요. (Tip. 주로 협의회비 등 업무추진비로 식사가 제공되는 경우가 많음)");
     if (d.sameDay) {
-        const days=seed.desktop?overlapDates(d).map(dateLabel).join(" · "):"";
+        const days=seed.desktop?selectedDates(overlapDates(d)):"";
         add("관내·관외출장 중복",(days?days+" ":"")+"일비와 교통비는 지급하고, 식비는 출장시간에 따라 감액하세요. (식비의 절반 이상 감액을 권장합니다.)");
     }
     if (v.legs.some(l=>l.mode==="관용차")) add("관용차 이용",modeDates("관용차")+"기관 임차차량을 포함해 실제 이용일의 일비가 절반으로 감액됐는지 확인하세요.");

@@ -265,7 +265,7 @@ function checkBody(note){
         h("div",{className:"st-check-row",key:i},h("span",null,number),
             h("div",null,lines.map((line,j)=>h("span",{key:j,className:line.startsWith("(Tip.")?"st-check-tip":undefined},line))))));
     return h("p",null,note.fareReference?note.text.split("\n").map((line,n)=>h(MoneyText,{key:n,value:line})):note.text,
-        note.boldText && h("strong",null," "+note.boldText));
+        note.boldText && h("strong",null,note.boldText));
 }
 function BackSheet({page,edit,cellEditor,passengerCell,receipts,busy}) {
     if(page.kind==="signatures")return h("article",{className:"st-back-paper"},h("h3",null,page.title),

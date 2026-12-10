@@ -143,7 +143,7 @@ function fillChecklist(table,notes,styles){
         const style=note.fareReference?styles.reference:undefined;
         if(note.title)p.append(textRun(heading,(note.fareReference?"":"☐ ")+note.title+(note.text?"\n":""),style));
         if(note.text||!note.title)p.append(textRun(body,note.text||"",style));
-        if(note.boldText)p.append(textRun(heading," "+note.boldText));
+        if(note.boldText)p.append(textRun(heading,"\n"+note.boldText));
         list.append(p);
     }
     removeLayout(table.parentNode.parentNode);

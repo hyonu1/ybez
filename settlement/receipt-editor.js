@@ -209,7 +209,7 @@ export function ReceiptArea({receipts,busy,title}){
     return h("section",{className:"st-receipt-cell",onPaste:paste},
         h("div",{className:"st-receipt-heading"},
             h("h4",null,title),
-            btn("열기",()=>picker.current.click(),{disabled:unavailable,className:"st-receipt-open",title:"그림 또는 PDF 열기"}),
+            btn("열기",()=>picker.current.click(),{disabled:unavailable,className:"st-quick-button st-receipt-open",title:"그림 또는 PDF 열기"}),
             h("input",{type:"file",ref:picker,multiple:true,hidden:true,accept:"image/*,application/pdf,.pdf",
                 onChange:e=>{if(e.target.files.length)add(e.target.files);e.target.value="";}})),
         h("div",{ref:area,tabIndex:0,role:"group","aria-label":"증빙 붙여넣기 또는 파일 놓기",
@@ -221,13 +221,13 @@ export function ReceiptArea({receipts,busy,title}){
             message&&h("p",{role:"status",className:"st-receipt-error"},message),
             receipts.items.length?h(ReceiptBoard,{receipts,busy}):
                 h("div",{className:"st-receipt-tools"},
-                    h("p",null,"그림이나 PDF를 여기에 놓거나, 화면을 캡처한 뒤 Ctrl+V로 붙여넣으세요."),
-                    h("small",null,"증빙 파일은 이 컴퓨터에서만 처리됩니다. 인터넷에 업로드되지 않습니다."),
+                    h("p",null,"그림파일이나 PDF를 여기에 놓거나,\n화면을 캡처한 뒤 Ctrl+V로 붙여넣으세요."),
+                    h("small",null,"증빙 파일은 이 컴퓨터에서만 처리됩니다.\n인터넷에 업로드되지 않습니다."),
                     h("aside",{className:"st-receipt-notice"},h("strong",null,"원본 증빙 안내"),
-                        h("p",null,"여비 정산 등 회계서류에는 원본 증빙을 첨부하는 것이 원칙입니다."),
-                        h("p",null,"하이패스 이용내역처럼 출력해 제출하는 자료를 첨부하거나,",h("br"),"원본을 분실해 부득이하게 대체 자료를 제출할 때 이 기능을 이용해 주세요."),
-                        h("p",null,"제출한 증빙으로 지출 후 사후 입증할 책임은 출장자 본인에게 있습니다.")),
-                    h("small",{className:"st-receipt-print-hint"},"이 안내 영역은 출력되지 않습니다."))));
+                        h("p",null,"여비 정산 등 회계서류에는 원본 증빙을 첨부하는 것이 원칙입니다.\n원본 매출전표(영수증), 표 등이 있으시면 이 기능을 활용하지 마십시오."),
+                        h("p",null,"하이패스 이용내역처럼 출력해 제출하는 자료를 첨부하거나,\n인터넷에서 출력하는 매출전표(영수증) 등에 활용하실 것을\n강력히 권해드립니다."),
+                        h("p",null,"제출한 증빙으로 여비가 지급된 후\n사후 입증할 책임은 출장자 본인에게 있습니다.")),
+                    h("small",{className:"st-receipt-print-hint"},"[열기] 버튼과 이 안내 영역은 출력되지 않습니다."))));
 }
 export async function renderReceipts(items){
     const canvas=makeCanvas(boardWidth,boardHeight),ctx=canvas.getContext("2d");

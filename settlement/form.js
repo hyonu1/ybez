@@ -94,7 +94,7 @@ function evidencePages(notes) {
     for(const note of notes){
         const title=note.title || "", body=note.text || "";
         const headingLines=title?wrapLines("☐ "+title,17).length:0;
-        const content=[body,note.boldText].filter(Boolean).join(" ");
+        const content=[body,note.boldText].filter(Boolean).join("\n");
         const bodyLines=content?wrapLines(content,17):[];
 
         if(headingLines+bodyLines.length<=capacity){

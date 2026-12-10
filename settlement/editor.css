@@ -129,8 +129,9 @@
 .st-dialog .st-fare-list{display:block;color:#808080;font:9pt/1.18 var(--st-document-font)}
 .st-dialog .st-sheet-cell:has(.st-fare-list){padding-block:0}
 @font-face{font-family:"정산서 Pretendard";src:local("Pretendard Regular"),url("./fonts/Pretendard-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
-.st-check-note p strong{display:inline}
-.st-numbered-checks{font-size:9pt;line-height:1.45;letter-spacing:-.035em}
+.st-check-note p strong{display:block}
+.st-check-note p:has(strong){word-break:keep-all;letter-spacing:-.035em;text-wrap:pretty}
+.st-numbered-checks{word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;font-size:9pt;line-height:1.45;letter-spacing:-.035em}
 .st-check-row{display:grid;grid-template-columns:1.18em minmax(0,1fr)}
 .st-check-row>div>span{display:block}
 .st-check-tip{font-size:.96em;letter-spacing:-.045em}
@@ -238,6 +239,11 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
     line-height: 1.45;
     word-break: keep-all;
     overflow-wrap: anywhere;
+}
+.st-desktop-form .st-evidence-options small:has(.st-proof-exclusion) {
+    white-space: pre-line;
+    letter-spacing: -.035em;
+    text-wrap: pretty;
 }
 .st-desktop-form .st-proof-exclusion {
     display: block;
@@ -358,7 +364,9 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
     gap: 8px;
     min-height: 30px;
 }
-.st-desktop-form .st-lodging-buttons .st-quick-button { min-width: 65px; height: 27px; }
+.st-desktop-form .st-lodging-buttons .st-quick-button,
+.st-desktop-form .st-receipt-open { height: 27px; }
+.st-desktop-form .st-lodging-buttons .st-quick-button { min-width: 65px; }
 .st-desktop-form .st-lodging-buttons .st-quick-button[data-active] {
     background: #1d4367;
     border-color: #1d4367;
@@ -479,9 +487,9 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-receipt-area{flex:1;min-width:0;border:1px dashed #a7b1b9;color:#26475d}
 .st-receipt-area:focus-visible,.st-receipt-area.is-over{outline:2px dashed #3981aa;outline-offset:-2px}
 .st-receipt-area.is-over{background:#e6f3fa}
-.st-receipt-tools{text-align:center;padding:10px 8px;color:#626b73;font:14px/1.5 system-ui,sans-serif}
+.st-receipt-tools{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;text-align:center;padding:12px 8px;color:#626b73;font:14px/1.5 system-ui,sans-serif}
 .st-receipt-tools .st-receipt-print-hint{margin:8px 0 0;font-size:11px;color:#68727a}
-.st-receipt-tools p{margin:6px 0 2px}.st-receipt-tools small{display:block;color:inherit;font-size:12px}
+.st-receipt-tools p{margin:0 0 10px}.st-receipt-tools small{display:block;color:inherit;font-size:12px}
 .st-receipt-open,.st-crop-dialog button,.st-crop-dialog select{border:1px solid #acbdc9;background:white;color:#183e59;border-radius:6px;padding:5px 10px;font:600 13px/1.4 system-ui;cursor:pointer}
 .st-receipt-board{position:relative;width:100%;aspect-ratio:855/1500}.st-receipt-board img{position:absolute}
 .st-crop-dialog{color:#183449;background:white;width:min(680px,91vw);max-height:90vh;padding:0;border:1px solid #bbc8d1;border-radius:10px;box-shadow:0 10px 45px #18344945;font:14px/1.5 system-ui,sans-serif}
@@ -494,7 +502,7 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-crop-dialog footer{justify-content:flex-end;flex-wrap:wrap}.st-crop-dialog footer label{margin-right:auto}.st-crop-dialog button:disabled{opacity:.45}.st-crop-dialog button.st-receipt-primary{color:white;background:#193e59}
 .st-cache-status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;padding:14px 20px;border:1px solid #b9cad6;border-radius:8px;background:#fff;color:#183e59;box-shadow:0 4px 22px #18344933;font-weight:700}
 @media print{.st-receipt-area{border:0;outline:0!important}.st-receipt-open,.st-receipt-error,.st-receipt-tools,.st-crop-dialog,.st-cache-status{display:none!important}}
-.st-receipt-notice{max-width:35em;margin:12px auto 0;padding:0 3px;color:inherit;text-align:left;font-size:12px;line-height:1.5}.st-receipt-notice strong{font-size:13px}.st-receipt-notice p{margin:4px 0 0}
+.st-receipt-notice{max-width:35em;margin:12px auto 0;padding:0 3px;color:inherit;text-align:left;font-size:12px;line-height:1.5}.st-receipt-notice strong{font-size:13px}.st-receipt-notice p{margin:3px 0 0}.st-receipt-notice p+p{margin-top:10px}
 .st-receipt-board{overflow:hidden;isolation:isolate;background:white}
 .st-receipt-piece{position:absolute;cursor:move;touch-action:none;user-select:none}
 .st-receipt-piece img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;pointer-events:none}
