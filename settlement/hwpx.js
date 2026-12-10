@@ -1,4 +1,4 @@
-import {thumbnail,isFareAmount,fareCell} from "./form.js";
+import {thumbnail,isFareAmount,fareCell,numberedChecks} from "./form.js";
 import {attachEvidence} from "./evidence-image.js";
 import {dateLabel} from "./model.js";
 
@@ -57,6 +57,15 @@ function addFareStyle(header,sourceId,small=false){
     if(small)style.setAttribute("height","900");
     props.setAttribute("itemCnt",String(all.length+1));
     return id;
+}
+function addCheckStyle(header,sourceId){
+    const props=header.getElementsByTagNameNS("*","charProperties")[0],all=children(props,"charPr");
+    const id=1+Math.max(...all.map(p=>Number(p.getAttribute("id"))));
+    const style=all.find(p=>p.getAttribute("id")===sourceId).cloneNode(true);
+    attrs(style,{id,height:850});
+    const ratio=first(style,"ratio");
+    for(const name of ratio.getAttributeNames())ratio.setAttribute(name,"92");
+    props.append(style);props.setAttribute("itemCnt",String(all.length+1));return id;
 }
 function putAmount(p,value,style,reference,styles) {
     put(p,reference || value,reference?styles.reference:style);
@@ -120,6 +129,17 @@ function fillChecklist(table,notes,styles){
             const space=sample.cloneNode(false);space.append(textRun(body,""));list.append(space);
         }
         const p=sample.cloneNode(false);
+        const rows=numberedChecks(note.text);
+        if(rows){
+            if(note.title){p.append(textRun(heading,"☐ "+note.title));list.append(p);}
+            for(const {number,lines} of rows){
+                // The source paragraph already carries the template's hanging indent.
+                const entry=sample.cloneNode(false);
+                entry.append(textRun(body,number+" "+lines.join("\n"),styles.checkBody));
+                list.append(entry);
+            }
+            continue;
+        }
         const style=note.fareReference?styles.reference:undefined;
         if(note.title)p.append(textRun(heading,(note.fareReference?"":"☐ ")+note.title+(note.text?"\n":""),style));
         if(note.text||!note.title)p.append(textRun(body,note.text||"",style));
@@ -207,6 +227,7 @@ export async function exportDocument(pages){
     const form=first(data,"run").getAttribute("charPrIDRef");
     const check=first(first(cellsByAddress(back).get("1,1"),"subList"),"p");
     const styles={form,dataPara:data.getAttribute("paraPrIDRef"),fare:addFareStyle(header,form),reference:addFareStyle(header,form,true),
+        checkBody:addCheckStyle(header,children(check,"run")[1].getAttribute("charPrIDRef")),
         heading:first(check,"run").getAttribute("charPrIDRef")};
     fillFront(front,pages[0].fields,styles);fillSignatures(front,pages[0],styles);fillBackPages(body.documentElement,front,back,pages.slice(1),styles);
     const thumb=await thumbnail(pages[0]);

@@ -69,6 +69,16 @@ export function wrapLines(text, limit) {
     }
     return lines;
 }
+// Keep each numbered check and its tip together in the preview and in HWPX.
+export function numberedChecks(text){
+    if(!text?.startsWith("① "))return null;
+    const rows=[];
+    for(const line of text.split("\n")){
+        if(/^[①②③] /.test(line))rows.push({number:line[0],lines:[line.slice(2)]});
+        else rows[rows.length-1].lines.push(line);
+    }
+    return rows;
+}
 function evidencePages(notes) {
     const pages=[[]];
     // form6.hwpx: 52,900 HWP units high, 250 padding on both ends,

@@ -1,7 +1,7 @@
 import {createDraft,details,withDate,updateLeg,finishPlace,addStop,insertWaypoint,removeStop,resetRoute,changeModes,validation,proofOptions,
     modes,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,chosenFareLookup,majority,passengerUnits,
     setStayNights,setStayReceipt,setActualPaid,restoreTripDays,overlapDates} from "./model.js";
-import {documentPages,isFareAmount,fareCell} from "./form.js";
+import {documentPages,isFareAmount,fareCell,numberedChecks} from "./form.js";
 import {ReceiptArea,useReceipts,renderReceipts} from "./receipt-editor.js";
 import layout from "./form-layout.js";
 
@@ -259,13 +259,22 @@ function amountContent(value,reference) {
 function signatureRow(name,applicant=false) {
     return [applicant?"신 청 인":"동 승 인",applicant?"성 명":"",name,"(인)"].map((s,i)=>h("span",{key:i},s));
 }
+function checkBody(note){
+    const rows=numberedChecks(note.text);
+    if(rows)return h("div",{className:"st-numbered-checks"},rows.map(({number,lines},i)=>
+        h("div",{className:"st-check-row",key:i},h("span",null,number),
+            h("div",null,lines.map((line,j)=>h("span",{key:j,className:line.startsWith("(Tip.")?"st-check-tip":undefined},line))))));
+    return h("p",null,note.fareReference?note.text.split("\n").map((line,n)=>h(MoneyText,{key:n,value:line})):note.text,
+        note.boldText && h("strong",null," "+note.boldText));
+}
 function BackSheet({page,edit,cellEditor,passengerCell,receipts,busy}) {
     if(page.kind==="signatures")return h("article",{className:"st-back-paper"},h("h3",null,page.title),
         page.passengers.map((name,i)=>h("div",{key:i,className:"st-sign-grid"},signatureRow(passengerCell(page.start+i,name)))));
     return h("article",{className:"st-back-paper"},h("h3",null,page.title),page.kind==="evidence"
         ?h("div",{className:"st-back-grid"},[["증빙 붙이는 곳",[]],["여비담당자 체크",page.right]].map(([title,notes])=>
-            h("section",{key:title},h("h4",null,title),title==="증빙 붙이는 곳"&&receipts&&h(ReceiptArea,{receipts,busy}),notes.map((note,i)=>h("div",{className:"st-check-note"+(note.fareReference?" st-office-fare":""),key:i},
-                note.title && h("strong",null,(note.fareReference?"":"☐ ")+note.title),note.text && h("p",null,note.fareReference?note.text.split("\n").map((line,n)=>h(MoneyText,{key:n,value:line})):note.text,note.boldText && h("strong",null," "+note.boldText)))))))
+            title==="증빙 붙이는 곳"&&receipts ? h(ReceiptArea,{key:title,title,receipts,busy}) :
+            h("section",{key:title},h("h4",null,title),notes.map((note,i)=>h("div",{className:"st-check-note"+(note.fareReference?" st-office-fare":""),key:i},
+                note.title && h("strong",null,(note.fareReference?"":"☐ ")+note.title),note.text && checkBody(note))))))
         :h("table",null,h("thead",null,h("tr",null,["일자","교통편","출발지","도착지","등급","금액"].map(c=>h("th",{key:c},c)))),
             h("tbody",null,page.rows.map((l,i)=>{
                 const fare=fareCell(l);
@@ -488,6 +497,8 @@ function Editor({initial,seed,remember,close,launchElement}) {
                 await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
                 outputPages[1].evidencePng.fill(0);
                 delete outputPages[1].evidencePng;
+                // Keep the cleanup notice readable before the save dialog or download starts.
+                await new Promise(resolve=>setTimeout(resolve,1200));
                 setClearing(false);
             }
             const name=["여비정산서",d.start,d.name || v.destination].join("_").replace(/[<>:"/\\|?*\x00-\x1f]/g,"_")+".hwpx";

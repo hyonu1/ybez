@@ -145,6 +145,7 @@ function ReceiptBoard({receipts,busy}){
         if(busy||gesture.current||event.button!==0)return;
         event.preventDefault();event.stopPropagation();
         select(item.url);
+        event.currentTarget.closest(".st-receipt-piece").focus({preventScroll:true});
         board.current.setPointerCapture(event.pointerId);
         gesture.current={id:event.pointerId,item,corner,start:position(event)};
     }
@@ -187,13 +188,11 @@ function isEvidence(file){
     return file.type.startsWith("image/") || file.type==="application/pdf" || /\.pdf$/i.test(file.name);
 }
 
-export function ReceiptArea({receipts,busy}){
-    const picker=useRef(null),area=useRef(null),attempt=useRef(0);
+export function ReceiptArea({receipts,busy,title}){
+    const picker=useRef(null),area=useRef(null);
     const [over,setOver]=useState(false),[message,setMessage]=useState("");
-    useEffect(()=>()=>{attempt.current++;},[]);
     const unavailable=busy||receipts.editing;
     function add(files){
-        attempt.current++;
         const accepted=Array.from(files).filter(isEvidence);
         if(!accepted.length){
             setMessage("그림이나 PDF를 선택해 주세요.");
@@ -202,50 +201,33 @@ export function ReceiptArea({receipts,busy}){
         setMessage("");
         receipts.open(accepted);
     }
-    async function paste(){
-        area.current.focus({preventScroll:true});
-        const token=++attempt.current;
-        const fallback="이 영역에서 Ctrl+V로 붙여넣어 주세요.";
-        setMessage("");
-        if(!navigator.clipboard?.read){setMessage(fallback);return;}
-        try{
-            const files=[];
-            for(const item of await navigator.clipboard.read()){
-                const type=item.types.find(type=>type==="application/pdf"||type.startsWith("image/"));
-                if(!type)continue;
-                const blob=await item.getType(type);
-                files.push(new File([blob],"붙여넣은 증빙 "+(files.length+1),{type}));
-            }
-            if(attempt.current!==token)return;
-            if(files.length)add(files);
-            else setMessage("복사한 그림이나 PDF 파일이 있으면 Ctrl+V로 붙여넣어 주세요.");
-        }catch{if(attempt.current===token)setMessage(fallback);}
+    function paste(e){
+        if(unavailable||!e.clipboardData.files.length)return;
+        e.preventDefault();
+        add(e.clipboardData.files);
     }
-    return h("div",{ref:area,tabIndex:-1,className:"st-receipt-area"+(over?" is-over":""),
-        onPaste:e=>{
-            if(unavailable)return;
-            const files=e.clipboardData.files;
-            if(files.length){e.preventDefault();add(files);}
-        },
-        onDragOver:e=>{if(e.dataTransfer.types.includes("Files")){e.preventDefault();setOver(true);}},
-        onDragLeave:e=>{if(!e.currentTarget.contains(e.relatedTarget))setOver(false);},
-        onDrop:e=>{e.preventDefault();setOver(false);if(!unavailable)add(e.dataTransfer.files);}},
-        h("div",{className:"st-receipt-tools"},
-            h("div",{className:"st-receipt-guide"},
-                h("div",{className:"st-receipt-actions"},
-                    btn("증빙 열기(그림 또는 PDF)",()=>picker.current.click(),{disabled:unavailable}),
-                    btn("붙여넣기",paste,{disabled:unavailable})),
-                h("input",{type:"file",ref:picker,multiple:true,hidden:true,accept:"image/*,application/pdf,.pdf",onChange:e=>{
-                    if(e.target.files.length)add(e.target.files);e.target.value="";}}),
-                message&&h("p",{role:"status"},message),
-                h("p",null,"사진이나 PDF를 여기다 올려주세요."),
-                h("small",null,"증빙 파일은 이 컴퓨터에서만 처리됩니다. 인터넷에 업로드되지 않습니다."),
-                h("aside",{className:"st-receipt-notice"},h("strong",null,"원본 증빙 안내"),
-                    h("p",null,"여비 정산 등 회계서류에는 원본 증빙을 첨부하는 것이 원칙입니다."),
-                    h("p",null,"하이패스 이용내역처럼 출력해 제출하는 자료를 첨부하거나,",h("br"),"원본을 분실해 부득이하게 대체 자료를 제출할 때 이 기능을 이용해 주세요."),
-                    h("p",null,"제출한 증빙으로 지출 후 사후 입증할 책임은 출장자 본인에게 있습니다."))),
-            h("small",{className:"st-receipt-print-hint"},"이 안내 영역은 출력되지 않습니다.")),
-        receipts.items.length>0&&h(ReceiptBoard,{receipts,busy}));
+    return h("section",{className:"st-receipt-cell",onPaste:paste},
+        h("div",{className:"st-receipt-heading"},
+            h("h4",null,title),
+            btn("열기",()=>picker.current.click(),{disabled:unavailable,className:"st-receipt-open",title:"그림 또는 PDF 열기"}),
+            h("input",{type:"file",ref:picker,multiple:true,hidden:true,accept:"image/*,application/pdf,.pdf",
+                onChange:e=>{if(e.target.files.length)add(e.target.files);e.target.value="";}})),
+        h("div",{ref:area,tabIndex:0,role:"group","aria-label":"증빙 붙여넣기 또는 파일 놓기",
+            className:"st-receipt-area"+(over?" is-over":""),
+            onPointerDownCapture:e=>{if(!e.target.closest("button,.st-receipt-piece"))area.current.focus({preventScroll:true});},
+            onDragOver:e=>{if(e.dataTransfer.types.includes("Files")){e.preventDefault();setOver(!unavailable);}},
+            onDragLeave:e=>{if(!e.currentTarget.contains(e.relatedTarget))setOver(false);},
+            onDrop:e=>{e.preventDefault();setOver(false);if(!unavailable&&e.dataTransfer.files.length)add(e.dataTransfer.files);}},
+            message&&h("p",{role:"status",className:"st-receipt-error"},message),
+            receipts.items.length?h(ReceiptBoard,{receipts,busy}):
+                h("div",{className:"st-receipt-tools"},
+                    h("p",null,"그림이나 PDF를 여기에 놓거나, 화면을 캡처한 뒤 Ctrl+V로 붙여넣으세요."),
+                    h("small",null,"증빙 파일은 이 컴퓨터에서만 처리됩니다. 인터넷에 업로드되지 않습니다."),
+                    h("aside",{className:"st-receipt-notice"},h("strong",null,"원본 증빙 안내"),
+                        h("p",null,"여비 정산 등 회계서류에는 원본 증빙을 첨부하는 것이 원칙입니다."),
+                        h("p",null,"하이패스 이용내역처럼 출력해 제출하는 자료를 첨부하거나,",h("br"),"원본을 분실해 부득이하게 대체 자료를 제출할 때 이 기능을 이용해 주세요."),
+                        h("p",null,"제출한 증빙으로 지출 후 사후 입증할 책임은 출장자 본인에게 있습니다.")),
+                    h("small",{className:"st-receipt-print-hint"},"이 안내 영역은 출력되지 않습니다."))));
 }
 export async function renderReceipts(items){
     const canvas=makeCanvas(boardWidth,boardHeight),ctx=canvas.getContext("2d");
