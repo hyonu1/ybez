@@ -4,7 +4,7 @@ import {createDraft,details,withDate,updateLeg,finishPlace,addStop,insertWaypoin
     overtimeMealEligible,driverApplicantKey,syncDriverChoice} from "./model.js";
 import {documentPages,isFareAmount,fareCell,numberedChecks,frontPassengerLimit,signatureLayout} from "./form.js";
 import {ReceiptArea,useReceipts,renderReceipts} from "./receipt-editor.js";
-import layout from "./form-layout.js";
+import layout, {paper,pageMargins,receiptHeading,officerHeading,glueIcon} from "./form-layout.js";
 
 const {createElement:h,useState,useRef,useEffect}=window.React;
 const button=(label,onClick,props={})=>h("button",{type:"button",onClick,...props},label);
@@ -30,21 +30,6 @@ function Field({title,action,required=false,desktop=false,children,hint}) {
 function Check({label,on,change,title,describedBy,boxLast=false}) {
     const box=h("input",{type:"checkbox",checked:on,onChange:change,"aria-describedby":describedBy});
     return h("label",{className:"st-check",title},boxLast?label:box,boxLast?box:label);
-}
-function RentalHelp({children}) {
-    const id=window.React.useId();
-    const [open,setOpen]=useState("");
-    return h("span",{className:"st-mode-with-help"},
-        children,
-        button("ⓘ",()=>setOpen(value=>value==="pinned"?"":"pinned"),{
-            className:"st-mode-info","aria-label":"공동임차 설명","aria-expanded":!!open,"aria-controls":id,
-            onPointerEnter:e=>{if(e.pointerType==="mouse")setOpen(value=>value || "hover");},
-            onPointerLeave:()=>setOpen(value=>value==="hover"?"":value),
-            onFocus:e=>{if(e.target.matches(":focus-visible"))setOpen("focus");},
-            onBlur:()=>setOpen(""),
-            onKeyDown:e=>{if(e.key==="Escape" && open){e.preventDefault();e.stopPropagation();setOpen("");}}
-        }),
-        h("small",{id,role:"tooltip",className:"st-mode-tip",hidden:!open},"출장자들이 함께 버스를 빌리고 각자 이용료를 부담"));
 }
 function Segments({labels,selected,choose,aria}) {
     return h("div",{className:"st-segment",role:"group","aria-label":aria},labels.map((s,i)=>button(s,()=>choose(i),{key:s,"aria-pressed":i===selected})));
@@ -287,10 +272,10 @@ function checkBody(note){
 function BackSheet({page,edit,cellEditor,passengerCell,receipts,busy}) {
     if(page.kind==="signatures")return h("article",{className:"st-back-paper"},h("h3",null,page.title),
         page.passengers.map((name,i)=>h("div",{key:i,className:"st-sign-grid"},signatureRow(passengerCell(page.start+i,name)))));
-    return h("article",{className:"st-back-paper"},h("h3",null,page.title),page.kind==="evidence"
-        ?h("div",{className:"st-back-grid"},[["증빙 붙이는 곳",[]],["여비담당자 체크",page.right]].map(([title,notes])=>
-            title==="증빙 붙이는 곳"&&receipts ? h(ReceiptArea,{key:title,title,receipts,busy,hint:page.evidenceHint}) :
-            h("section",{key:title},h("h4",null,title),title==="증빙 붙이는 곳"&&page.evidenceHint&&h("p",{className:"st-evidence-hint"},page.evidenceHint),
+    return h("article",{className:"st-back-paper"},page.kind!=="evidence" && h("h3",null,page.title),page.kind==="evidence"
+        ?h("div",{className:"st-back-grid"},[[receiptHeading,[]],[officerHeading,page.right]].map(([title,notes])=>
+            title===receiptHeading&&receipts ? h(ReceiptArea,{key:title,title,receipts,busy,hint:page.evidenceHint}) :
+            h("section",{key:title},h("h4",null,title,title===receiptHeading && h("img",{className:"st-glue-icon",src:glueIcon,alt:""})),title===receiptHeading&&page.evidenceHint&&h("p",{className:"st-evidence-hint"},page.evidenceHint),
                 notes.map((note,i)=>h("div",{className:"st-check-note"+(note.fareReference?" st-office-fare":""),key:i},
                 note.title && h("strong",null,(note.fareReference?"":"☐ ")+note.title),note.text && checkBody(note),
                 note.citation && h("small",{className:"st-check-citation"},note.citation))))))
@@ -315,7 +300,7 @@ function FrontSheet({fields,passengers,name,edit,changeOrg,desktop,patch,cellEdi
         }
         if(desktop && (f.id==="name" || f.id==="rank")){
             return input(f.text,t=>patch(f.id,t),label,{className:"st-cell-input",onFocus:()=>edit(""),
-                list:f.id==="rank"?"st-rank-history":undefined,onBlur:f.id==="rank"?e=>rememberRank(e.target.value):undefined});
+                autoComplete:f.id==="rank"?"off":undefined});
         }
         const content=f.entries?.length ? h("span",{className:"st-attachment-list"},
             h("span",null,"첨부  "),h("span",null,f.entries.join("\n"))) :
@@ -389,7 +374,7 @@ function InlineEditor({field:f,d,v,seed,apply,patch,onClose}) {
         ? h(Numeric,{label:f.label,value:seed.desktop?v.actualPaid:d.hotelPaid,onChange:t=>apply(s=>seed.desktop?setActualPaid(s,v,t):patchPaid(s,t))})
         : h("span",null,"숙박하는 날짜와 현지 숙박을 선택하면 입력할 수 있어요.");
     else if(["advance","mealAdvance","mealSpent"].includes(f.id))control=h(Numeric,{label:f.label,value:d[f.id],onChange:t=>patch(f.id,t),placeholder:seed.desktop?undefined:(f.text||"금액")});
-    else{const k=f.id==="signature"?"name":f.id;control=input(d[k],t=>patch(k,t),f.label,k==="rank"?{list:"st-rank-history",onBlur:e=>rememberRank(e.target.value)}:{});}
+    else{const k=f.id==="signature"?"name":f.id;control=input(d[k],t=>patch(k,t),f.label,k==="rank"?{autoComplete:"off"}:{});}
     if(seed.desktop){
         function closeOnKey(e){
             if(e.nativeEvent.isComposing || e.nativeEvent.keyCode===229)return;
@@ -420,10 +405,6 @@ function readProfile() {
 function persistProfile(profile) {
     try { localStorage.setItem(profileKey,JSON.stringify(profile)); } catch { /* Storage is optional. */ }
 }
-function rememberRank(value) {
-    const rank=value.trim(), profile=readProfile();
-    if (rank && !profile.ranks.includes(rank)) persistProfile({...profile,ranks:[rank,...profile.ranks]});
-}
 function rememberApplicant(key,value) {
     const text=value.trim(), profile=readProfile();
     if (text!==profile[key]) persistProfile({...profile,[key]:text});
@@ -449,6 +430,7 @@ function Editor({initial,seed,remember,close,launchElement}) {
     const [d,apply]=window.React.useReducer((current,update)=>normalizeNoticeInputs(update(current),current,choices),
         initial,value=>normalizeNoticeInputs(value,null,choices));
     const rankId=window.React.useId(), driverHintId=rankId+"-driver";
+    const rentalHintId=window.React.useId();
     const [pageNo,setPage]=useState(0),[editId,edit]=useState(""),
         [busy,setBusy]=useState(false),[error,setError]=useState("");
     const receipts=useReceipts();
@@ -595,7 +577,11 @@ function Editor({initial,seed,remember,close,launchElement}) {
             button("돌아가기",()=>close(),{disabled:busy})),
         h("div",{className:"st-columns"},h("section",{className:"st-preview"},
             h("nav",{"aria-label":"출력 미리보기"},pages.map((p,i)=>button(p.title,()=>{setPage(i);edit("");},{key:i,"aria-pressed":pageIndex===i}))),
-            h("div",{className:"st-page-scroll"},page.kind==="form"?h(FrontSheet,{
+            h("div",{className:"st-page-scroll",style:{
+                "--st-page-top":(pageMargins(pageIndex).top/paper.width*100)+"%",
+                "--st-page-bottom":(pageMargins(pageIndex).bottom/paper.width*100)+"%",
+                "--st-page-side":(paper.side/paper.width*100)+"%"
+            }},page.kind==="form"?h(FrontSheet,{
                 fields:page.fields,passengers:page.passengers,name:d.name,edit,changeOrg,desktop:seed.desktop,patch,cellEditor,passengerCell
             }):h(BackSheet,{page,edit,cellEditor,passengerCell,receipts:seed.desktop&&pageIndex===1?receipts:null,busy})),
             !seed.desktop&&editor),
@@ -603,15 +589,13 @@ function Editor({initial,seed,remember,close,launchElement}) {
             h(Field,{title:"신청인",action:seed.desktop&&addPassenger},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급/직위","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>{
                 const caption=seed.desktop?h("span",null,label,h(RequiredTag)):label;
                 const control=input(d[k],t=>patch(k,t),label,{
-                    placeholder,required:seed.desktop || undefined,id:k==="rank"?rankId:undefined,list:k==="rank"?"st-rank-history":undefined,
-                    onBlur:k==="rank"?e=>rememberRank(e.target.value):undefined});
+                    placeholder,required:seed.desktop || undefined,id:k==="rank"?rankId:undefined,autoComplete:k==="rank"?"off":undefined});
                 if(k!=="rank")return h("label",{key:k},caption,control);
                 return h("div",{key:k,className:"st-rank-field"},
                     h("div",{className:"st-rank-heading"},h("label",{htmlFor:rankId},caption),
                         d.driverChecked!=null && h(Check,{label:"운전직",boxLast:true,on:d.driverChecked,change:changeDriver,
                             describedBy:d.driverHint?driverHintId:undefined})),control);
             }),d.driverHint && h("small",{className:"st-driver-hint",id:driverHintId},"운전직이 아니면 체크를 해제하세요.")),
-                h("datalist",{id:"st-rank-history"},seed.profile.ranks.map(rank=>h("option",{key:rank,value:rank}))),
                 h("div",{className:"st-passengers"},(d.passengers || []).map((person,i)=>h("label",{key:i},"동승인",
                     input(person,val=>changePassenger(i,val),"동승인 "+(i+1)+" 성명",{placeholder:"성명"}),"(인)",
                     button("−",()=>apply(s=>({...s,passengers:s.passengers.filter((_,j)=>j!==i)})),{className:"st-link","aria-label":"동승인 "+(i+1)+" 삭제"}))),
@@ -628,10 +612,11 @@ function Editor({initial,seed,remember,close,launchElement}) {
             h(Field,{title:"여비 지급등급"},h(ClaimClass,{value:d.claimClass,choose:i=>patch("claimClass",i)})),
             h(Field,{title:"교통수단"},h("div",{className:"st-modes",role:seed.desktop?"group":undefined,"aria-label":seed.desktop?"교통수단":undefined},modes.map(m=>{
                 const title=m==="관용차"?"기관이 임차료를 부담한 전세버스 포함":m;
-                const control=seed.desktop ? h(Check,{key:m,label:m,on:d.modes.includes(m),change:()=>chooseMode(m),title})
-                    : button(m,()=>chooseMode(m),{key:m,"aria-pressed":d.modes.includes(m),title});
-                return m==="공동임차" ? h(RentalHelp,{key:m},control) : control;
-            })),h(Evidence,{d,v,apply,desktop:seed.desktop})),
+                const hint=m==="공동임차" ? rentalHintId : undefined;
+                return seed.desktop ? h(Check,{key:m,label:m,on:d.modes.includes(m),change:()=>chooseMode(m),title,describedBy:hint})
+                    : button(m,()=>chooseMode(m),{key:m,"aria-pressed":d.modes.includes(m),title,"aria-describedby":hint});
+            })),h("small",{className:"st-rental-hint",id:rentalHintId},"공동임차 · 출장자들이 함께 버스를 빌리고 각자 이용료를 부담"),
+                h(Evidence,{d,v,apply,desktop:seed.desktop})),
             h(Field,{title:"식사"},h("div",{className:"st-row"},h(Segments,{aria:"식사 제공",labels:["미제공","제공"],selected:d.mealProvided?1:0,choose:i=>apply(s=>({...s,mealProvided:!!i,meals:i?(s.meals||1):0}))}),
                 d.mealProvided&&h("label",null,h(Numeric,{value:d.meals,min:1,onChange:t=>patch("meals",t),label:"제공받은 식사 횟수"})," 식"),
                 overtimeMealEligible(d)&&h("span",{className:"st-overtime-meal"},
@@ -738,7 +723,6 @@ export function openSettlement(seed) {
         rememberDriver(value,seed.profile.driverChoices);
         if(value.driverHint)value={...value,driverHint:false};
         if(!seed.desktop)rememberApplicant("org",value.org);
-        rememberRank(value.rank);
         if (reason==="exported") {
             lastDraft=null;
             seed.afterDownload(value.legs[0]?.from?.trim() || seed.from, value.legs.filter(l=>l.part==="out").at(-1)?.to);

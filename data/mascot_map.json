@@ -904,38 +904,12 @@
         "confirmed"
       ]
     },
-    "owner_fatigue_jacket_874_khaki": {
-      "label_ko": "전프로 캐릭터: 퍼티그 자켓 + 874 카키",
-      "mascot_id": "owner_fatigue_jacket_874_khaki",
-      "image": "assets/mascots/owner_fatigue_jacket_874_khaki.webp",
-      "alt": "녹색 퍼티그 자켓, 흰색 헨리넥, 874 카키 팬츠, 반스 어센틱",
-      "concept": "녹색 퍼티그 자켓, 흰색 헨리넥, 874 카키 팬츠, 반스 어센틱",
-      "status": "ready",
-      "tags": [
-        "owner_character",
-        "reserve_asset",
-        "stage2_ready"
-      ]
-    },
-    "owner_navy_french_fatigue_pants": {
-      "label_ko": "전프로 캐릭터: 네이비 프렌치 자켓 + 퍼티그 팬츠",
-      "mascot_id": "owner_navy_french_fatigue_pants",
-      "image": "assets/mascots/owner_navy_french_fatigue_pants.webp",
-      "alt": "네이비 프렌치 자켓, 흰색 헨리넥, 올리브 퍼티그 팬츠, 반스 어센틱",
-      "concept": "네이비 프렌치 자켓, 흰색 헨리넥, 올리브 퍼티그 팬츠, 반스 어센틱",
-      "status": "ready",
-      "tags": [
-        "owner_character",
-        "reserve_asset",
-        "stage2_ready"
-      ]
-    },
-    "owner_white_henley_fatigue_pants": {
-      "label_ko": "전프로 캐릭터: 흰색 헨리넥 + 퍼티그 팬츠",
-      "mascot_id": "owner_white_henley_fatigue_pants",
-      "image": "assets/mascots/owner_white_henley_fatigue_pants.webp",
-      "alt": "흰색 헨리넥, 올리브 퍼티그 팬츠, 반스 어센틱",
-      "concept": "흰색 헨리넥, 올리브 퍼티그 팬츠, 반스 어센틱",
+    "owner": {
+      "label_ko": "전프로 캐릭터",
+      "mascot_id": "owner",
+      "image": "assets/mascots/owner.webp",
+      "alt": "전프로 캐릭터",
+      "concept": "오너 마스코트",
       "status": "ready",
       "tags": [
         "owner_character",

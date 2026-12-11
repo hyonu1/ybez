@@ -302,12 +302,13 @@ function desktopLodging(d,seed,info,nights,provided,friends) {
     const amounts=[[paidNights,asNumber(localReceipt)],[travelNights,asNumber(travelReceipt)]]
         .filter(([count,amount])=>count>0 && amount!=null);
     const friendAmount=friends*(seed.lodging?.friendRate || 0);
-    let recognized=friendAmount || null;
+    let roomRecognized=null;
     if(matches && amounts.length && (d.claimClass===1 || info)){
-        recognized=amounts.reduce((sum,[count,amount])=>sum+(d.claimClass===1?amount:Math.min(amount,count*info.perNight)),friendAmount);
+        roomRecognized=amounts.reduce((sum,[count,amount])=>sum+(d.claimClass===1?amount:Math.min(amount,count*info.perNight)),0);
     }
+    const recognized=roomRecognized==null ? friendAmount || null : roomRecognized+friendAmount;
     const reservedLocal=d.localNights==null?0:paidNights;
-    return {paidNights,travelNights,hasHotel,cap,paid:asNumber(actualPaid),actualPaid,recognized,
+    return {paidNights,travelNights,hasHotel,cap,paid:asNumber(actualPaid),actualPaid,recognized,roomRecognized,
         localReceipt,travelReceipt,limits:{local:available,group:nights-friends-reservedLocal,
             friends:nights-provided-reservedLocal,travel:2}};
 }
@@ -326,7 +327,7 @@ export function details(d, seed) {
     const selectedProofs=legs.some(l=>l.mode==="동승")
         ? d.proofs.filter(proof=>legs.some(l=>proofOptions[l.mode]?.includes(proof)))
         : d.proofs;
-    const lodging=seed.desktop ? desktopLodging(d,seed,info,nights,provided,friends) : {paidNights,hasHotel,cap,paid,recognized};
+    const lodging=seed.desktop ? desktopLodging(d,seed,info,nights,provided,friends) : {paidNights,hasHotel,cap,paid,recognized,roomRecognized:recognized};
     const receipts = [...selectedProofs, ...(lodging.hasHotel && d.hotelProof ? [hotelSlip] : []),
         ...d.extras.split(/\n/).map(s => s.trim()).filter(Boolean)];
     const fares = legs.map(l => {
@@ -446,6 +447,7 @@ function referenceNote(legs,seed) {
     return {title:"참고 교통비"+(outward.length?"　"+routeLabel(out):""),text:lines.join("\n"),fareReference:true};
 }
 // Join only consecutive shared-rental legs. Separate bookings in other parts of the trip have separate limits.
+const rentalPaymentNote = "이용료 영수증을 확인하고 각자 낸 만큼 지급. 편도는 편도 요금까지, 왕복은 왕복 요금까지.";
 function rentalNotes(legs,seed) {
     const groups=[];
     let previous;
@@ -475,8 +477,8 @@ function rentalNotes(legs,seed) {
     return trips.map(group=>{
         const route=round ? groups[0][0].from+"↔"+groups[0].at(-1).to+" 왕복" : routeLabel(group)+" 편도";
         const amount=comparison(group);
-        return {title:"공동임차 · "+route,text:"이용료 영수증과 분담 내역에서 개인별 부담액 확인. "+
-            (amount?"해당 구간 산출 교통비 "+amount+"과 비교":"해당 구간의 대중교통요금 확인")};
+        return {title:"공동임차 · "+route,text:rentalPaymentNote+" "+
+            (amount?"해당 구간 참고 교통비 "+amount:"산출 교통비가 없어 해당 구간 요금 확인 필요")};
     });
 }
 export function officeNotes(d,v,seed) {
@@ -491,8 +493,7 @@ export function officeNotes(d,v,seed) {
     const meals=d.mealProvided && Number(d.meals)>0;
     const number=d.reference.trim();
     const doc=number ? "출장 공문 "+(/^「.*」$/.test(number)?number:"「"+number+"」") : "출장 공문";
-    const mealLines=[meals ? doc+"과 품의·원인행위 목록에서 제공 식수 확인"
-        : doc+"에서 식사 제공 여부 확인, 품의·원인행위 목록에서 ‘교직원 식비’, ‘협의회비’ 등 조회"];
+    const mealLines=[doc+"에서 식사 제공 여부 확인, 품의·원인행위 내용과 목록에서 ‘교직원 식비’, ‘협의회비’ 등 조회"];
     if (overtimeMealEligible(d) && d.overtimeProvided) {
         const count=d.start===d.end?1:Number(d.overtimeMeals);
         if (Number.isSafeInteger(count) && count>0)
@@ -508,7 +509,10 @@ export function officeNotes(d,v,seed) {
 
     const reference=referenceNote(v.legs,seed);
     if (reference) notes.push(reference);
-    notes.push(...rentalNotes(v.legs,seed));
+    const rentals=rentalNotes(v.legs,seed);
+    if (!rentals.length && d.modes.includes("공동임차"))
+        add("공동임차",rentalPaymentNote);
+    notes.push(...rentals);
     for (const name of d.proofs.filter(s=>proofOptions["자가용"].includes(s))) {
         if (carEvidenceLegs(name,d,v).length)
             add(name,carProofHint(name,d,v), name==="주유영수증"?fuelExclusion(v):undefined);
@@ -519,13 +523,19 @@ export function officeNotes(d,v,seed) {
         if (!legs.length) continue;
         const grade=mode==="철도" ? (firstClass?"특실까지":"일반실 기준")+" 실비 정산" :
             mode==="선박" ? (firstClass?"1등급까지":"2등급 기준")+" 실비 정산" : airGrade(d);
+        const ticket=mode==="철도"?"승차권":mode==="선박"?"승선권":"탑승권";
         add(mode+"운임 · 제"+d.claimClass+"호",[segments(legs),grade,
-            mode==="항공"?"공적 항공마일리지 우선 사용 가능 여부 확인":""].filter(Boolean).join("\n"));
+            ticket+"의 이용일·구간·등급과 영수증의 실제 결제액을 신청 내용과 대조",
+            mode==="항공"?"공적 항공마일리지 우선 사용 가능 여부 확인. 별지 제5호 「국내·외 항공운임 지급 신청서」 확인":""].filter(Boolean).join("\n"));
     }
-    if (v.paidNights) {
-        const limit=v.info && money(v.paidNights*v.info.perNight);
-        const amount=firstClass?"실비 정산":limit?limit+" 한도 내 실비 정산":"숙박지의 상한 확인 후 실비 정산";
-        add("숙박비",[(v.destination || "숙박지")+" "+v.paidNights+"야",amount].join(", "));
+    if (v.hasHotel) {
+        const nights=v.paidNights+(v.travelNights || 0);
+        const place=(v.destination || "숙박지")+" "+nights+"야";
+        const limit=v.cap!=null ? "숙박비 한도 "+money(v.cap) : firstClass ? "실비 정산" : "숙박지의 상한 확인";
+        const lines=[place+" · "+limit];
+        if (v.roomRecognized!=null && (v.roomRecognized!==v.cap || v.paid!==v.cap))
+            lines.push("입력한 숙박비 인정금액 "+money(v.roomRecognized));
+        add("숙박비",lines.join("\n"));
     }
     if (v.travelNights) add("이동일 숙박 · "+v.travelNights+"야","업무 시작·종료 시각과 교통편을 대조해 이동일 숙박 필요성 확인");
     if (v.provided) add("숙소 제공 · "+v.provided+"야","입교·행사 안내에서 무료 제공일과 본인 부담액 확인");

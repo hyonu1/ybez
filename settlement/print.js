@@ -1,5 +1,5 @@
 import {prepareDocument} from "./hwpx.js?printLayout=2";
-import layout from "./form-layout.js";
+import layout,{paper,pageMargins,receiptHeading,glueIcon} from "./form-layout.js";
 import {evidenceWidth,evidenceHeight} from "./evidence-image.js";
 
 const hpChildren=(node,name)=>Array.from(node.children).filter(child=>child.localName===name);
@@ -17,7 +17,7 @@ function printSheets(doc,prepared,evidenceUrl){
     const chars=styleMap(prepared.header,"charPr");
     const paras=styleMap(prepared.header,"paraPr");
     const borders=styleMap(prepared.header,"borderFill");
-    const sheets=[];
+    const sheets=[],layoutSide=paper.side;
     function table(source){
         const el=doc.createElement("table"), rows=hpChildren(source,"tr");
         const size=child(source,"sz"), width=number(size,"width");
@@ -48,6 +48,11 @@ function printSheets(doc,prepared,evidenceUrl){
                         parseFloat(border.getAttribute("width"))+"mm "+(type==="DASH"?"dashed":"solid")+" "+border.getAttribute("color"));
                 }
                 for(const p of hpChildren(list,"p"))td.append(paragraph(p,list.getAttribute("lineWrap")==="SQUEEZE"));
+                if(rowIndex===0 && columnIndex===0 && list.textContent===receiptHeading){
+                    const icon=doc.createElement("img");
+                    icon.src=glueIcon;icon.alt="";icon.className="glue-icon";
+                    td.querySelector(".paragraph>div").append(" ",icon);
+                }
                 if(evidenceUrl && source===prepared.back && rowIndex===1 && columnIndex===0){
                     const img=doc.createElement("img");img.src=evidenceUrl;img.alt="출장 증빙";
                     img.style.width=pt(evidenceWidth);img.style.height=pt(evidenceHeight);
@@ -101,6 +106,8 @@ function printSheets(doc,prepared,evidenceUrl){
     for(const p of hpChildren(prepared.body.documentElement,"p")){
         if(!sheets.length || number(p,"pageBreak")){
             const section=doc.createElement("section"),paper=doc.createElement("article");
+            const edges=pageMargins(sheets.length);
+            section.style.padding=edges.top+"mm "+layoutSide+"mm "+edges.bottom+"mm";
             section.append(paper);sheets.push(section);doc.body.append(section);
         }
         sheets.at(-1).firstElementChild.append(paragraph(p));
@@ -124,15 +131,16 @@ export async function printPages(pages){
         doc.documentElement.lang="ko";
         const css=doc.createElement("style");
         css.textContent=`
-        @page{size:A4 portrait;margin:12mm}
+        @page{size:A4 portrait;margin:0}
         *{box-sizing:border-box}
         html,body{margin:0;padding:0;background:white;color:#000;font-family:"휴먼명조","HCR Batang","함초롬바탕","바탕",Batang,serif}
-        section{position:relative;width:185.8mm;height:272.6mm;break-inside:avoid}
+        section{position:relative;width:${paper.width}mm;height:calc(${paper.height}mm - .04mm);break-inside:avoid}
         section+section{break-before:page}
         article{position:absolute;transform-origin:top left}
         table{border-spacing:0;border-collapse:collapse;table-layout:fixed;margin-inline:auto}
         td{white-space:normal;overflow-wrap:anywhere}
         td img{display:block;object-fit:contain;max-width:100%}
+        td .glue-icon{display:inline-block;width:12.5pt;height:12.5pt;vertical-align:-.18em}
         .paragraph>div{transform-origin:top left;white-space:pre-wrap}
         .paragraph>.fit-line{white-space:pre}
         `;
@@ -153,10 +161,15 @@ export async function printPages(pages){
                 }
             }
             // Scale once for the complete sheet. Relative row heights, columns and type stay together.
-            const scale=Math.min(section.clientWidth/paper.offsetWidth,section.clientHeight/paper.offsetHeight);
+            const css=win.getComputedStyle(section),box=section.getBoundingClientRect();
+            const left=parseFloat(css.paddingLeft),top=parseFloat(css.paddingTop);
+            const width=box.width-left-parseFloat(css.paddingRight);
+            const height=box.height-top-parseFloat(css.paddingBottom);
+            const size=paper.getBoundingClientRect();
+            const scale=Math.min(width/size.width,height/size.height);
             paper.style.transform="scale("+scale+")";
-            paper.style.left=Math.max(0,(section.clientWidth-paper.offsetWidth*scale)/2)+"px";
-            paper.style.top=Math.max(0,(section.clientHeight-paper.offsetHeight*scale)/2)+"px";
+            paper.style.left=(left+(width-size.width*scale)/2)+"px";
+            paper.style.top=top+"px";
         }
         win.addEventListener("afterprint",()=>setTimeout(remove,0),{once:true});
         win.focus();win.print();

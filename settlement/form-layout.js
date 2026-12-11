@@ -1,4 +1,15 @@
 // Display geometry and fixed text from the approved HWPX form.
+// Paper edges in millimetres. The binding changes sides on every sheet face.
+export const paper = {width:210, height:297, side:20, edge:15, header:10, footer:10, binding:5};
+export function pageMargins(index) {
+    const top=paper.edge+paper.header+(index%2===0 ? paper.binding : 0);
+    const bottom=paper.edge+paper.footer+(index%2===1 ? paper.binding : 0);
+    return {top,bottom};
+}
+export const receiptHeading="증빙";
+export const officerHeading="여비담당자 ☑";
+export const glueIcon=new URL("./glue-stick.png",import.meta.url).href;
+
 export default {
   "title": "여비 정산 신청서",
   "columns": [

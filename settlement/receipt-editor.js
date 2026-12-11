@@ -1,3 +1,4 @@
+import {glueIcon} from "./form-layout.js";
 import {boardWidth,boardHeight,initialPlace,bounds,move,resize,rotate} from "./receipt-layout.js";
 const {createElement:h,useEffect,useLayoutEffect,useRef,useState}=window.React;
 const btn=(name,action,props={})=>h("button",{type:"button",onClick:action,...props},name);
@@ -216,7 +217,7 @@ export function ReceiptArea({receipts,busy,title,hint}){
     }
     return h("section",{className:"st-receipt-cell",onPaste:paste},
         h("div",{className:"st-receipt-heading"},
-            h("h4",null,title),
+            h("h4",null,title,h("img",{className:"st-glue-icon",src:glueIcon,alt:""})),
             btn("증빙 파일 열기",()=>picker.current.click(),{disabled:unavailable,className:"st-quick-button st-receipt-open",title:"그림 또는 PDF 열기"}),
             h("input",{type:"file",ref:picker,multiple:true,hidden:true,accept:"image/*,application/pdf,.pdf",
                 onChange:e=>{if(e.target.files.length)add(e.target.files);e.target.value="";}})),

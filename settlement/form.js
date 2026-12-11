@@ -80,7 +80,7 @@ export function numberedChecks(text){
     return rows;
 }
 // Body below the evidence header, in HWP units. Use the same space when paginating and exporting.
-export const evidenceBodyHeight=65500;
+export const evidenceBodyHeight=66600;
 function evidencePages(notes) {
     const pages=[[]];
     // 250 units of padding on both ends and 10 pt headings at 130% line spacing.

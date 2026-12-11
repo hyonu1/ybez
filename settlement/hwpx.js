@@ -1,5 +1,6 @@
 import {thumbnail,isFareAmount,fareCell,numberedChecks,signatureLayout,evidenceBodyHeight} from "./form.js";
-import {attachEvidence} from "./evidence-image.js";
+import {attachEvidence,inlinePicture,addPictureFile} from "./evidence-image.js";
+import {paper,pageMargins,receiptHeading,officerHeading,glueIcon} from "./form-layout.js";
 import {dateLabel} from "./model.js";
 
 const HP="http://www.hancom.co.kr/hwpml/2011/paragraph";
@@ -158,7 +159,12 @@ function fillSignatures(front,page,styles){
 }
 function fillChecklist(table,notes,styles){
     const [header,bodyRow]=children(table,"tr");
-    const headerHeight=Number(first(first(header,"tc"),"cellSz").getAttribute("height"));
+    const headerHeight=1700;
+    for(const [i,cell] of children(header,"tc").entries()){
+        attrs(first(cell,"cellSz"),{height:headerHeight});
+        const p=first(first(cell,"subList"),"p");
+        put(p,i===0?receiptHeading:officerHeading);
+    }
     attrs(first(table,"sz"),{height:headerHeight+evidenceBodyHeight});
     for(const cell of children(bodyRow,"tc"))attrs(first(cell,"cellSz"),{height:evidenceBodyHeight});
     const cell=cellsByAddress(table).get("1,1");
@@ -193,10 +199,11 @@ function fillChecklist(table,notes,styles){
     }
     removeLayout(table.parentNode.parentNode);
 }
-// The approved reverse has its own title, spacer, table widths, margins and hanging indents.
+// Evidence pages start at the compact column headings. Other continuations retain their titles.
 function fillBackPages(section,front,back,pages,styles){
     const wrap=back.parentNode.parentNode,spacer=wrap.previousElementSibling,title=spacer.previousElementSibling;
     const prototype=[title,spacer,wrap].map(n=>n.cloneNode(true));
+    title.remove();spacer.remove();wrap.setAttribute("pageBreak","1");
     fillChecklist(back,pages[0].right,styles);
     if(pages[0].evidenceHint){
         const list=first(cellsByAddress(back).get("1,0"),"subList");
@@ -214,11 +221,11 @@ function fillBackPages(section,front,back,pages,styles){
         }else if(page.kind==="routes"){
             appendRoutes(section,front,prototype[0],page,id,styles);
         }else{
-            const [t,gap,p]=prototype.map(n=>n.cloneNode(true));
-            put(t,page.title);
+            const p=prototype[2].cloneNode(true);
+            p.setAttribute("pageBreak","1");
             const table=p.getElementsByTagNameNS(HP,"tbl")[0];
             table.setAttribute("id",String(id));fillChecklist(table,page.right,styles);
-            section.append(t,gap,p);
+            section.append(p);
         }
     }
 }
@@ -283,24 +290,64 @@ export async function prepareDocument(pages){
         heading:first(check,"run").getAttribute("charPrIDRef")};
     fillFront(front,pages[0].fields,styles);fillSignatures(front,pages[0],styles);fillBackPages(body.documentElement,front,back,pages.slice(1),styles);
     styleApplicationBorders(header,front);
-    return {zip,header,body,back};
+    const intro=body.documentElement.firstElementChild;
+    const sectionRun=first(intro,"run").cloneNode(true);
+    intro.remove();
+    return {zip,header,body,back,sectionRun};
+}
+// Store one section per physical side so extra pages also alternate the binding margin.
+function pageSections(body,sectionRun,manifest){
+    const item=manifest.querySelector('[id="section0"]'),spine=manifest.querySelector('[idref="section0"]');
+    const sections=[];
+    const units=mm=>Math.round(mm*7200/25.4);
+    for(const p of Array.from(body.documentElement.children)){
+        const begins=!sections.length || p.getAttribute("pageBreak")==="1";
+        if(begins){
+            const index=sections.length;
+            const root=body.documentElement.cloneNode(false);
+            const control=sectionRun.cloneNode(true);
+            const pr=control.getElementsByTagNameNS(HP,"pagePr")[0], edges=pageMargins(index);
+            attrs(pr,{gutterType:"TOP_BOTTOM"});
+            attrs(first(pr,"margin"),{left:units(paper.side),right:units(paper.side),top:units(edges.top-paper.header),
+                bottom:units(edges.bottom-paper.footer),header:units(paper.header),footer:units(paper.footer),gutter:0});
+            p.prepend(control);p.setAttribute("pageBreak","0");removeLayout(p);
+            sections.push(root);
+            if(index){
+                item.parentNode.append(attrs(item.cloneNode(false),{id:"section"+index,href:"Contents/section"+index+".xml"}));
+                spine.parentNode.append(attrs(spine.cloneNode(false),{idref:"section"+index}));
+            }
+        }
+        sections.at(-1).append(p);
+    }
+    return sections;
 }
 export async function exportDocument(pages){
-    const {zip,header,body,back}=await prepareDocument(pages);
+    const {zip,header,body,back,sectionRun}=await prepareDocument(pages);
     const thumb=await thumbnail(pages[0]);
     const paragraphs=Array.from(body.getElementsByTagNameNS(HP,"p")).filter(p=>!p.getElementsByTagNameNS(HP,"tbl").length);
     const bodyText=paragraphs.map(p=>Array.from(p.getElementsByTagNameNS(HP,"t")).map(t=>
         Array.from(t.childNodes,n=>n.localName==="lineBreak"?"\r\n":n.textContent).join("")).join("")).join("\r\n");
-    const replacements=new Map([["Contents/header.xml",serialize(header)],["Contents/section0.xml",serialize(body)],
-        ["Preview/PrvText.txt",bodyText],["Preview/PrvImage.png",await thumb.arrayBuffer()]]);
-    const image=pages[1]?.evidencePng;
-    if(image){
-        const manifest=xml(await zip.file("Contents/content.hpf").async("string"));
-        attachEvidence(cellsByAddress(back).get("1,0"),manifest,zip,image);
-        replacements.set("Contents/content.hpf",serialize(manifest));
-        replacements.set("Contents/section0.xml",serialize(body));
+    const manifest=xml(await zip.file("Contents/content.hpf").async("string"));
+    const glue=await fetch(glueIcon);
+    if(!glue.ok)throw Error("증빙 제목의 딱풀 그림을 불러오지 못했습니다.");
+    addPictureFile(manifest,zip,"glueStick",await glue.arrayBuffer());
+    const evidenceTables=Array.from(body.getElementsByTagNameNS(HP,"tbl")).filter(table=>
+        first(first(first(table,"tr"),"tc"),"subList")?.textContent===receiptHeading);
+    for(const [i,table] of evidenceTables.entries()){
+        const p=first(first(cellsByAddress(table).get("0,0"),"subList"),"p");
+        const run=first(p,"run");
+        first(run,"t").append(" ");
+        inlinePicture(run,"glueStick",1700200000+2*i,1250,1250);
     }
+    const image=pages[1]?.evidencePng;
+    if(image)attachEvidence(cellsByAddress(back).get("1,0"),manifest,zip,image);
+    const sections=pageSections(body,sectionRun,manifest);
+    header.documentElement.setAttribute("secCnt",String(sections.length));
+    const replacements=new Map([["Contents/header.xml",serialize(header)],["Contents/content.hpf",serialize(manifest)],
+        ["Preview/PrvText.txt",bodyText],["Preview/PrvImage.png",await thumb.arrayBuffer()]]);
+    sections.forEach((root,i)=>replacements.set("Contents/section"+i+".xml",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+new XMLSerializer().serializeToString(root)));
     for(const [name,value] of replacements)zip.file(name,value,{createFolders:false,
-        compression:name.endsWith(".png")?"STORE":"DEFLATE",date:zip.file(name).date});
+        compression:name.endsWith(".png")?"STORE":"DEFLATE",date:zip.file(name)?.date || zip.file("Contents/section0.xml").date});
     return zip.generateAsync({type:"blob",mimeType:"application/hwp+zip",compression:"STORE"});
 }

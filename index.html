@@ -8,7 +8,7 @@
 #route-startup{display:none}
 html[data-route-startup]::before{content:"";position:fixed;inset:0;z-index:2147483645;background:#fff}
 html[data-route-startup] #route-startup{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:#fff;color:#173a63;font:400 16px/1.4 "Malgun Gothic",sans-serif}
-#route-startup img{display:block;width:auto;height:auto;max-width:min(94vw,1440px);max-height:78vh;object-fit:contain;opacity:0}
+#route-startup img{display:block;width:auto;height:auto;max-width:min(78vw,480px);max-height:62vh;object-fit:contain;opacity:0}
 #route-startup img.ready{animation:startup-photo 1.4s ease-out both}
 html[data-route-startup="loading"] #route-startup [role="status"]{font:400 25px/1 "Hakgyoansim Manito R",sans-serif;letter-spacing:.04em;animation:startup-label 1.35s ease-in-out infinite}
 html[data-route-startup="error"] #route-startup img{display:none}
@@ -21,7 +21,10 @@ html[data-route-startup="error"] #route-startup img{display:none}
 <script id="route-startup-init">
 (function () {
     const params = new URLSearchParams(location.search);
-    if (window.innerWidth < 700 || params.has("ybez_mobile_test")) return;
+    if (window.innerWidth < 700 || params.has("ybez_mobile_test")) {
+        document.documentElement.dataset.routeStartup = "loading";
+        return;
+    }
     // Fetch the same HTML as the outer page, then restore the iframe's established URL.
     if (window.frameElement?.id === "ybez-fixed-1920-frame" && !params.has("__ybez_fixed1920")) {
         const innerURL = new URL(location.href);
@@ -32541,7 +32544,11 @@ const App = () => {
         });
     }, []);
     useEffect(() => {
-        if (!window.ybezStart || !loaded) return;
+        if (!loaded) return;
+        if (!window.ybezStart) {
+            document.documentElement.removeAttribute("data-route-startup");
+            return;
+        }
         if (dataErr) { window.ybezStart.fail(); return; }
         // Wait only for this view's images. The SVG map signals when its two layers settle.
         let active = true;
