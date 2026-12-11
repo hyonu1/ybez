@@ -48,6 +48,39 @@ function cellsByAddress(table){
     }
     return cells;
 }
+function styleApplicationBorders(header,table){
+    const fills=header.getElementsByTagNameNS("*","borderFills")[0];
+    const originals=children(fills,"borderFill");
+    const base=originals.find(fill=>fill.getAttribute("id")===table.getAttribute("borderFillIDRef"));
+    const variants=new Map();
+    let nextId=1+Math.max(...originals.map(fill=>Number(fill.getAttribute("id"))));
+    function borderId(edges){
+        const key=edges.join(",");
+        if(!variants.has(key)){
+            const fill=base.cloneNode(true);
+            fill.setAttribute("id",String(nextId++));
+            for(const side of ["left","right","top","bottom"]){
+                attrs(first(fill,side+"Border"),{type:"SOLID",color:"#666666",width:edges.includes(side)?"0.6 mm":"0.2 mm"});
+            }
+            fills.append(fill);
+            variants.set(key,fill.getAttribute("id"));
+        }
+        return variants.get(key);
+    }
+    const columns=Number(table.getAttribute("colCnt")), rows=Number(table.getAttribute("rowCnt"));
+    table.setAttribute("borderFillIDRef",borderId([]));
+    for(const cell of cellsByAddress(table).values()){
+        const address=first(cell,"cellAddr"), span=first(cell,"cellSpan");
+        const col=Number(address.getAttribute("colAddr")), row=Number(address.getAttribute("rowAddr"));
+        const edges=[];
+        if(col===0)edges.push("left");
+        if(col+Number(span.getAttribute("colSpan"))===columns)edges.push("right");
+        if(row===0)edges.push("top");
+        if(row+Number(span.getAttribute("rowSpan"))===rows)edges.push("bottom");
+        cell.setAttribute("borderFillIDRef",borderId(edges));
+    }
+    fills.setAttribute("itemCnt",String(originals.length+variants.size));
+}
 function addFareStyle(header,sourceId,small=false){
     const props=header.getElementsByTagNameNS("*","charProperties")[0];
     const all=children(props,"charPr");
@@ -237,6 +270,7 @@ export async function prepareDocument(pages){
         checkBody:addCheckStyle(header,children(check,"run")[1].getAttribute("charPrIDRef")),
         heading:first(check,"run").getAttribute("charPrIDRef")};
     fillFront(front,pages[0].fields,styles);fillSignatures(front,pages[0],styles);fillBackPages(body.documentElement,front,back,pages.slice(1),styles);
+    styleApplicationBorders(header,front);
     return {zip,header,body,back};
 }
 export async function exportDocument(pages){

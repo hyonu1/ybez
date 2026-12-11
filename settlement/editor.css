@@ -20,8 +20,8 @@
 @supports not selector(::-webkit-scrollbar){.st-page-scroll{scrollbar-color:#8899a5 #e2e9ee}}
 .st-front-paper,.st-back-paper{width:100%;min-width:0;position:relative;margin:0;background:#fff;color:#151515;border:1px solid #d2d9df;box-shadow:0 2px 10px #1c36501c;padding:18px clamp(8px,1vw,18px);font-family:var(--st-document-font)}
 .st-front-paper h3,.st-back-paper h3{text-align:center;font:700 20px/1.35 var(--st-document-font);color:#121c26;margin:2px 0 16px}
-.st-document-table{border-collapse:collapse;table-layout:fixed;width:100%;font:12pt/1.35 var(--st-document-font);text-align:center;color:#111}
-.st-document-table td{border:1px solid #838b8e;padding:4px 2px;height:38px;white-space:pre-line;overflow-wrap:anywhere}
+.st-document-table{border:2px solid #666;border-collapse:collapse;table-layout:fixed;width:100%;font:12pt/1.35 var(--st-document-font);text-align:center;color:#111}
+.st-document-table td{border:1px solid #666;padding:4px 2px;height:38px;white-space:pre-line;overflow-wrap:anywhere}
 .st-dialog .st-sheet-cell,.st-dialog .st-cell-input{display:block;width:100%;min-width:0;background:transparent;border:1px solid transparent;border-radius:0;padding:2px;min-height:28px;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;color:#111;font:12pt/1.32 var(--st-document-font)}
 .st-dialog .st-sheet-cell.st-left{text-align:left}
 .st-dialog .st-sheet-cell:hover,.st-dialog .st-sheet-cell:focus-visible,.st-dialog .st-cell-input:hover,.st-dialog .st-cell-input:focus{background:#f0f7fe;outline:1px solid #4581b3;outline-offset:0}
