@@ -25,9 +25,15 @@ export async function printPages(pages,renderPage){
         html,body{margin:0;padding:0;color:#111;background:white}
         .st-print-page{width:185.8mm;height:272.6mm;overflow:hidden;break-inside:avoid;position:relative}
         .st-print-page+.st-print-page{break-before:page}
-        article.st-front-paper,article.st-back-paper{box-sizing:border-box;padding:0;margin:0;border:0;box-shadow:none}
-        .st-print-page .st-back-grid{min-height:245mm}
-        .st-print-page .st-evidence-print{display:block;width:100%;height:auto}
+        article.st-front-paper,article.st-back-paper{box-sizing:border-box;padding:0;margin:0;border:0;box-shadow:none;display:flow-root}
+        .st-print-page .st-back-grid{min-height:0;box-sizing:border-box}
+        .st-print-page .st-evidence-print{display:block;width:100%;height:auto;object-fit:contain;object-position:top left}
+        .st-print-page .st-evidence-bitmap{position:relative;min-height:0}
+        .st-print-page .st-evidence-bitmap img{position:absolute;inset:0;height:100%}
+        .st-print-page .st-back-grid>section:has(.st-evidence-bitmap){display:flex;flex-direction:column}
+        .st-print-page .st-evidence-bitmap{flex:1}
+        .st-print-page .st-print-tight .st-signature{padding-block:2px}
+        .st-print-page .st-print-tight :is(.st-signature p,.st-signature .st-left){margin-block:0}
         .st-print-page :is(button,input){pointer-events:none;color:inherit}
         .st-print-page .st-sign-grid input{text-align:center}
         `;
@@ -41,13 +47,24 @@ export async function printPages(pages,renderPage){
         if(png){
             const image=doc.createElement("img");image.alt="출장 증빙";image.className="st-evidence-print";
             imageUrl=URL.createObjectURL(new Blob([png],{type:"image/png"}));image.src=imageUrl;
-            host.querySelector(".st-back-grid section").append(image);await image.decode();
+            const board=doc.createElement("div");
+            board.className="st-evidence-bitmap";
+            board.append(image);
+            host.querySelector(".st-back-grid section").append(board);await image.decode();
         }
         doc.body.getBoundingClientRect();
         await doc.fonts.ready;
         for(const section of host.children){
             const paper=section.firstElementChild;
-            const scale=Math.min(1,section.clientHeight/paper.scrollHeight,section.clientWidth/paper.scrollWidth);
+            const table=paper.querySelector(".st-document-table,.st-back-grid");
+            const room=()=>section.getBoundingClientRect().height-paper.getBoundingClientRect().height;
+            if(table){
+                // Grow the form rows, keeping type, borders and the image's aspect ratio intact.
+                if(room()<0)paper.classList.add("st-print-tight");
+                const extra=room();
+                if(extra>0)table.style.height=Math.floor(table.getBoundingClientRect().height+extra)+"px";
+            }
+            const scale=Math.min(1,section.getBoundingClientRect().height/paper.scrollHeight,section.getBoundingClientRect().width/paper.scrollWidth);
             if(scale<1){paper.style.transformOrigin="top left";paper.style.transform="scale("+scale+")";}
         }
         win.addEventListener("afterprint",()=>setTimeout(remove,0),{once:true});

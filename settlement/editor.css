@@ -208,6 +208,8 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-desktop-form .st-in-cell .st-city .input-field { padding-inline: 3px !important; }
 .st-desktop-form .st-in-cell .st-city .sug-item { white-space: nowrap; }
 .st-desktop-form .st-sign-grid span { min-width: 0; }
+.st-dialog .st-sign-block .st-sign-grid{grid-template-columns:var(--st-sign-tracks);gap:0;width:100%;box-sizing:border-box;border:0;padding:0}
+.st-sign-block .st-sign-grid>span{white-space:nowrap;min-width:0}
 .st-desktop-form .st-modes {
     gap: 4px 15px;
 }

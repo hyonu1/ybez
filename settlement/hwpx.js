@@ -1,4 +1,4 @@
-import {thumbnail,isFareAmount,fareCell,numberedChecks} from "./form.js";
+import {thumbnail,isFareAmount,fareCell,numberedChecks,signatureLayout,evidenceBodyHeight} from "./form.js";
 import {attachEvidence} from "./evidence-image.js";
 import {dateLabel} from "./model.js";
 
@@ -86,18 +86,19 @@ function fillFront(table,fields,styles){
     removeLayout(table.parentNode.parentNode);
 }
 // The signature grid shares column widths for the applicant and every passenger.
-function signatureGrid(front,names,applicant,styles,id){
+function signatureGrid(front,layout,styles,id){
     const doc=front.ownerDocument, tbl=front.cloneNode(false);
-    const widths=[11200,5700,4000,8500,3900,11200];
+    const {widths,rows}=layout;
     const proto=cellsByAddress(front).get("6,8"), rowHeight=1640;
-    attrs(tbl,{id,rowCnt:names.length,colCnt:widths.length,borderFillIDRef:1});
+    const width=widths.reduce((a,b)=>a+b);
+    attrs(tbl,{id,rowCnt:rows.length,colCnt:widths.length,borderFillIDRef:1});
     for(const c of front.children)if(c.localName!=="tr" && c.localName!=="cellzoneList")tbl.append(c.cloneNode(true));
-    attrs(first(tbl,"sz"),{width:widths.reduce((a,b)=>a+b),height:names.length*rowHeight});
+    attrs(first(tbl,"sz"),{width,height:rows.length*rowHeight});
     attrs(first(tbl,"pos"),{treatAsChar:1,vertOffset:0,horzOffset:0});
     for(const tag of ["inMargin","outMargin"])if(first(tbl,tag))attrs(first(tbl,tag),{left:0,right:0,top:0,bottom:0});
-    names.forEach((name,r)=>{
-        const row=hp(doc,"tr"),isApplicant=applicant && r===0;
-        ["",isApplicant?"신 청 인":"동 승 인",isApplicant?"성 명":"",name,"(인)",""].forEach((value,c)=>{
+    rows.forEach((values,r)=>{
+        const row=hp(doc,"tr");
+        values.forEach((value,c)=>{
             const cell=proto.cloneNode(true),list=first(cell,"subList"),p=first(list,"p");
             attrs(cell,{borderFillIDRef:1,hasMargin:1});
             attrs(first(cell,"cellAddr"),{colAddr:c,rowAddr:r});
@@ -115,12 +116,18 @@ function fillSignatures(front,page,styles){
     if(!page.passengers.length)return;
     const list=first(cellsByAddress(front).get("10,0"),"subList");
     const paragraphs=children(list,"p"),p=paragraphs[8],run=first(p,"run");
-    const grid=signatureGrid(front,[page.name,...page.passengers],true,styles,1700000000);
+    const layout=signatureLayout(page.name,page.passengers);
+    const grid=signatureGrid(front,layout,styles,1700000000);
     // Reuse the space between declaration, date and applicant for the additional signatures.
-    for(const index of [0,4,5,7,9].slice(0,page.passengers.length+2))paragraphs[index].remove();
+    const passengerRows=layout.rows.length-1;
+    for(const index of [0,4,5,7,9].slice(0,passengerRows+2))paragraphs[index].remove();
     run.replaceChildren(grid,hp(front.ownerDocument,"t"));p.replaceChildren(run);
 }
 function fillChecklist(table,notes,styles){
+    const [header,bodyRow]=children(table,"tr");
+    const headerHeight=Number(first(first(header,"tc"),"cellSz").getAttribute("height"));
+    attrs(first(table,"sz"),{height:headerHeight+evidenceBodyHeight});
+    for(const cell of children(bodyRow,"tc"))attrs(first(cell,"cellSz"),{height:evidenceBodyHeight});
     const cell=cellsByAddress(table).get("1,1");
     const list=first(cell,"subList"),sample=first(list,"p"),[heading,body]=children(sample,"run");
     list.replaceChildren();
@@ -158,7 +165,7 @@ function fillBackPages(section,front,back,pages,styles){
         if(page.kind==="signatures"){
             const [t,gap,p]=prototype.map(n=>n.cloneNode(true));
             put(t,page.title);
-            p.getElementsByTagNameNS(HP,"tbl")[0].replaceWith(signatureGrid(front,page.passengers,false,styles,id));
+            p.getElementsByTagNameNS(HP,"tbl")[0].replaceWith(signatureGrid(front,signatureLayout("",page.passengers,true),styles,id));
             removeLayout(p);section.append(t,gap,p);
         }else if(page.kind==="routes"){
             appendRoutes(section,front,prototype[0],page,id,styles);

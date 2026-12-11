@@ -1,7 +1,7 @@
 import {createDraft,details,withDate,updateLeg,finishPlace,addStop,insertWaypoint,removeStop,resetRoute,changeModes,validation,proofOptions,
     modes,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,chosenFareLookup,majority,passengerUnits,
     sponsorDefaults,setStayNights,setStayReceipt,setActualPaid,restoreTripDays,overlapDates} from "./model.js";
-import {documentPages,isFareAmount,fareCell,numberedChecks} from "./form.js";
+import {documentPages,isFareAmount,fareCell,numberedChecks,frontPassengerLimit,signatureLayout} from "./form.js";
 import {ReceiptArea,useReceipts,renderReceipts} from "./receipt-editor.js";
 import layout from "./form-layout.js";
 
@@ -307,6 +307,9 @@ function FrontSheet({fields,passengers,name,edit,changeOrg,desktop,patch,cellEdi
         });
     }
     const total=layout.columns.reduce((a,b)=>a+b,0);
+    const applicant=desktop ? input(name,t=>patch("name",t),"정산서 신청인 성명",{className:"st-cell-input",onFocus:()=>edit("")}) : name;
+    const signatures=signatureLayout(applicant,passengers.map((person,i)=>passengerCell(i,person)));
+    const tracks=signatures.widths.map(w=>"minmax(0,"+w+"fr)").join(" ");
     return h("article",{className:"st-front-paper","aria-label":"여비 정산 신청서"},
         h("h3",null,layout.title),
         h("table",{className:"st-document-table"},
@@ -318,12 +321,12 @@ function FrontSheet({fields,passengers,name,edit,changeOrg,desktop,patch,cellEdi
             }))),
             h("tr",null,h("td",{colSpan:layout.columns.length,className:"st-signature"},
                 h("p",null,layout.declaration),control(byId.get("attachments")),
-                control(byId.get("signed")),desktop||passengers.length?[
-                    desktop?h("div",{key:"applicant",className:"st-sign-grid"},signatureRow(
-                        input(name,t=>patch("name",t),"정산서 신청인 성명",{className:"st-cell-input",onFocus:()=>edit("")}),true)):
-                        button(signatureRow(name,true),()=>edit("signature"),{key:"applicant",className:"st-sheet-cell st-sign-grid","aria-label":"정산서 신청인 성명"}),
-                    ...passengers.map((person,i)=>h("div",{key:i,className:"st-sign-grid"},signatureRow(passengerCell(i,person))))
-                ]:control(byId.get("signature")))))),
+                control(byId.get("signed")),desktop||passengers.length ?
+                    h("div",{className:"st-sign-block",style:{"--st-sign-tracks":tracks}},signatures.rows.map((row,r)=>{
+                        const cells=row.map((value,c)=>h("span",{key:c},value));
+                        if(!desktop && r===0)return button(cells,()=>edit("signature"),{key:r,className:"st-sheet-cell st-sign-grid","aria-label":"정산서 신청인 성명"});
+                        return h("div",{key:r,className:"st-sign-grid"},cells);
+                    })) : control(byId.get("signature")))))),
         layout.footnotes.map((t,i)=>h("p",{key:i,className:"st-form-footnote"},t)));
 }
 function InlineEditor({field:f,d,v,seed,apply,patch,onClose}) {
@@ -543,7 +546,8 @@ function Editor({initial,seed,remember,close,launchElement}) {
     }
     const addPassenger=button(seed.desktop?"동승인+":"+",()=>apply(s=>({...s,passengers:[...(s.passengers || []),""]})),{
                         className:seed.desktop?"st-quick-button st-add-passenger":"st-link",
-                        "aria-label":"동승인 추가",title:"동승인 추가"});
+                        disabled:(d.passengers||[]).length>=frontPassengerLimit,
+                        "aria-label":"동승인 추가",title:"동승인 최대 "+frontPassengerLimit+"명"});
     return h("div",{className:"st-shell"},receipts.dialog,clearing&&h("div",{className:"st-cache-status",role:"status"},"임시 메모리에서 증빙 캐시 삭제 중..."),h("header",{className:"st-header"},h("span",null,"여비이지"),h("h1",null,"여비정산서"),
             button("돌아가기",()=>close(),{disabled:busy})),
         h("div",{className:"st-columns"},h("section",{className:"st-preview"},
