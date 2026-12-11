@@ -79,11 +79,12 @@ export function numberedChecks(text){
     }
     return rows;
 }
+// Body below the evidence header, in HWP units. Use the same space when paginating and exporting.
+export const evidenceBodyHeight=65500;
 function evidencePages(notes) {
     const pages=[[]];
-    // form6.hwpx: 52,900 HWP units high, 250 padding on both ends,
-    // 10 pt headings at 130% line spacing. Reserve a line for font variation.
-    const capacity=Math.floor((52900-2*250)/(1000*1.3))-1;
+    // 250 units of padding on both ends and 10 pt headings at 130% line spacing.
+    const capacity=Math.floor((evidenceBodyHeight-2*250)/(1000*1.3))-1;
     let used=0;
     function next(){pages.push([]);used=0;}
     function append(note, cost){
@@ -95,7 +96,8 @@ function evidencePages(notes) {
         const title=note.title || "", body=note.text || "";
         const headingLines=title?wrapLines("☐ "+title,17).length:0;
         const content=[body,note.boldText].filter(Boolean).join("\n");
-        const bodyLines=content?wrapLines(content,17):[];
+        // Numbered checks use 8.5 pt condensed type, with a hanging indent.
+        const bodyLines=content?wrapLines(content,numberedChecks(body)?20:17):[];
 
         if(headingLines+bodyLines.length<=capacity){
             append({...note,title,text:body},headingLines+bodyLines.length);
@@ -114,16 +116,44 @@ function evidencePages(notes) {
     }
     return pages;
 }
+export const frontPassengerLimit=9;
+// Each signature row uses the same label cell. Fill a column top to bottom before opening the next.
+export function signatureLayout(applicant, passengers, continuation=false) {
+    const columns=continuation ? 1 : Math.max(1,Math.ceil(passengers.length/3));
+    const widths=[
+        [11200,5700,4000,8500,3900,11200],
+        [11200,5700,4000,6750,2800,6750,2800,4500],
+        [11200,5700,3600,5100,2300,5100,2300,5100,2300,1800]
+    ][columns-1];
+    const rows=[];
+    function row(label,caption) {
+        const cells=Array(widths.length).fill("");
+        cells[1]=label;cells[2]=caption;
+        rows.push(cells);
+        return cells;
+    }
+    if(!continuation){const cells=row("신 청 인","성 명");cells[3]=applicant;cells[4]="(인)";}
+    const height=continuation ? passengers.length : Math.min(3,passengers.length);
+    for(let r=0;r<height;r++){
+        const cells=row("동 승 인","");
+        for(let c=0;c<columns;c++){
+            const index=c*height+r;
+            if(index<passengers.length){cells[3+2*c]=passengers[index];cells[4+2*c]="(인)";}
+        }
+    }
+    return {widths,rows};
+}
 export function documentPages(d,v,seed,editPassengers=false) {
     const names=d.passengers || [];
     const passengers=editPassengers ? names : names.map(name=>name.trim()).filter(Boolean);
-    const pages=[{kind:"form",title:"정산서",fields:formFields(d,v,seed.desktop),name:d.name,passengers:passengers.slice(0,3)}];
+    const pages=[{kind:"form",title:"정산서",fields:formFields(d,v,seed.desktop),name:d.name,passengers:passengers.slice(0,frontPassengerLimit)}];
     for(const [i,notes] of evidencePages(officeNotes(d,v,seed)).entries()){
         pages.push({kind:"evidence",title:layout.backTitle+(i?" (계속)":""),right:notes});
     }
     for(let i=4;i<v.legs.length;i+=12)pages.push({kind:"routes",title:i===4?"운임 계속":"운임 계속 ("+(1+(i-4)/12)+")",
         rows:v.legs.slice(i,i+12),start:i+1});
-    for(let i=3;i<passengers.length;i+=20)pages.push({kind:"signatures",title:"동승인 서명 (계속)"+(i>3?" "+(1+(i-3)/20):""),start:i,passengers:passengers.slice(i,i+20)});
+    // Keep all names when reopening an older draft with more passengers than the form now accepts.
+    for(let i=frontPassengerLimit;i<passengers.length;i+=20)pages.push({kind:"signatures",title:"동승인 서명 (계속)"+(i>frontPassengerLimit?" "+(1+(i-frontPassengerLimit)/20):""),start:i,passengers:passengers.slice(i,i+20)});
     return pages;
 }
 export async function thumbnail({fields,name,passengers}) {
@@ -167,9 +197,15 @@ export async function thumbnail({fields,name,passengers}) {
         ctx.fillStyle="#fff";ctx.fillRect(120,782,485,67);
         ctx.fillStyle="#000";ctx.textAlign="center";ctx.textBaseline="middle";
         ctx.font='14px "휴먼명조","HCR Batang","바탕",serif';
-        [name,...passengers].forEach((person,i)=>{
-            [i?"동 승 인":"신 청 인",i?"":"성 명",person,"(인)"].forEach((t,j)=>
-                ctx.fillText(t,[263,324,409,495][j],790+i*16,[65,52,102,39][j]));
+        const {widths,rows}=signatureLayout(name,passengers);
+        const total=widths.reduce((sum,w)=>sum+w,0);
+        rows.forEach((cells,r)=>{
+            let x=64;
+            cells.forEach((value,c)=>{
+                const width=widths[c]/total*572;
+                if(value)ctx.fillText(value,x+width/2,790+r*16,width-2);
+                x+=width;
+            });
         });
     }
     return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error("미리보기 저장 실패")),"image/png"));
