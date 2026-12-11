@@ -1,6 +1,6 @@
 import {createDraft,details,withDate,updateLeg,finishPlace,addStop,insertWaypoint,removeStop,resetRoute,changeModes,validation,proofOptions,
     modes,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,chosenFareLookup,majority,passengerUnits,
-    setStayNights,setStayReceipt,setActualPaid,restoreTripDays,overlapDates} from "./model.js";
+    sponsorDefaults,setStayNights,setStayReceipt,setActualPaid,restoreTripDays,overlapDates} from "./model.js";
 import {documentPages,isFareAmount,fareCell,numberedChecks} from "./form.js";
 import {ReceiptArea,useReceipts,renderReceipts} from "./receipt-editor.js";
 import layout from "./form-layout.js";
@@ -411,6 +411,18 @@ function Editor({initial,seed,remember,close,launchElement}) {
     const [d,apply]=useState(initial),[pageNo,setPage]=useState(0),[editId,edit]=useState(""),
         [busy,setBusy]=useState(false),[error,setError]=useState("");
     const receipts=useReceipts();
+    const scrollBox=useRef(null), hint=useRef(null);
+    window.React.useLayoutEffect(()=>{
+        const box=scrollBox.current, label=hint.current;
+        if(!box||!label)return;
+        function update(){label.hidden=box.scrollHeight-box.clientHeight-box.scrollTop<=2;}
+        const observer=new ResizeObserver(update);
+        observer.observe(box);
+        for(const card of box.children)observer.observe(card);
+        box.addEventListener("scroll",update,{passive:true});
+        update();
+        return ()=>{observer.disconnect();box.removeEventListener("scroll",update);};
+    },[]);
     const [clearing,setClearing]=useState(false);
     const running=useRef(false);
     const [stayEditor,setStayEditor]=useState(null);
@@ -483,7 +495,7 @@ function Editor({initial,seed,remember,close,launchElement}) {
             launchElement.removeEventListener("cancel",cancel);
         };
     },[field?.id]);
-    async function output() {
+    async function output(printOnly=false) {
         if(running.current||receipts.editing)return;
         if(seed.desktop){
             const editor=launchElement.querySelector(".st-editor");
@@ -495,11 +507,19 @@ function Editor({initial,seed,remember,close,launchElement}) {
         if(problem){setError(problem);return;}
         running.current=true;setBusy(true);setError("");
         try {
-            const {exportDocument}=await import("./hwpx.js");
+            
             await seed.prepareFares(v.legs);
             const outputPages=documentPages(d,details(d,seed),seed);
             const withReceipts=seed.desktop && receipts.items.length>0;
             if(withReceipts)outputPages[1].evidencePng=await renderReceipts(receipts.items);
+            if(printOnly){
+                const {printPages}=await import("./print.js");
+                await printPages(outputPages,(page,index)=>page.kind==="form"
+                    ? h(FrontSheet,{...page,desktop:seed.desktop,cellEditor:()=>null,passengerCell:(_,name)=>name})
+                    : h(BackSheet,{page,cellEditor:()=>null,passengerCell:(_,name)=>name}));
+                return;
+            }
+            const {exportDocument}=await import("./hwpx.js");
             const blob=await exportDocument(outputPages);
             if(withReceipts){
                 setClearing(true);
@@ -511,17 +531,6 @@ function Editor({initial,seed,remember,close,launchElement}) {
                 setClearing(false);
             }
             const name=["여비정산서",d.start,d.name || v.destination].join("_").replace(/[<>:"/\\|?*\x00-\x1f]/g,"_")+".hwpx";
-            if(withReceipts && window.showSaveFilePicker && navigator.userActivation?.isActive){
-                let handle;
-                try{handle=await window.showSaveFilePicker({suggestedName:name});}
-                catch(err){if(err.name==="AbortError")return;if(err.name!=="SecurityError")throw err;}
-                if(handle){
-                    const writer=await handle.createWritable();
-                    try{await writer.write(blob);await writer.close();}
-                    catch(err){await writer.abort().catch(()=>{});throw err;}
-                    close("exported",d);return;
-                }
-            }
             const url=URL.createObjectURL(blob);
             const a=document.createElement("a");
             a.href=url;a.download=name;
@@ -529,7 +538,7 @@ function Editor({initial,seed,remember,close,launchElement}) {
             setTimeout(()=>URL.revokeObjectURL(url),60000);
             // A download link cannot report whether the user saved or cancelled.
             if(!withReceipts)close("exported",d);
-        }catch(e){setError("HWPX를 만들지 못했어요. "+e.message);}
+        }catch(e){setError((printOnly?"인쇄를 준비하지 못했어요. ":"HWPX를 만들지 못했어요. ")+e.message);}
         finally{running.current=false;setClearing(false);setBusy(false);}
     }
     const addPassenger=button(seed.desktop?"동승인+":"+",()=>apply(s=>({...s,passengers:[...(s.passengers || []),""]})),{
@@ -543,7 +552,7 @@ function Editor({initial,seed,remember,close,launchElement}) {
                 fields:page.fields,passengers:page.passengers,name:d.name,edit,changeOrg,desktop:seed.desktop,patch,cellEditor,passengerCell
             }):h(BackSheet,{page,edit,cellEditor,passengerCell,receipts:seed.desktop&&pageIndex===1?receipts:null,busy})),
             !seed.desktop&&editor),
-        h("section",{className:"st-editor"},stayEditor&&h(StayPopup,{stay:stayEditor,v,apply,close:()=>setStayEditor(null)}),h("h2",null,"정산서 작성"),h("div",{className:"st-editor-scroll"},
+        h("section",{className:"st-editor"},stayEditor&&h(StayPopup,{stay:stayEditor,v,apply,close:()=>setStayEditor(null)}),h("h2",null,"정산서 작성"),h("div",{className:"st-editor-scroll",ref:scrollBox},
             h(Field,{title:"신청인",action:seed.desktop&&addPassenger},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급/직위","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>h("label",{key:k},seed.desktop?h("span",null,label,h(RequiredTag)):label,input(d[k],t=>patch(k,t),label,{
                     placeholder,required:seed.desktop || undefined,list:k==="rank"?"st-rank-history":undefined,
                     onBlur:k==="rank"?e=>rememberRank(e.target.value):undefined})))),
@@ -567,24 +576,24 @@ function Editor({initial,seed,remember,close,launchElement}) {
                 return seed.desktop ? h(Check,{key:m,label:m,on:d.modes.includes(m),change:()=>chooseMode(m),title})
                     : button(m,()=>chooseMode(m),{key:m,"aria-pressed":d.modes.includes(m),title});
             })),h(Evidence,{d,v,apply,desktop:seed.desktop})),
+            h(Field,{title:"식사"},h("div",{className:"st-row"},h(Segments,{aria:"식사 제공",labels:["미제공","제공"],selected:d.mealProvided?1:0,choose:i=>apply(s=>({...s,mealProvided:!!i,meals:i?(s.meals||1):0}))}),
+                d.mealProvided&&h("label",null,h(Numeric,{value:d.meals,min:1,onChange:t=>patch("meals",t),label:"제공받은 식사 횟수"})," 식"))),
             seed.desktop?h(Field,{title:"숙박"},h(DesktopLodging,{v,open:openStay}),
                 v.hasHotel&&h("div",{className:"st-receipt-total"},
                     h(Check,{label:hotelSlip+"(영수증)",on:d.hotelProof,change:()=>patch("hotelProof",!d.hotelProof)}),
                     h("label",{className:"st-popup-money"},"영수증 총액을 입력",
-                        h(Numeric,{label:"숙박 영수증 총액을 입력",value:v.actualPaid,onChange:t=>apply(s=>setActualPaid(s,v,t))}),"원")))
+                        input(v.actualPaid,t=>apply(s=>setActualPaid(s,v,t.replace(/[^0-9]/g,""))),"숙박 영수증 총액을 입력",{type:"text",inputMode:"numeric"}),"원")))
                 :v.nights>0&&h(Field,{title:"숙박"},h(Lodging,{d,v,apply})),
-            h(Field,{title:"식사"},h("div",{className:"st-row"},h(Segments,{aria:"식사 제공",labels:["미제공","제공"],selected:d.mealProvided?1:0,choose:i=>apply(s=>({...s,mealProvided:!!i,meals:i?(s.meals||1):0}))}),
-                d.mealProvided&&h("label",null,h(Numeric,{value:d.meals,min:1,onChange:t=>patch("meals",t),label:"제공받은 식사 횟수"})," 식"))),
-            h("details",{className:"st-extra"},h("summary",null,"추가 사항"),
+            h(window.React.Fragment,null,
                 h(Field,{title:"주최기관"},h(seed.desktop?"div":window.React.Fragment,seed.desktop?{className:"st-sponsor-row"}:null,
                     h(Check,{label:seed.desktop?"여비지급":"여비 지원",on:d.sponsor,change:()=>apply(s=>({...s,sponsor:!s.sponsor,
-                        support:seed.desktop?(s.sponsor?[]:["일비","식비","숙박비"]):s.support}))}),
-                    d.sponsor&&h("div",{className:seed.desktop?"st-sponsor-items":"st-row",role:"group","aria-label":"주최기관 지급 항목"},
-                        (seed.desktop?["일비","식비","숙박비","교통비"]:["교통비","식비","숙박비"]).map(a=>
-                            h(Check,{key:a,label:seed.desktop && ["숙박비","교통비"].includes(a)?a.slice(0,-1):a,on:d.support.includes(a),
-                                change:()=>apply(s=>({...s,support:s.support.includes(a)?s.support.filter(x=>x!==a):[...s.support,a]}))}))))),
-                h(Field,{title:"전달사항"},h("textarea",{value:d.memo,"aria-label":"출장자 전달사항",onChange:e=>patch("memo",e.target.value)})))),
-            h("footer",null,error&&h("div",{role:"alert"},error),button(busy?"HWPX 작성 중…":"HWPX 출력",output,{className:"st-output",disabled:busy})))));
+                        support:s.sponsor?[]:[...sponsorDefaults]}))}),
+                    h("fieldset",{disabled:!d.sponsor,className:seed.desktop?"st-sponsor-items":"st-row",role:"group","aria-label":"주최기관 지급 항목"},
+                        ["일비","식비","숙박비","교통비"].map(a=>
+                            h(Check,{key:a,label:a,on:d.support.includes(a),
+                                change:()=>apply(s=>({...s,support:s.support.includes(a)?s.support.filter(x=>x!==a):[...s.support,a]}))})),d.sponsor&&h("span",{className:"st-sponsor-ending"},"를 지급함.")))),
+                h(Field,{title:"전달사항"},h("textarea",{value:d.memo,rows:1,placeholder:"행정실에 전달할 내용을 입력하세요.","aria-label":"출장자 전달사항",onChange:e=>patch("memo",e.target.value)})))),
+            h("footer",null,h("span",{ref:hint,className:"st-scroll-hint",hidden:true},"★ 식비·숙박비·주최기관·전달사항 ↓↓↓↓"),error&&h("div",{role:"alert"},error),button("HWPX로 저장",()=>output(),{className:"st-output",disabled:busy||receipts.editing}),button("인쇄",()=>output(true),{className:"st-output st-print",disabled:busy||receipts.editing})))));
 }
 let active=null,lastDraft=null;
 export function openSettlement(seed) {

@@ -574,3 +574,25 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
     .st-segment[aria-label="여비 지급등급"]::before { transition:none; }
 }
 
+
+.st-dialog.st-desktop-form .st-evidence-options:not(:empty){padding:5px 8px;gap:8px;margin:3px 0 0}
+.st-dialog.st-desktop-form .st-evidence-options>div>small{white-space:normal;font-size:10.66px;line-height:1.32;margin:2px 0 0}
+.st-dialog .st-editor fieldset[aria-label="주최기관 지급 항목"]{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:0 0 0 10px;margin:0 0 0 5px;border:0;border-left:1px solid #d7e1e3;min-width:0}
+.st-sponsor-row{flex-wrap:wrap}
+.st-dialog fieldset[aria-label="주최기관 지급 항목"]:disabled{opacity:.55}
+.st-dialog .st-sponsor-ending{font:inherit;font-size:inherit;margin-inline-start:0.35em}
+.st-dialog fieldset[aria-label="주최기관 지급 항목"]{font-size:13px}
+.st-dialog fieldset[aria-label="주최기관 지급 항목"] .st-check,.st-dialog fieldset[aria-label="주최기관 지급 항목"] .st-sponsor-ending{font:inherit}
+.st-desktop-form .st-receipt-total :is(.st-check,.st-popup-money,.st-popup-money input){font-size:12px;line-height:1.45;font-weight:400}
+.st-dialog textarea[aria-label="출장자 전달사항"]{min-height:32px;height:32px;resize:vertical}
+.st-scroll-hint{margin-right:auto;font-size:12px;color:#536b77;align-self:center}
+.st-dialog .st-editor footer{display:flex;justify-content:flex-end;gap:8px}
+.st-dialog .st-editor footer .st-print{background:white;border-color:#aebfc8;color:#1d4262}
+@media print{.st-scroll-hint{display:none}}
+.st-desktop-form .st-label > .st-add-passenger.st-quick-button {
+    width: max-content;
+    min-width: 0;
+    padding-inline: 7px;
+    height: 21px;
+    align-self: flex-start;
+}

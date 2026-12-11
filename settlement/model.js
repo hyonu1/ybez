@@ -9,6 +9,7 @@ export const proofOptions = {
     "선박": ["선박 승선권", "선박 결제영수증"],
     "항공": ["항공 탑승권", "항공 결제영수증"]
 };
+export const sponsorDefaults=["일비","식비"];
 export const hotelSlip = "숙박비 매출전표";
 export const money = value => Number(value).toLocaleString("ko-KR") + "원";
 export function isoDate(date) {
@@ -89,7 +90,7 @@ export function createDraft(seed) {
             travelNights:stay?.travelNights || 0,travelPaid:String(stay?.travelPaid || ""),actualPaid:null}),
         friends: seed.friends || 0, advance: "", overReason: "", extraClaim: "",
         mealAdvance: "", mealSpent: "", mealReason: "",
-        sponsor: !!seed.sponsor, support: seed.sponsor ? ["교통비"] : [], memo: ""
+        sponsor: !!seed.sponsor, support: seed.sponsor ? [...sponsorDefaults] : [], memo: ""
     };
 }
 export function withDate(d, field, value) {
@@ -370,7 +371,7 @@ export function receiptHint(name,d,v,desktop=false) {
             .filter(city => city && city!==v.legs[0]?.from && city!==v.destination);
         const path = via.length ? via.join("·")+" 경유" : "";
         if (name === "주유영수증") {
-            return day+"에 "+place+"(또는 "+(via.length ? via.join("·")+" 등 " : "")+"이동 경로 상)\n에서 주유한 영수증";
+            return day+"에 "+place+"(또는 "+(via.length ? via.join("·")+" 등 " : "")+"이동 경로 상)에서 주유한 영수증";
         }
         if (name === "하이패스 이용내역") {
             return day+" "+place+"까지 도착했음을 소명하는 하이패스 영수증"+(path ? " ("+path+")" : "");
@@ -406,7 +407,7 @@ export function officeNotes(d,v,seed) {
         return routes.length ? routes.join("\n")+"\n" : "";
     }
     const providedMeals=d.mealProvided && Number(d.meals)>0;
-    if (seed.desktop || providedMeals) add(providedMeals?"식사 제공 "+d.meals+"식":"식비 감액 확인","① "+reference+"에서 식사 제공 여부를 확인하세요.\n② 품의접수목록에서 해당 출장의 지출품의를 확인하세요.\n(Tip. 교직원 식비로 품의가 되어있는지 찾으세요.)\n③ "+trip+" 실제 결제된 식대를 확인하세요. (Tip. 주로 협의회비 등 업무추진비로 식사가 제공되는 경우가 많음)");
+    if (seed.desktop || providedMeals) add(providedMeals?"식사 제공 "+d.meals+"식":"식비 감액 확인","① "+reference+"에서 식사 제공 여부를 확인하세요.\n② 품의접수목록에서 해당 출장의 지출품의를 확인하세요. (Tip. 교직원 식비로 품의가 되어있는지 찾으세요.)\n③ "+trip+" 실제 결제된 식대를 확인하세요. (Tip. 주로 협의회비 등 업무추진비로 식사가 제공되는 경우가 많음)");
     if (d.sameDay) {
         const days=seed.desktop?selectedDates(overlapDates(d)):"";
         add("관내·관외출장 중복",(days?days+" ":"")+"일비와 교통비는 지급하고, 식비는 출장시간에 따라 감액하세요. (식비의 절반 이상 감액을 권장합니다.)");
