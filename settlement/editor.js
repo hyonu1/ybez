@@ -23,8 +23,8 @@ function TripPlace({value="",city,change,label,placeholder}) {
 function RequiredTag() {
     return h("sup",{className:"st-required-tag"},"필수");
 }
-function Field({title,required=false,desktop=false,children,hint}) {
-    return h("div",{className:"st-field"},h("div",{className:"st-label"},title,required&&(desktop?h(RequiredTag):h("span",{"aria-hidden":true}," *")),hint&&h("small",null,hint)),h("div",{className:"st-control"},children));
+function Field({title,action,required=false,desktop=false,children,hint}) {
+    return h("div",{className:"st-field"},h("div",{className:"st-label"},title,required&&(desktop?h(RequiredTag):h("span",{"aria-hidden":true}," *")),hint&&h("small",null,hint),action),h("div",{className:"st-control"},children));
 }
 function Check({label,on,change,title,describedBy}) {
     return h("label",{className:"st-check",title},h("input",{type:"checkbox",checked:on,onChange:change,"aria-describedby":describedBy}),label);
@@ -416,6 +416,15 @@ function Editor({initial,seed,remember,close,launchElement}) {
     const [stayEditor,setStayEditor]=useState(null);
     const openStay=(option,trigger)=>setStayEditor({option,trigger});
     const v=details(d,seed),pages=documentPages(d,v,seed,seed.desktop),pageIndex=Math.min(pageNo,pages.length-1),page=pages[pageIndex];
+    const localStay=v.paidNights>0, travelStay=v.travelNights>0;
+    const previousStay=useRef({localStay,travelStay});
+    window.React.useLayoutEffect(()=>{
+        const previous=previousStay.current;
+        previousStay.current={localStay,travelStay};
+        if(seed.desktop && ((localStay&&!previous.localStay)||(travelStay&&!previous.travelStay))){
+            apply(current=>current.hotelProof?current:{...current,hotelProof:true});
+        }
+    },[seed.desktop,localStay,travelStay]);
     function chooseMode(mode) {
         apply(current=>{
             const next=changeModes(current,mode,seed.desktop);
@@ -523,8 +532,11 @@ function Editor({initial,seed,remember,close,launchElement}) {
         }catch(e){setError("HWPX를 만들지 못했어요. "+e.message);}
         finally{running.current=false;setClearing(false);setBusy(false);}
     }
+    const addPassenger=button(seed.desktop?"동승인+":"+",()=>apply(s=>({...s,passengers:[...(s.passengers || []),""]})),{
+                        className:seed.desktop?"st-quick-button st-add-passenger":"st-link",
+                        "aria-label":"동승인 추가",title:"동승인 추가"});
     return h("div",{className:"st-shell"},receipts.dialog,clearing&&h("div",{className:"st-cache-status",role:"status"},"임시 메모리에서 증빙 캐시 삭제 중..."),h("header",{className:"st-header"},h("span",null,"여비이지"),h("h1",null,"여비정산서"),
-            button("여비이지로",()=>close(),{disabled:busy})),
+            button("돌아가기",()=>close(),{disabled:busy})),
         h("div",{className:"st-columns"},h("section",{className:"st-preview"},
             h("nav",{"aria-label":"출력 미리보기"},pages.map((p,i)=>button(p.title,()=>{setPage(i);edit("");},{key:i,"aria-pressed":pageIndex===i}))),
             h("div",{className:"st-page-scroll"},page.kind==="form"?h(FrontSheet,{
@@ -532,16 +544,14 @@ function Editor({initial,seed,remember,close,launchElement}) {
             }):h(BackSheet,{page,edit,cellEditor,passengerCell,receipts:seed.desktop&&pageIndex===1?receipts:null,busy})),
             !seed.desktop&&editor),
         h("section",{className:"st-editor"},stayEditor&&h(StayPopup,{stay:stayEditor,v,apply,close:()=>setStayEditor(null)}),h("h2",null,"정산서 작성"),h("div",{className:"st-editor-scroll"},
-            h(Field,{title:"신청인"},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급/직위","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>h("label",{key:k},seed.desktop?h("span",null,label,h(RequiredTag)):label,input(d[k],t=>patch(k,t),label,{
+            h(Field,{title:"신청인",action:seed.desktop&&addPassenger},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급/직위","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>h("label",{key:k},seed.desktop?h("span",null,label,h(RequiredTag)):label,input(d[k],t=>patch(k,t),label,{
                     placeholder,required:seed.desktop || undefined,list:k==="rank"?"st-rank-history":undefined,
                     onBlur:k==="rank"?e=>rememberRank(e.target.value):undefined})))),
                 h("datalist",{id:"st-rank-history"},seed.profile.ranks.map(rank=>h("option",{key:rank,value:rank}))),
                 h("div",{className:"st-passengers"},(d.passengers || []).map((person,i)=>h("label",{key:i},"동승인",
                     input(person,val=>changePassenger(i,val),"동승인 "+(i+1)+" 성명",{placeholder:"성명"}),"(인)",
                     button("−",()=>apply(s=>({...s,passengers:s.passengers.filter((_,j)=>j!==i)})),{className:"st-link","aria-label":"동승인 "+(i+1)+" 삭제"}))),
-                    button(seed.desktop?"동승인+":"+",()=>apply(s=>({...s,passengers:[...(s.passengers || []),""]})),{
-                        className:seed.desktop?"st-quick-button st-add-passenger":"st-link",
-                        "aria-label":"동승인 추가",title:"동승인 추가"})))),
+                    !seed.desktop&&addPassenger))),
             h(Field,{title:"출장목적"},input(d.purpose,t=>patch("purpose",t),"출장목적",{placeholder:seed.desktop?"제○회 전남광주통합특별시 ☆☆☆ 참석":undefined})),
             seed.desktop&&h(Field,{title:"출장(부임)지"},h(TripPlace,{value:d.tripPlace,city:v.visitCities,
                 change:t=>patch("tripPlace",t),label:"출장(부임)지",placeholder:"전남광주통합특별시교육청"})),
@@ -560,8 +570,8 @@ function Editor({initial,seed,remember,close,launchElement}) {
             seed.desktop?h(Field,{title:"숙박"},h(DesktopLodging,{v,open:openStay}),
                 v.hasHotel&&h("div",{className:"st-receipt-total"},
                     h(Check,{label:hotelSlip+"(영수증)",on:d.hotelProof,change:()=>patch("hotelProof",!d.hotelProof)}),
-                    h("label",{className:"st-popup-money"},"영수증 총액",
-                        h(Numeric,{label:"숙박 영수증 총액",value:v.actualPaid,onChange:t=>apply(s=>setActualPaid(s,v,t))}),"원")))
+                    h("label",{className:"st-popup-money"},"영수증 총액을 입력",
+                        h(Numeric,{label:"숙박 영수증 총액을 입력",value:v.actualPaid,onChange:t=>apply(s=>setActualPaid(s,v,t))}),"원")))
                 :v.nights>0&&h(Field,{title:"숙박"},h(Lodging,{d,v,apply})),
             h(Field,{title:"식사"},h("div",{className:"st-row"},h(Segments,{aria:"식사 제공",labels:["미제공","제공"],selected:d.mealProvided?1:0,choose:i=>apply(s=>({...s,mealProvided:!!i,meals:i?(s.meals||1):0}))}),
                 d.mealProvided&&h("label",null,h(Numeric,{value:d.meals,min:1,onChange:t=>patch("meals",t),label:"제공받은 식사 횟수"})," 식"))),
@@ -624,10 +634,16 @@ export function openSettlement(seed) {
         }
         if(seed.desktop && initial.tripDays!==previous.tripDays)draft=restoreTripDays(draft,initial.tripDays);
         if(seed.desktop && (initial.hotelPaid!==previous.hotelPaid || initial.travelPaid!==previous.travelPaid)) {
-            draft={...draft,actualPaid:null,hotelProof:initial.hotelProof};
+            draft={...draft,actualPaid:null};
         }
         for (const key of ["hotelProvided","providedNights","hotelPaid","hotelProof","friends","sponsor","support","localNights","travelNights","travelPaid"]) {
             if (JSON.stringify(previous[key])!==JSON.stringify(initial[key])) draft[key]=initial[key];
+        }
+    }
+    if(seed.desktop && draft!==initial){
+        const before=details(lastDraft.value,seed), after=details(draft,seed);
+        if((after.paidNights>0 && !before.paidNights)||(after.travelNights>0 && !before.travelNights)){
+            draft={...draft,hotelProof:true};
         }
     }
     if(seed.desktop && Object.keys(draft.proofLegs || {}).length)draft={...draft,proofLegs:{}};

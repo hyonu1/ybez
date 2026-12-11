@@ -51,7 +51,7 @@ async function loadSource(file){
     }};
 }
 
-function CropDialog({file,position,total,next}){
+function CropDialog({file,position,total,next,cancel}){
     const dialog=useRef(null),preview=useRef(null),anchor=useRef(null),lock=useRef(false),alive=useRef(true);
     const [source,setSource]=useState(null),[page,setPage]=useState(1),[ready,setReady]=useState(false);
     const [rect,setRect]=useState(full),[error,setError]=useState(""),[saving,setSaving]=useState(false);
@@ -97,9 +97,8 @@ function CropDialog({file,position,total,next}){
         }catch{if(alive.current)setError("그림을 자르지 못했습니다.");}
         finally{clear(cut);lock.current=false;if(alive.current)setSaving(false);}
     }
-    return h("dialog",{ref:dialog,className:"st-crop-dialog","aria-label":"증빙 자르기",onCancel:e=>{e.preventDefault();if(!lock.current)next();}},
-        h("header",null,h("strong",null,file.name),h("span",null,position+" / "+total),
-            h("span",{title:"증빙 자르기","aria-label":"증빙 자르기"},"✂")),
+    return h("dialog",{ref:dialog,className:"st-crop-dialog","aria-label":"증빙 자르기",onCancel:e=>{e.preventDefault();if(!lock.current)cancel();}},
+        h("header",null,h("strong",null,file.name),h("span",null,position+" / "+total)),
         h("main",null,error?h("p",{role:"alert"},error):null,
             !ready&&!error&&h("p",{role:"status"},"미리보기 준비 중…"),
             h("div",{className:"st-crop-frame",style:{visibility:ready?"visible":"hidden"},
@@ -110,8 +109,9 @@ function CropDialog({file,position,total,next}){
                 ready&&h("i",{style:{left:rect.x*100+"%",top:rect.y*100+"%",width:rect.w*100+"%",height:rect.h*100+"%"}}))),
         h("footer",null,source?.pages>1&&h("label",null,"PDF 쪽 ",h("select",{value:page,disabled:saving,onChange:e=>{setReady(false);setError("");setPage(Number(e.target.value));}},
             Array.from({length:source.pages},(_,i)=>h("option",{key:i,value:i+1},(i+1)+" / "+source.pages)))),
-            btn("전체 선택",()=>setRect(full),{disabled:!ready||saving}),btn("건너뛰기",()=>next(),{disabled:saving}),
-            btn("적용",apply,{className:"st-receipt-primary",disabled:!ready||saving||!rect.w||!rect.h})));
+            h("span",{className:"st-crop-help"},"증빙에 넣을 부분만 드래그하세요."),
+            btn("전체선택",()=>setRect(full),{disabled:!ready||saving}),btn("모두 취소",cancel,{disabled:saving}),
+            btn("확인",apply,{className:"st-receipt-primary",disabled:!ready||saving||!rect.w||!rect.h})));
 }
 
 // Keep only cropped blobs in the live editor. Browser storage is never used for receipts.
@@ -119,7 +119,7 @@ export function useReceipts(){
     const [items,setItems]=useState([]),[batch,setBatch]=useState(null),urls=useRef(new Set());
     useEffect(()=>()=>{for(const url of urls.current)URL.revokeObjectURL(url);urls.current.clear();},[]);
     function open(files){
-        const list=Array.from(files);if(list.length&&!batch)setBatch({files:list,index:0,total:list.length});
+        const list=Array.from(files);if(list.length&&!batch)setBatch({files:list,index:0,total:list.length,original:items});
     }
     function next(crop){
         if(crop){
@@ -128,9 +128,17 @@ export function useReceipts(){
         }
         setBatch(b=>b&&b.files.length>1?{...b,files:b.files.slice(1),index:b.index+1}:null);
     }
+    function cancel(){
+        for(const item of items.slice(batch.original.length)){
+            URL.revokeObjectURL(item.url);
+            urls.current.delete(item.url);
+        }
+        setItems(batch.original);
+        setBatch(null);
+    }
     function place(url,value){setItems(prev=>prev.map(item=>item.url===url?{...item,place:value}:item));}
     return {items,open,place,editing:!!batch,dialog:batch&&h(CropDialog,{key:batch.index,file:batch.files[0],
-        position:batch.index+1,total:batch.total,next})};
+        position:batch.index+1,total:batch.total,next,cancel})};
 }
 
 function ReceiptBoard({receipts,busy}){
@@ -209,7 +217,7 @@ export function ReceiptArea({receipts,busy,title}){
     return h("section",{className:"st-receipt-cell",onPaste:paste},
         h("div",{className:"st-receipt-heading"},
             h("h4",null,title),
-            btn("열기",()=>picker.current.click(),{disabled:unavailable,className:"st-quick-button st-receipt-open",title:"그림 또는 PDF 열기"}),
+            btn("증빙 파일 열기",()=>picker.current.click(),{disabled:unavailable,className:"st-quick-button st-receipt-open",title:"그림 또는 PDF 열기"}),
             h("input",{type:"file",ref:picker,multiple:true,hidden:true,accept:"image/*,application/pdf,.pdf",
                 onChange:e=>{if(e.target.files.length)add(e.target.files);e.target.value="";}})),
         h("div",{ref:area,tabIndex:0,role:"group","aria-label":"증빙 붙여넣기 또는 파일 놓기",
@@ -227,7 +235,7 @@ export function ReceiptArea({receipts,busy,title}){
                         h("p",null,"여비 정산 등 회계서류에는 원본 증빙을 첨부하는 것이 원칙입니다.\n원본 매출전표(영수증), 표 등이 있으시면 이 기능을 활용하지 마십시오."),
                         h("p",null,"하이패스 이용내역처럼 출력해 제출하는 자료를 첨부하거나,\n인터넷에서 출력하는 매출전표(영수증) 등에 활용하실 것을\n강력히 권해드립니다."),
                         h("p",null,"제출한 증빙으로 여비가 지급된 후\n사후 입증할 책임은 출장자 본인에게 있습니다.")),
-                    h("small",{className:"st-receipt-print-hint"},"[열기] 버튼과 이 안내 영역은 출력되지 않습니다."))));
+                    h("small",{className:"st-receipt-print-hint"},"[증빙 파일 열기] 버튼과 이 안내 영역은 출력되지 않습니다."))));
 }
 export async function renderReceipts(items){
     const canvas=makeCanvas(boardWidth,boardHeight),ctx=canvas.getContext("2d");

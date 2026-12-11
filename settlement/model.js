@@ -84,7 +84,7 @@ export function createDraft(seed) {
         sameDay: false, intraDate: "", meals: Math.max(0, seed.meals || 0),
         mealProvided: (seed.meals || 0) > 0, hotelProvided: stay?false:!!seed.hotelProvided,
         providedNights: seed.hotelProvided && !stay ? 0 : Math.max(0,Number(seed.groupNights)||0),
-        hotelPaid: stay ? String(stay.localPaid || "") : seed.hotelPaid ? String(seed.hotelPaid) : "", hotelProof: !!seed.hotelPaid,
+        hotelPaid: stay ? String(stay.localPaid || "") : seed.hotelPaid ? String(seed.hotelPaid) : "", hotelProof: !!seed.desktop || !!seed.hotelPaid,
         ...(seed.desktop && {firstStartDate:start,tripDays:days,intraDates:[],localNights:(!stay || automaticLocal)?null:stay.localNights,
             travelNights:stay?.travelNights || 0,travelPaid:String(stay?.travelPaid || ""),actualPaid:null}),
         friends: seed.friends || 0, advance: "", overReason: "", extraClaim: "",
@@ -246,15 +246,12 @@ export function setStayNights(d,kind,value,max) {
     return {...d,[{local:"localNights",travel:"travelNights",friends:"friends"}[kind]]:count};
 }
 export function setStayReceipt(d,key,value) {
-    const next={...d,[key]:value,actualPaid:null};
-    const present=hasAmount(next.hotelPaid)||hasAmount(next.travelPaid);
-    const wasPresent=hasAmount(d.hotelPaid)||hasAmount(d.travelPaid)||hasAmount(d.actualPaid);
-    return {...next,hotelProof:present && (!wasPresent || d.hotelProof)};
+    return {...d,[key]:value,actualPaid:null};
 }
 export function setActualPaid(d,stay,value) {
     if(stay.paidNights>0 && !stay.travelNights && !hasAmount(d.travelPaid))return setStayReceipt(d,"hotelPaid",value);
     if(stay.travelNights>0 && !stay.paidNights && !hasAmount(d.hotelPaid))return setStayReceipt(d,"travelPaid",value);
-    return {...d,actualPaid:value,hotelProof:hasAmount(value) && (!hasAmount(stay.actualPaid) || d.hotelProof)};
+    return {...d,actualPaid:value};
 }
 export function restoreTripDays(d,days) {
     return d.start?{...d,tripDays:days,end:endAfterDays(d.start,days),dateTouched:days>1}:d;

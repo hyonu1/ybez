@@ -514,3 +514,63 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-size-handle.nw,.st-size-handle.se{cursor:nwse-resize}.st-size-handle.ne,.st-size-handle.sw{cursor:nesw-resize}
 .st-dialog .st-turn-receipt{position:absolute;right:10px;top:9px;z-index:1;display:grid;place-items:center;width:24px;height:24px;margin:0;padding:0;border:1px solid #7d9caf;border-radius:50%;background:#fff;color:#183e59;font:700 18px/1 system-ui;cursor:pointer}
 @media print{.st-receipt-board,.st-receipt-piece.is-selected{outline:none}.st-size-handle,.st-turn-receipt{display:none!important}}
+/* 정산서 작성과 증빙 편집 화면 */
+@media screen {
+    .st-dialog[open] { border-radius:14px; box-shadow:0 15px 55px #13304730; }
+    .st-header { min-height:53px; background:#fdfefe; color:#173f58; border-top:4px solid #244c61; border-bottom:1px solid #bfced3; }
+    .st-header h1 { border-color:#b8c8ce; font-size:16px; }
+    .st-header > span { font-size:22px; letter-spacing:-1px; }
+    .st-header > button,.st-dialog .st-output {
+        background:#1d4262; color:white; border:1px solid #183d5e; border-radius:8px;
+        font-weight:700; box-shadow:inset 0 1px 0 #ffffff65,0 2px 3px #16395528;
+    }
+    .st-header > button:active,.st-output:active { transform:translateY(1px); }
+    .st-preview nav { align-items:flex-end; gap:0; padding:8px 22px 0; min-height:44px; overflow-y:hidden; background:#e6e9e3; }
+    .st-preview nav button {
+        position:relative; height:32px; margin:0 -4px -1px 0; padding:5px 18px;
+        border:1px solid #adbfcd; border-radius:9px 11px 0 0; background:#dce3e0; color:#466076;
+    }
+    .st-preview nav button[aria-pressed=true] { height:37px; z-index:1; border-color:#afc2cf; border-bottom-color:white; background:white; color:#143953; box-shadow:inset 0 3px #527a76; }
+    .st-preview nav button:focus-visible { z-index:2; outline-offset:-3px; }
+    .st-page-scroll { background:#f4f4ef; }
+    .st-editor-scroll { background:#edf2f3; padding:9px 14px; }
+    .st-editor-scroll > .st-field { margin:5px 0; padding:10px 12px; border:1px solid #d7e1e3; border-radius:9px; background:white; }
+    .st-editor footer,.st-crop-dialog footer { background:#f4f7f5; }
+    .st-segment[aria-label="여비 지급등급"] {
+        display:inline-grid; grid-template-columns:1fr 1fr; position:relative; isolation:isolate;
+        gap:0; border:1px solid #b2c3cd; border-radius:22px; padding:3px; background:#e9eff3; box-shadow:inset 0 1px 3px #203c5520;
+    }
+    .st-segment[aria-label="여비 지급등급"]::before {
+        content:""; position:absolute; inset:3px auto 3px 3px; width:calc(50% - 3px); border-radius:20px;
+        background:#345e66; box-shadow:inset 0 1px 1px #ffffff47,0 1px 3px #19385130; transition:transform .2s;
+    }
+    .st-segment[aria-label="여비 지급등급"]:has(button:nth-child(2)[aria-pressed=true])::before { transform:translateX(100%); }
+    .st-dialog .st-segment[aria-label="여비 지급등급"] button {
+        position:relative; margin:0; padding:4px 14px; min-height:25px; border:0; border-radius:18px;
+        background:transparent; box-shadow:none; color:#506675; font-weight:700;
+    }
+    .st-dialog .st-segment[aria-label="여비 지급등급"] button[aria-pressed=true] { color:white; }
+    .st-receipt-heading { gap:10px; }
+    .st-receipt-area { display:flex; flex-direction:column; border-radius:6px; background:#fbfcfa; }
+    .st-receipt-area.is-over { background:#e6f3fa; }
+    .st-receipt-tools { flex:1; display:flex; flex-direction:column; text-align:left; padding:16px; color:#455866; font-family:var(--st-document-font); }
+    .st-receipt-notice { max-width:none; margin:16px 0 12px; padding:0; }
+    .st-receipt-tools .st-receipt-print-hint { margin:auto 0 0; padding-top:10px; text-align:right; }
+    .st-crop-dialog { border-color:#a4b7c3; border-radius:12px; font-family:var(--st-document-font); }
+    .st-crop-dialog header { background:#e9f0ed; color:#254b52; }
+    .st-crop-dialog header span:last-child { font-size:14px; }
+    .st-crop-dialog footer { gap:7px; }
+    .st-crop-help { margin-right:auto; font-size:13px; color:#496371; }
+    .st-crop-dialog footer button { padding:7px 12px; border-radius:7px; background:#f6fafc; font:700 13px var(--st-document-font); }
+    .st-dialog .st-quick-button,.st-crop-dialog footer button { box-shadow:inset 0 1px 0 #ffffff85,0 2px 3px #16395522; }
+    .st-crop-dialog footer .st-receipt-primary { background:#1c4363; }
+    .st-desktop-form .st-field:has(.st-applicant) > .st-label { width:max-content; display:flex; flex-direction:column; gap:2px; }
+    .st-desktop-form .st-label > .st-add-passenger.st-quick-button {
+        width:0; min-width:100%; height:18px; padding:0; white-space:nowrap; font-size:10px; line-height:1; border-radius:5px;
+    }
+    .st-desktop-form .st-passengers:empty { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+    .st-segment[aria-label="여비 지급등급"]::before { transition:none; }
+}
+
