@@ -224,7 +224,7 @@ function template(){
     })().catch(e=>{templatePromise=null;throw e;});
     return templatePromise;
 }
-export async function exportDocument(pages){
+export async function prepareDocument(pages){
     const bytes=await template();
     const zip=await window.JSZip.loadAsync(bytes,{checkCRC32:true});
     const header=xml(await zip.file("Contents/header.xml").async("string"));
@@ -237,6 +237,10 @@ export async function exportDocument(pages){
         checkBody:addCheckStyle(header,children(check,"run")[1].getAttribute("charPrIDRef")),
         heading:first(check,"run").getAttribute("charPrIDRef")};
     fillFront(front,pages[0].fields,styles);fillSignatures(front,pages[0],styles);fillBackPages(body.documentElement,front,back,pages.slice(1),styles);
+    return {zip,header,body,back};
+}
+export async function exportDocument(pages){
+    const {zip,header,body,back}=await prepareDocument(pages);
     const thumb=await thumbnail(pages[0]);
     const paragraphs=Array.from(body.getElementsByTagNameNS(HP,"p")).filter(p=>!p.getElementsByTagNameNS(HP,"tbl").length);
     const bodyText=paragraphs.map(p=>Array.from(p.getElementsByTagNameNS(HP,"t")).map(t=>
