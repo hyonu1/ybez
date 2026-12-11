@@ -1,71 +1,162 @@
-// Use a local frame so neither the application controls nor its scrolling layout are printed.
-export async function printPages(pages,renderPage){
+import {prepareDocument} from "./hwpx.js?printLayout=2";
+import layout from "./form-layout.js";
+import {evidenceWidth,evidenceHeight} from "./evidence-image.js";
+
+const hpChildren=(node,name)=>Array.from(node.children).filter(child=>child.localName===name);
+const child=(node,name)=>hpChildren(node,name)[0];
+const number=(node,attr)=>Number(node?.getAttribute(attr) || 0);
+const pt=units=>units/100+"pt";
+
+function styleMap(header,name){
+    return new Map(Array.from(header.getElementsByTagNameNS("*",name),n=>[n.getAttribute("id"),n]));
+}
+
+// The XML below is the filled document used by HWPX save, including its merged cells,
+// blank paragraphs, section breaks and passenger tables.
+function printSheets(doc,prepared,evidenceUrl){
+    const chars=styleMap(prepared.header,"charPr");
+    const paras=styleMap(prepared.header,"paraPr");
+    const borders=styleMap(prepared.header,"borderFill");
+    const sheets=[];
+    function table(source){
+        const el=doc.createElement("table"), rows=hpChildren(source,"tr");
+        const size=child(source,"sz"), width=number(size,"width");
+        el.style.width=pt(width);
+        const columns=doc.createElement("colgroup");
+        const widths=number(source,"colCnt")===layout.columns.length && number(source,"rowCnt")===11
+            ? layout.columns : hpChildren(rows[0],"tc").map(cell=>number(child(cell,"cellSz"),"width"));
+        for(const w of widths){
+            const col=doc.createElement("col");col.style.width=(100*w/width)+"%";columns.append(col);
+        }
+        el.append(columns);
+        const tbody=el.createTBody();
+        for(const [rowIndex,row] of rows.entries()){
+            const tr=tbody.insertRow(), cells=hpChildren(row,"tc");
+            const single=cells.find(cell=>number(child(cell,"cellSpan"),"rowSpan")===1);
+            if(single)tr.style.height=pt(number(child(single,"cellSz"),"height"));
+            for(const [columnIndex,cell] of cells.entries()){
+                const td=tr.insertCell(), span=child(cell,"cellSpan"), list=child(cell,"subList");
+                td.rowSpan=number(span,"rowSpan");td.colSpan=number(span,"colSpan");
+                td.style.verticalAlign=({CENTER:"middle",TOP:"top",BOTTOM:"bottom"})[list.getAttribute("vertAlign")]||"middle";
+                const margin=number(cell,"hasMargin")?child(cell,"cellMargin"):child(source,"inMargin");
+                const style=borders.get(cell.getAttribute("borderFillIDRef"));
+                for(const side of ["top","right","bottom","left"]){
+                    td.style.setProperty("padding-"+side,pt(number(margin,side)));
+                    const border=child(style,side+"Border");
+                    const type=border.getAttribute("type");
+                    td.style.setProperty("border-"+side,type==="NONE"?"none":
+                        parseFloat(border.getAttribute("width"))+"mm "+(type==="DASH"?"dashed":"solid")+" "+border.getAttribute("color"));
+                }
+                for(const p of hpChildren(list,"p"))td.append(paragraph(p,list.getAttribute("lineWrap")==="SQUEEZE"));
+                if(evidenceUrl && source===prepared.back && rowIndex===1 && columnIndex===0){
+                    const img=doc.createElement("img");img.src=evidenceUrl;img.alt="출장 증빙";
+                    img.style.width=pt(evidenceWidth);img.style.height=pt(evidenceHeight);
+                    td.replaceChildren(img);
+                }
+            }
+        }
+        return el;
+    }
+    function paragraph(p,squeeze=false){
+        const runs=hpChildren(p,"run");
+        const nested=runs.flatMap(r=>hpChildren(r,"tbl"))[0];
+        if(nested)return table(nested);
+        const block=doc.createElement("div"), line=doc.createElement("div");
+        block.className="paragraph";block.append(line);
+        const para=paras.get(p.getAttribute("paraPrIDRef"));
+        const align=child(para,"align").getAttribute("horizontal");
+        block.style.textAlign=({CENTER:"center",RIGHT:"right",LEFT:"left",JUSTIFY:"justify"})[align] || "left";
+        const firstDesc=name=>para.getElementsByTagNameNS("*",name)[0];
+        const indent=number(firstDesc("intent"),"value")/2;
+        if(align!=="CENTER"){
+            block.style.marginLeft=pt(number(firstDesc("left"),"value")/2+Math.max(0,-indent));
+            block.style.marginRight=pt(number(firstDesc("right"),"value")/2);
+            line.style.textIndent=pt(indent);
+        }
+        block.style.lineHeight=String(number(firstDesc("lineSpacing"),"value")/100 || 1);
+        let ratio=1;
+        for(const [i,run] of runs.entries()){
+            const cs=chars.get(run.getAttribute("charPrIDRef"));
+            const span=doc.createElement("span");
+            span.style.fontSize=pt(number(cs,"height"));
+            span.style.color=cs.getAttribute("textColor");
+            if(child(cs,"bold"))span.style.fontWeight="bold";
+            span.style.letterSpacing=(number(child(cs,"spacing"),"hangul")/100)+"em";
+            if(i===0){
+                block.style.fontSize=span.style.fontSize;
+                ratio=number(child(cs,"ratio"),"hangul")/100 || 1;
+            }
+            for(const t of hpChildren(run,"t"))for(const part of t.childNodes){
+                if(part.nodeType===3)span.append(part.textContent);
+                else if(part.localName==="lineBreak")span.append(doc.createElement("br"));
+                else if(part.localName==="tab")span.append("\t");
+            }
+            line.append(span);
+        }
+        if(!line.textContent && !line.querySelector("br"))line.append("\u00a0");
+        line.style.width=(100/ratio)+"%";line.style.transform="scaleX("+ratio+")";
+        if(squeeze || p.getAttribute("paraPrIDRef")==="22")line.className="fit-line";
+        return block;
+    }
+    for(const p of hpChildren(prepared.body.documentElement,"p")){
+        if(!sheets.length || number(p,"pageBreak")){
+            const section=doc.createElement("section"),paper=doc.createElement("article");
+            section.append(paper);sheets.push(section);doc.body.append(section);
+        }
+        sheets.at(-1).firstElementChild.append(paragraph(p));
+    }
+    return sheets;
+}
+
+export async function printPages(pages){
+    const prepared=await prepareDocument(pages);
     const frame=document.createElement("iframe");
     frame.title="정산서 인쇄";
     frame.style.cssText="position:fixed;left:-3000px;top:0;width:210mm;height:297mm;border:0;pointer-events:none";
     document.body.append(frame);
-    const doc=frame.contentDocument, win=frame.contentWindow;
-    let imageUrl,root;
+    const doc=frame.contentDocument,win=frame.contentWindow;
+    let imageUrl;
     function remove(){
-        if(!frame.isConnected)return;
-        root?.unmount();
         if(imageUrl)URL.revokeObjectURL(imageUrl);
         frame.remove();
     }
     try{
         doc.documentElement.lang="ko";
-        const sheet=doc.createElement("link");
-        sheet.rel="stylesheet";
-        const loaded=new Promise((resolve,reject)=>{sheet.onload=resolve;sheet.onerror=()=>reject(Error("인쇄 서식을 읽지 못했습니다."));});
-        sheet.href=new URL("./editor.css",import.meta.url).href;
-        doc.head.append(sheet);
-        const style=doc.createElement("style");
-        style.textContent=`
+        const css=doc.createElement("style");
+        css.textContent=`
         @page{size:A4 portrait;margin:12mm}
-        html,body{margin:0;padding:0;color:#111;background:white}
-        .st-print-page{width:185.8mm;height:272.6mm;overflow:hidden;break-inside:avoid;position:relative}
-        .st-print-page+.st-print-page{break-before:page}
-        article.st-front-paper,article.st-back-paper{box-sizing:border-box;padding:0;margin:0;border:0;box-shadow:none;display:flow-root}
-        .st-print-page .st-back-grid{min-height:0;box-sizing:border-box}
-        .st-print-page .st-evidence-print{display:block;width:100%;height:auto;object-fit:contain;object-position:top left}
-        .st-print-page .st-evidence-bitmap{position:relative;min-height:0}
-        .st-print-page .st-evidence-bitmap img{position:absolute;inset:0;height:100%}
-        .st-print-page .st-back-grid>section:has(.st-evidence-bitmap){display:flex;flex-direction:column}
-        .st-print-page .st-evidence-bitmap{flex:1}
-        .st-print-page .st-print-tight .st-signature{padding-block:2px}
-        .st-print-page .st-print-tight :is(.st-signature p,.st-signature .st-left){margin-block:0}
-        .st-print-page :is(button,input){pointer-events:none;color:inherit}
-        .st-print-page .st-sign-grid input{text-align:center}
+        *{box-sizing:border-box}
+        html,body{margin:0;padding:0;background:white;color:#000;font-family:"휴먼명조","HCR Batang","함초롬바탕","바탕",Batang,serif}
+        section{position:relative;width:185.8mm;height:272.6mm;break-inside:avoid}
+        section+section{break-before:page}
+        article{position:absolute;transform-origin:top left}
+        table{border-spacing:0;border-collapse:collapse;table-layout:fixed;margin-inline:auto}
+        td{white-space:normal;overflow-wrap:anywhere}
+        td img{display:block;object-fit:contain;max-width:100%}
+        .paragraph>div{transform-origin:top left;white-space:pre-wrap}
+        .paragraph>.fit-line{white-space:pre}
         `;
-        doc.head.append(style);
-        const host=doc.createElement("main");
-        host.className="st-dialog st-desktop-form";doc.body.append(host);
-        root=ReactDOM.createRoot(host);
-        ReactDOM.flushSync(()=>root.render(pages.map((page,index)=>React.createElement("section",{key:index,className:"st-print-page"},renderPage(page,index)))));
-        await loaded;
-        const png=pages[1]?.evidencePng;
-        if(png){
-            const image=doc.createElement("img");image.alt="출장 증빙";image.className="st-evidence-print";
-            imageUrl=URL.createObjectURL(new Blob([png],{type:"image/png"}));image.src=imageUrl;
-            const board=doc.createElement("div");
-            board.className="st-evidence-bitmap";
-            board.append(image);
-            host.querySelector(".st-back-grid section").append(board);await image.decode();
+        doc.head.append(css);
+        if(pages[1]?.evidencePng)imageUrl=URL.createObjectURL(new Blob([pages[1].evidencePng],{type:"image/png"}));
+        const sheets=printSheets(doc,prepared,imageUrl);
+        for(const section of sheets){
+            const paper=section.firstElementChild;
+            paper.style.width=paper.querySelector("table").style.width;
         }
         doc.body.getBoundingClientRect();
-        await doc.fonts.ready;
-        for(const section of host.children){
+        await Promise.all([doc.fonts.ready,...Array.from(doc.images,img=>img.decode())]);
+        for(const section of sheets){
             const paper=section.firstElementChild;
-            const table=paper.querySelector(".st-document-table,.st-back-grid");
-            const room=()=>section.getBoundingClientRect().height-paper.getBoundingClientRect().height;
-            if(table){
-                // Grow the form rows, keeping type, borders and the image's aspect ratio intact.
-                if(room()<0)paper.classList.add("st-print-tight");
-                const extra=room();
-                if(extra>0)table.style.height=Math.floor(table.getBoundingClientRect().height+extra)+"px";
+            for(const line of paper.querySelectorAll(".fit-line")){
+                if(line.scrollWidth>line.clientWidth+1){
+                    line.style.transform="scaleX("+line.parentElement.clientWidth/line.scrollWidth+")";
+                }
             }
-            const scale=Math.min(1,section.getBoundingClientRect().height/paper.scrollHeight,section.getBoundingClientRect().width/paper.scrollWidth);
-            if(scale<1){paper.style.transformOrigin="top left";paper.style.transform="scale("+scale+")";}
+            // Scale once for the complete sheet. Relative row heights, columns and type stay together.
+            const scale=Math.min(section.clientWidth/paper.offsetWidth,section.clientHeight/paper.offsetHeight);
+            paper.style.transform="scale("+scale+")";
+            paper.style.left=Math.max(0,(section.clientWidth-paper.offsetWidth*scale)/2)+"px";
+            paper.style.top=Math.max(0,(section.clientHeight-paper.offsetHeight*scale)/2)+"px";
         }
         win.addEventListener("afterprint",()=>setTimeout(remove,0),{once:true});
         win.focus();win.print();
