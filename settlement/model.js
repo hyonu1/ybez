@@ -447,7 +447,6 @@ function referenceNote(legs,seed) {
     return {title:"참고 교통비"+(outward.length?"　"+routeLabel(out):""),text:lines.join("\n"),fareReference:true};
 }
 // Join only consecutive shared-rental legs. Separate bookings in other parts of the trip have separate limits.
-const rentalPaymentNote = "이용료 영수증을 확인하고 각자 낸 만큼 지급. 편도는 편도 요금까지, 왕복은 왕복 요금까지.";
 function rentalNotes(legs,seed) {
     const groups=[];
     let previous;
@@ -472,14 +471,29 @@ function rentalNotes(legs,seed) {
         if (estimates.every(n=>n!=null)) return money(estimates.reduce((a,b)=>a+b,0));
         return tripFareLines(group.map(l=>roadReferenceLeg(l,seed)),true).join(" · ");
     }
+    function paymentText(oneWay,returnTrip) {
+        const limits=[];
+        if (oneWay) limits.push("편도는 "+oneWay+"까지");
+        if (returnTrip) limits.push("왕복은 "+returnTrip+"까지");
+        return "이용료 영수증을 확인하고 각자 낸 만큼 지급. "+
+            (limits.length ? limits.join(", ")+"." : "산출 교통비가 없어 해당 구간 요금 확인 필요");
+    }
+    if (!groups.length) {
+        const road=legs.map(l=>({...l,mode:"공동임차",fare:null}));
+        const out=road.filter(l=>l.part==="out"),back=road.filter(l=>l.part==="back");
+        const first=out.length ? out : back;
+        const oneWay=first.length && first.every(l=>l.from && l.to) ? comparison(first) : "";
+        const full=road.every(l=>l.from && l.to) && completeReturn(out,back);
+        return [{title:"공동임차",text:paymentText(oneWay,full ? comparison(road) : "")}];
+    }
     const round=groups.length===2 && groups[0][0].part==="out" && groups[1][0].part==="back" && completeReturn(...groups);
-    const trips=round ? [groups.flat()] : groups;
-    return trips.map(group=>{
-        const route=round ? groups[0][0].from+"↔"+groups[0].at(-1).to+" 왕복" : routeLabel(group)+" 편도";
-        const amount=comparison(group);
-        return {title:"공동임차 · "+route,text:rentalPaymentNote+" "+
-            (amount?"해당 구간 참고 교통비 "+amount:"산출 교통비가 없어 해당 구간 요금 확인 필요")};
-    });
+    if (round) {
+        const out=groups[0];
+        return [{title:"공동임차 · "+out[0].from+"↔"+out.at(-1).to+" 왕복",
+            text:paymentText(comparison(out),comparison(groups.flat()))}];
+    }
+    return groups.map(group=>({title:"공동임차 · "+routeLabel(group)+" 편도",
+        text:paymentText(comparison(group),"")}));
 }
 export function officeNotes(d,v,seed) {
     const notes=[];
@@ -509,10 +523,8 @@ export function officeNotes(d,v,seed) {
 
     const reference=referenceNote(v.legs,seed);
     if (reference) notes.push(reference);
-    const rentals=rentalNotes(v.legs,seed);
-    if (!rentals.length && d.modes.includes("공동임차"))
-        add("공동임차",rentalPaymentNote);
-    notes.push(...rentals);
+    if (d.modes.includes("공동임차") || byMode("공동임차").length)
+        notes.push(...rentalNotes(v.legs,seed));
     for (const name of d.proofs.filter(s=>proofOptions["자가용"].includes(s))) {
         if (carEvidenceLegs(name,d,v).length)
             add(name,carProofHint(name,d,v), name==="주유영수증"?fuelExclusion(v):undefined);
