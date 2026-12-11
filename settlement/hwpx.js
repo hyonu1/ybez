@@ -91,13 +91,13 @@ function addFareStyle(header,sourceId,small=false){
     props.setAttribute("itemCnt",String(all.length+1));
     return id;
 }
-function addCheckStyle(header,sourceId){
+function addCheckStyle(header,sourceId,widthPercent=92){
     const props=header.getElementsByTagNameNS("*","charProperties")[0],all=children(props,"charPr");
     const id=1+Math.max(...all.map(p=>Number(p.getAttribute("id"))));
     const style=all.find(p=>p.getAttribute("id")===sourceId).cloneNode(true);
     attrs(style,{id,height:850});
     const ratio=first(style,"ratio");
-    for(const name of ratio.getAttributeNames())ratio.setAttribute(name,"92");
+    for(const name of ratio.getAttributeNames())ratio.setAttribute(name,String(widthPercent));
     props.append(style);props.setAttribute("itemCnt",String(all.length+1));return id;
 }
 function putAmount(p,value,style,reference,styles) {
@@ -185,6 +185,11 @@ function fillChecklist(table,notes,styles){
         if(note.text||!note.title)p.append(textRun(body,note.text||"",style));
         if(note.boldText)p.append(textRun(heading,"\n"+note.boldText));
         list.append(p);
+        if(note.citation){
+            const citation=sample.cloneNode(false);
+            citation.append(textRun(body,note.citation,styles.citation));
+            list.append(citation);
+        }
     }
     removeLayout(table.parentNode.parentNode);
 }
@@ -193,6 +198,12 @@ function fillBackPages(section,front,back,pages,styles){
     const wrap=back.parentNode.parentNode,spacer=wrap.previousElementSibling,title=spacer.previousElementSibling;
     const prototype=[title,spacer,wrap].map(n=>n.cloneNode(true));
     fillChecklist(back,pages[0].right,styles);
+    if(pages[0].evidenceHint){
+        const list=first(cellsByAddress(back).get("1,0"),"subList");
+        const hint=first(list,"p").cloneNode(true);
+        put(hint,pages[0].evidenceHint);
+        list.prepend(hint);
+    }
     for(const [i,page] of pages.slice(1).entries()){
         const id=Number(back.getAttribute("id"))+i+1;
         if(page.kind==="signatures"){
@@ -266,8 +277,9 @@ export async function prepareDocument(pages){
     const data=first(first(cellsByAddress(front).get("6,8"),"subList"),"p");
     const form=first(data,"run").getAttribute("charPrIDRef");
     const check=first(first(cellsByAddress(back).get("1,1"),"subList"),"p");
+    const checkBody=children(check,"run")[1].getAttribute("charPrIDRef");
     const styles={form,dataPara:data.getAttribute("paraPrIDRef"),fare:addFareStyle(header,form),reference:addFareStyle(header,form,true),
-        checkBody:addCheckStyle(header,children(check,"run")[1].getAttribute("charPrIDRef")),
+        checkBody:addCheckStyle(header,checkBody),citation:addCheckStyle(header,checkBody,82),
         heading:first(check,"run").getAttribute("charPrIDRef")};
     fillFront(front,pages[0].fields,styles);fillSignatures(front,pages[0],styles);fillBackPages(body.documentElement,front,back,pages.slice(1),styles);
     styleApplicationBorders(header,front);

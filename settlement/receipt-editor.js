@@ -196,7 +196,7 @@ function isEvidence(file){
     return file.type.startsWith("image/") || file.type==="application/pdf" || /\.pdf$/i.test(file.name);
 }
 
-export function ReceiptArea({receipts,busy,title}){
+export function ReceiptArea({receipts,busy,title,hint}){
     const picker=useRef(null),area=useRef(null);
     const [over,setOver]=useState(false),[message,setMessage]=useState("");
     const unavailable=busy||receipts.editing;
@@ -220,6 +220,7 @@ export function ReceiptArea({receipts,busy,title}){
             btn("증빙 파일 열기",()=>picker.current.click(),{disabled:unavailable,className:"st-quick-button st-receipt-open",title:"그림 또는 PDF 열기"}),
             h("input",{type:"file",ref:picker,multiple:true,hidden:true,accept:"image/*,application/pdf,.pdf",
                 onChange:e=>{if(e.target.files.length)add(e.target.files);e.target.value="";}})),
+        hint && h("p",{className:"st-evidence-hint"},hint),
         h("div",{ref:area,tabIndex:0,role:"group","aria-label":"증빙 붙여넣기 또는 파일 놓기",
             className:"st-receipt-area"+(over?" is-over":""),
             onPointerDownCapture:e=>{if(!e.target.closest("button,.st-receipt-piece"))area.current.focus({preventScroll:true});},

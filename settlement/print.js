@@ -51,7 +51,7 @@ function printSheets(doc,prepared,evidenceUrl){
                 if(evidenceUrl && source===prepared.back && rowIndex===1 && columnIndex===0){
                     const img=doc.createElement("img");img.src=evidenceUrl;img.alt="출장 증빙";
                     img.style.width=pt(evidenceWidth);img.style.height=pt(evidenceHeight);
-                    td.replaceChildren(img);
+                    td.lastElementChild.replaceWith(img);
                 }
             }
         }

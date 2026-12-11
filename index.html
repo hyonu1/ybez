@@ -49910,7 +49910,7 @@ const App = () => {
                 return routeFareGroups(view,pair || view.gradeSegmentOverride,rural,adjustment);
             }
             openSettlement({desktop:dockDesktopMenu, CityInput:AcInput, regionLabelForName:inputRegionLabelForName, cityList, mascotMap, history, from, to, readBusFares, via:showVia ? nz(via) : "",
-                passengerUnits:transportReasonUnitsById.transport_passenger,
+                training:tripType === "training", passengerUnits:transportReasonUnitsById.transport_passenger,
                 setPassengerUnits:units=>setTransportReasonUnits("transport_passenger", units),
                 claimClass:travelExpenseClass, meals:ded.meal_provided_count, modes:govVehicleFullyCoversTrip ? ["관용차"] :
                     vehicleDaysInput > 0 ? ["관용차","자가용"] : ["자가용"], sponsor:ded.transport_institution_paid,

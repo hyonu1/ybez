@@ -97,7 +97,7 @@ function labelsForTotal(labels){
     }
     return names.sort((a,b)=>Number(a.startsWith("농어촌버스"))-Number(b.startsWith("농어촌버스"))).join("+");
 }
-export function tripFareLines(legs) {
+export function tripFareOptions(legs) {
     const groups=[];
     for(const leg of legs){
         if(!leg.from || !leg.to || leg.from===leg.to)return [];
@@ -133,8 +133,15 @@ export function tripFareLines(legs) {
             if(valid(amount)&&label)results.set(JSON.stringify([label,amount]),{label,amount});
         }
     }
-    return [...results.values()].sort((a,b)=>a.amount-b.amount||a.label.localeCompare(b.label,"ko"))
-        .map(o=>o.label+" "+o.amount.toLocaleString("ko-KR")+"원");
+    return [...results.values()].sort((a,b)=>a.amount-b.amount||a.label.localeCompare(b.label,"ko"));
+}
+
+export function tripFareLines(legs, compact=false) {
+    const lines=tripFareOptions(legs).map(({label,amount})=>{
+        const grade=compact && label.match(/^(?:시외(?:\(고속\))?|고속|버스)(일반|우등)$/);
+        return (grade ? grade[1] : label)+" "+amount.toLocaleString("ko-KR")+"원";
+    });
+    return [...new Set(lines)];
 }
 
 // A saved segment can repeat its only price in gen/pre. Its offer labels identify the grades actually sold.

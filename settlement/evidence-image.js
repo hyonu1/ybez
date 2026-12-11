@@ -12,7 +12,9 @@ function child(parent,ns,name,values={}){
 }
 
 export function attachEvidence(cell,manifest,zip,png){
-    const p=cell.getElementsByTagNameNS(HP,"p")[0];
+    // The last paragraph is the image anchor, after any training evidence hint.
+    const paragraphs=cell.getElementsByTagNameNS(HP,"p");
+    const p=paragraphs.item(paragraphs.length-1);
     const run=p.getElementsByTagNameNS(HP,"run")[0];
     const pic=child(run,HP,"hp:pic",{id:1700100021,zOrder:0,numberingType:"PICTURE",
         textWrap:"TOP_AND_BOTTOM",textFlow:"BOTH_SIDES",lock:0,dropcapstyle:"None",

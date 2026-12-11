@@ -1,5 +1,5 @@
 import layout from "./form-layout.js";
-import {dateLabel, money, officeNotes} from "./model.js";
+import {dateLabel, money, officeNotes, trainingEvidence} from "./model.js";
 
 // Logical row/column addresses come from form6.hwpx; rectangles are on its 724×1024 preview.
 export function isFareAmount(value) { return /^[\d,]+원$/.test(value); }
@@ -95,7 +95,7 @@ function evidencePages(notes) {
     for(const note of notes){
         const title=note.title || "", body=note.text || "";
         const headingLines=title?wrapLines("☐ "+title,17).length:0;
-        const content=[body,note.boldText].filter(Boolean).join("\n");
+        const content=[body,note.boldText,note.citation].filter(Boolean).join("\n");
         // Numbered checks use 8.5 pt condensed type, with a hanging indent.
         const bodyLines=content?wrapLines(content,numberedChecks(body)?20:17):[];
 
@@ -109,7 +109,7 @@ function evidencePages(notes) {
         do {
             const first=offset===0, count=capacity-(first?headingLines:0);
             const chunk=bodyLines.slice(offset,offset+Math.max(1,count));
-            append({...note,title:first?title:"",text:chunk.join("\n"),boldText:undefined},(first?headingLines:0)+chunk.length);
+            append({...note,title:first?title:"",text:chunk.join("\n"),boldText:undefined,citation:undefined},(first?headingLines:0)+chunk.length);
             offset+=chunk.length;
             if(offset<bodyLines.length)next();
         } while(offset<bodyLines.length);
@@ -148,7 +148,8 @@ export function documentPages(d,v,seed,editPassengers=false) {
     const passengers=editPassengers ? names : names.map(name=>name.trim()).filter(Boolean);
     const pages=[{kind:"form",title:"정산서",fields:formFields(d,v,seed.desktop),name:d.name,passengers:passengers.slice(0,frontPassengerLimit)}];
     for(const [i,notes] of evidencePages(officeNotes(d,v,seed)).entries()){
-        pages.push({kind:"evidence",title:layout.backTitle+(i?" (계속)":""),right:notes});
+        pages.push({kind:"evidence",title:layout.backTitle+(i?" (계속)":""),right:notes,
+            evidenceHint:!i && seed.training ? trainingEvidence : ""});
     }
     for(let i=4;i<v.legs.length;i+=12)pages.push({kind:"routes",title:i===4?"운임 계속":"운임 계속 ("+(1+(i-4)/12)+")",
         rows:v.legs.slice(i,i+12),start:i+1});
