@@ -577,12 +577,24 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 
 .st-dialog.st-desktop-form .st-evidence-options:not(:empty){padding:5px 8px;gap:8px;margin:3px 0 0}
 .st-dialog.st-desktop-form .st-evidence-options>div>small{white-space:normal;font-size:10.66px;line-height:1.32;margin:2px 0 0}
-.st-dialog .st-editor fieldset[aria-label="주최기관 지급 항목"]{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:0 0 0 10px;margin:0 0 0 5px;border:0;border-left:1px solid #d7e1e3;min-width:0}
-.st-sponsor-row{flex-wrap:wrap}
-.st-dialog fieldset[aria-label="주최기관 지급 항목"]:disabled{opacity:.55}
-.st-dialog .st-sponsor-ending{font:inherit;font-size:inherit;margin-inline-start:0.35em}
-.st-dialog fieldset[aria-label="주최기관 지급 항목"]{font-size:13px}
-.st-dialog fieldset[aria-label="주최기관 지급 항목"] .st-check,.st-dialog fieldset[aria-label="주최기관 지급 항목"] .st-sponsor-ending{font:inherit}
+.st-field:has(.st-sponsor-row) { align-items:baseline; }
+.st-field:has(.st-sponsor-row) > .st-label { padding-top:0; white-space:nowrap; }
+.st-dialog .st-sponsor-row, .st-dialog .st-sponsor-items {
+    display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 12px;
+    font-size:13px; line-height:1.5;
+}
+.st-dialog fieldset.st-sponsor-items {
+    min-width:0; padding:0 0 0 10px; margin:0; border:0; border-left:1px solid #d7e1e3;
+}
+.st-dialog .st-sponsor-row .st-check {
+    display:inline-block; margin:0; white-space:nowrap; font:inherit;
+}
+.st-dialog .st-sponsor-row input[type="checkbox"] { vertical-align:-2px; margin:0 5px 0 0; }
+.st-dialog .st-sponsor-items:disabled .st-check { opacity:.55; }
+.st-dialog .st-label .st-sponsor-from, .st-dialog .st-sponsor-ending {
+    font-size:calc(1em - 1pt); color:#626c74; font-weight:400; white-space:nowrap;
+}
+.st-sponsor-ending { margin-inline-start:.35em; }
 .st-desktop-form .st-receipt-total :is(.st-check,.st-popup-money,.st-popup-money input){font-size:12px;line-height:1.45;font-weight:400}
 .st-dialog textarea[aria-label="출장자 전달사항"]{min-height:32px;height:32px;resize:vertical}
 .st-scroll-hint{margin-right:auto;font-size:12px;color:#536b77;align-self:center}

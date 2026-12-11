@@ -585,13 +585,13 @@ function Editor({initial,seed,remember,close,launchElement}) {
                         input(v.actualPaid,t=>apply(s=>setActualPaid(s,v,t.replace(/[^0-9]/g,""))),"숙박 영수증 총액을 입력",{type:"text",inputMode:"numeric"}),"원")))
                 :v.nights>0&&h(Field,{title:"숙박"},h(Lodging,{d,v,apply})),
             h(window.React.Fragment,null,
-                h(Field,{title:"주최기관"},h(seed.desktop?"div":window.React.Fragment,seed.desktop?{className:"st-sponsor-row"}:null,
-                    h(Check,{label:seed.desktop?"여비지급":"여비 지원",on:d.sponsor,change:()=>apply(s=>({...s,sponsor:!s.sponsor,
+                h(Field,{title:h(window.React.Fragment,null,"주최기관",h("span",{className:"st-sponsor-from"},"에서"))},h("div",{className:"st-sponsor-row"},
+                    h(Check,{label:"여비지급",on:d.sponsor,change:()=>apply(s=>({...s,sponsor:!s.sponsor,
                         support:s.sponsor?[]:[...sponsorDefaults]}))}),
-                    h("fieldset",{disabled:!d.sponsor,className:seed.desktop?"st-sponsor-items":"st-row",role:"group","aria-label":"주최기관 지급 항목"},
-                        ["일비","식비","숙박비","교통비"].map(a=>
-                            h(Check,{key:a,label:a,on:d.support.includes(a),
-                                change:()=>apply(s=>({...s,support:s.support.includes(a)?s.support.filter(x=>x!==a):[...s.support,a]}))})),d.sponsor&&h("span",{className:"st-sponsor-ending"},"를 지급함.")))),
+                    h("fieldset",{disabled:!d.sponsor,className:"st-sponsor-items",role:"group","aria-label":"주최기관 지급 항목"},
+                        ["일비","식비","교통비","숙박비"].map(a=>
+                            h(Check,{key:a,label:a==="숙박비"?"숙박비(합숙 포함)":a,on:d.support.includes(a),
+                                change:()=>apply(s=>({...s,support:s.support.includes(a)?s.support.filter(x=>x!==a):[...s.support,a]}))})),h("span",{className:"st-sponsor-ending"},"를 지급받음.")))),
                 h(Field,{title:"전달사항"},h("textarea",{value:d.memo,rows:1,placeholder:"행정실에 전달할 내용을 입력하세요.","aria-label":"출장자 전달사항",onChange:e=>patch("memo",e.target.value)})))),
             h("footer",null,h("span",{ref:hint,className:"st-scroll-hint",hidden:true},"★ 식비·숙박비·주최기관·전달사항 ↓↓↓↓"),error&&h("div",{role:"alert"},error),button("HWPX로 저장",()=>output(),{className:"st-output",disabled:busy||receipts.editing}),button("인쇄",()=>output(true),{className:"st-output st-print",disabled:busy||receipts.editing})))));
 }
