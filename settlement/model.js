@@ -4,7 +4,7 @@ export const modes = ["관용차", "자가용", "동승", "공동임차", "철�
 export const proofOptions = {
     "관용차": [],
     "동승": [],
-    "공동임차": [],
+    "공동임차": ["개인별 분담내역이 표시된 이용료 영수증"],
     "자가용": ["주유영수증", "하이패스 이용내역", "주차영수증"],
     "철도": ["철도 승차권", "철도 승차확인증", "철도 결제영수증"],
     "선박": ["선박 승선권", "선박 결제영수증"],
@@ -240,14 +240,36 @@ export function changeModes(d, mode, selectFallback=false) {
     const chosen = d.modes.includes(mode) ? d.modes.filter(k => k !== mode) : [...d.modes,mode];
     const allowed = new Set(chosen.flatMap(k => proofOptions[k]));
     const previous = new Map(route(d).map(l => [l.id,l.mode]));
-    const fallback = selectFallback || chosen.length === 1 ? preferredMode(chosen) : "";
+    const primary = d.shipRoute && chosen.length>1 ? chosen.filter(m=>m!=="선박") : chosen;
+    const fallback = selectFallback || primary.length === 1 ? preferredMode(primary) : "";
     const legs = d.legs.map(l => {
         const prior = previous.get(l.id);
-        const mode = chosen.includes(prior) ? prior : fallback;
+        const mode = primary.includes(prior) ? prior : fallback;
         return mode === prior ? {...l,mode} : {...l,mode,fare:null};
     });
     return {...d,modes:chosen,legs,proofs:d.proofs.filter(p=>allowed.has(p)),
         proofLegs:Object.fromEntries(Object.entries(d.proofLegs).filter(([p])=>allowed.has(p)))};
+}
+// Keep the base mode for fare, vehicle and passenger calculations. A ferry is an
+// additional part of that same row. A manual uncheck survives edits and reopen.
+export function syncTrip(d,previous,seed) {
+    if (!seed.desktop || (d.legs===previous?.legs && d.modes===previous?.modes)) return d;
+    const ferryRows=route(d).filter(l=>seed.usesFerry?.(l.from,l.to));
+    const shipRoute=ferryRows.map(l=>JSON.stringify([l.from,l.to])).join("|");
+    let autoShip=!!d.autoShip && d.modes.includes("선박");
+    if (shipRoute && !d.modes.includes("선박") && shipRoute!==d.shipRoute) {
+        d={...d,modes:[...d.modes,"선박"]};
+        autoShip=true;
+    } else if (!shipRoute && autoShip) {
+        d=changeModes(d,"선박",true);
+        autoShip=false;
+    }
+    const proofs=[...d.proofs];
+    for (const mode of d.modes) {
+        const proof=proofOptions[mode][0];
+        if (proof && !previous?.modes.includes(mode) && !proofs.includes(proof)) proofs.push(proof);
+    }
+    return {...d,proofs,autoShip,shipRoute,shipLegs:ferryRows.map(l=>l.id)};
 }
 export function majority(history) {
     const places = (Array.isArray(history) ? history : []).map(h => h?.from?.trim()).filter(Boolean);
@@ -313,7 +335,7 @@ function desktopLodging(d,seed,info,nights,provided,friends) {
             friends:nights-provided-reservedLocal,travel:2}};
 }
 export function details(d, seed) {
-    const legs = route(d);
+    const legs = route(d).map(l=>({...l,withShip:!!d.shipLegs?.includes(l.id) && d.modes.includes("선박")}));
     const destination = legs.filter(l => l.part === "out").at(-1)?.to || "";
     const nights = Math.max(0, (Date.parse(d.end) - Date.parse(d.start)) / 86400000) || 0;
     const provided = d.hotelProvided ? nights : Math.min(nights,Math.max(0, Number(d.providedNights)||0));
@@ -325,7 +347,7 @@ export function details(d, seed) {
     const paid = hasHotel ? asNumber(d.hotelPaid) : null;
     const recognized = paid == null ? null : d.claimClass === 1 ? paid : cap == null ? null : Math.min(cap,paid);
     const selectedProofs=legs.some(l=>l.mode==="동승")
-        ? d.proofs.filter(proof=>legs.some(l=>proofOptions[l.mode]?.includes(proof)))
+        ? d.proofs.filter(proof=>legs.some(l=>proofOptions[l.mode]?.includes(proof) || (l.withShip && proofOptions["선박"].includes(proof))))
         : d.proofs;
     const lodging=seed.desktop ? desktopLodging(d,seed,info,nights,provided,friends) : {paidNights,hasHotel,cap,paid,recognized,roomRecognized:recognized};
     const receipts = [...selectedProofs, ...(lodging.hasHotel && d.hotelProof ? [hotelSlip] : []),
@@ -498,7 +520,7 @@ function rentalNotes(legs,seed) {
 export function officeNotes(d,v,seed) {
     const notes=[];
     const add=(title,text,boldText)=>notes.push({title,text,boldText});
-    const byMode=mode=>v.legs.filter(l=>l.mode===mode);
+    const byMode=mode=>v.legs.filter(l=>l.mode===mode || (mode==="선박" && l.withShip));
     const segments=legs=>legs.filter(l=>l.from && l.to).map(l=>[l.date && shortDate(l.date),l.from+"→"+l.to].filter(Boolean).join(" ")).join(" · ");
     const agency=segments(byMode("관용차"));
     add("일비 감액 확인",agency ? agency+" 관용차 이용, 해당일 일비 1/2 감액 여부 확인"

@@ -1,4 +1,4 @@
-import {createDraft,details,withDate,updateLeg,finishPlace,addStop,insertWaypoint,removeStop,resetRoute,changeModes,validation,proofOptions,
+import {createDraft,syncTrip,details,withDate,updateLeg,finishPlace,addStop,insertWaypoint,removeStop,resetRoute,changeModes,validation,proofOptions,
     modes,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,chosenFareLookup,majority,passengerUnits,
     sponsorDefaults,setStayNights,setStayReceipt,setActualPaid,restoreTripDays,overlapDates,needsRoadReference,
     overtimeMealEligible,driverApplicantKey,syncDriverChoice} from "./model.js";
@@ -174,7 +174,7 @@ function Evidence({d,v,apply,desktop}) {
     return h("div",{className:"st-evidence-options"},list.map(([mode,name],i)=>{
         const selected=d.proofs.includes(name), legs=v.legs.filter(l=>l.mode===mode);
         const hintId=groupId+"-proof-"+i;
-        return h("div",{key:name},h(Check,{label:name,on:selected,change:()=>toggle(name),describedBy:desktop&&proofOptions["자가용"].includes(name)?hintId:undefined}),
+        return h("div",{key:name,style:desktop&&mode==="공동임차"?{gridColumn:"1 / -1"}:undefined},h(Check,{label:name,on:selected,change:()=>toggle(name),describedBy:desktop&&proofOptions["자가용"].includes(name)?hintId:undefined}),
             (desktop?proofOptions["자가용"].includes(name):selected)&&h("small",{id:desktop?hintId:undefined},receiptHint(name,d,v,desktop),
                 desktop&&name==="주유영수증"&&h("strong",{className:"st-proof-exclusion"},fuelExclusion(v))),
             !desktop&&selected&&legs.length>1&&h("details",null,h("summary",null,"해당 구간"),legs.map(l=>{
@@ -201,7 +201,7 @@ function RouteEditor({d,v,seed,apply}) {
         : !hasWaypoint(edited) && hasWaypoint(edited-1) ? edited-1 : edited;
     const splitRow=anchor<0 ? 0 : hasWaypoint(anchor) ? anchor+1 : anchor;
     const dated=desktop && d.start && d.end && d.start<d.end;
-    const options=modes.filter(m=>d.modes.includes(m));
+    const options=modes.filter(m=>d.modes.includes(m) && !(m==="선박" && d.shipRoute && d.modes.length>1));
     const change=(id,k,val)=>apply(s=>updateLeg(s,id,k,val));
     const finish=(id,k)=>apply(s=>finishPlace(s,id,k));
 
@@ -244,8 +244,8 @@ function RouteEditor({d,v,seed,apply}) {
                 field("from","출발지"),h("span",{"aria-hidden":true},"→"),
                 desktop ? h("div",{className:"st-route-destination"},destination) : destination,
                 legActions),
-            (d.modes.length>1||(!desktop&&legs.length>2))&&h("div",{className:"st-leg-info"},
-                d.modes.length>1&&(desktop
+            (options.length>1||(!desktop&&legs.length>2))&&h("div",{className:"st-leg-info"},
+                options.length>1&&(desktop
                     ? h(LegMode,{leg:l,options,choose:m=>change(l.id,"mode",m),label:modeLabel})
                     : h("select",{value:l.mode,"aria-label":modeLabel,onChange:e=>change(l.id,"mode",e.target.value)},
                         h("option",{value:""},"수단 선택"),d.modes.map(m=>h("option",{key:m},m)))),
@@ -381,7 +381,7 @@ function FrontSheet({fields,passengers,name,edit,changeOrg,desktop,patch,cellEdi
         }
         const content=f.entries?.length ? h("span",{className:"st-attachment-list"},
             h("span",null,"첨부  "),h("span",null,f.entries.join("\n"))) :
-            f.amountCell ? amountContent(f.text,f.reference) : f.text || "\u00a0";
+            f.amountCell ? amountContent(f.text,f.reference) : f.combined ? h(MoneyText,{value:f.text}) : f.text || "\u00a0";
         return cellEditor(f.id) || button(content,()=>edit(f.id),{
             className:"st-sheet-cell"+(f.muted || f.reference?" st-ref-fare":"")+(f.left?" st-left":""),
             "aria-label":label,title:f.label,"data-st-cell":f.id
@@ -504,7 +504,7 @@ function normalizeNoticeInputs(d,previous,choices) {
 
 function Editor({initial,seed,remember,close,launchElement}) {
     const choices=seed.profile.driverChoices;
-    const [d,apply]=window.React.useReducer((current,update)=>normalizeNoticeInputs(update(current),current,choices),
+    const [d,apply]=window.React.useReducer((current,update)=>normalizeNoticeInputs(syncTrip(update(current),current,seed),current,choices),
         initial,value=>normalizeNoticeInputs(value,null,choices));
     const rankId=window.React.useId(), driverHintId=rankId+"-driver";
     const rentalHintId=window.React.useId();
@@ -761,7 +761,9 @@ export function openSettlement(seed) {
         const previous=lastDraft.initial;
         draft={...lastDraft.value,claimClass:seed.claimClass,meals:initial.meals,mealProvided:initial.mealProvided};
         if (String(previous.modes)!==String(initial.modes)) {
-            for (const mode of [...draft.modes]) if (!initial.modes.includes(mode)) draft=changeModes(draft,mode);
+            for (const mode of [...draft.modes]) {
+                if (!initial.modes.includes(mode) && !(draft.shipRoute && mode==="선박")) draft=changeModes(draft,mode);
+            }
             for (const mode of initial.modes) if (!draft.modes.includes(mode)) draft=changeModes(draft,mode);
         }
         if(seed.desktop && initial.tripDays!==previous.tripDays)draft=restoreTripDays(draft,initial.tripDays);
@@ -782,14 +784,16 @@ export function openSettlement(seed) {
     // A half trip in the calculator has no direction. Preserve a direction chosen in this draft.
     const storedUnits=passengerUnits(details(draft,seed).legs);
     if(seed.passengerUnits>=1 && storedUnits!==1){
-        draft=changeModes({...draft,modes:[],legs:draft.legs.map(l=>({...l,mode:"",fare:null}))},"동승");
+        const retained=draft.shipRoute && draft.modes.includes("선박") ? ["선박"] : [];
+        draft=changeModes({...draft,modes:retained,legs:draft.legs.map(l=>({...l,mode:"",fare:null}))},"동승");
     }else if(seed.passengerUnits===0 && storedUnits>0){
         draft=changeModes(draft,"동승");
-        if(!draft.modes.length)for(const mode of seed.modes)draft=changeModes(draft,mode);
+        if(!draft.modes.length || (draft.shipRoute && draft.modes.every(m=>m==="선박")))for(const mode of seed.modes)draft=changeModes(draft,mode);
     }else if(seed.passengerUnits===0.5 && storedUnits!==0.5){
         const available=[...new Set([...draft.modes,...seed.modes,"동승"])];
         draft=reconcileLegs({...draft,modes:available},draft.legs.map(l=>({...l,mode:"",fare:null})));
     }
+    draft=syncTrip(draft,lastDraft?.key===tripKey ? lastDraft.value : null,seed);
     const dialog=document.createElement("dialog");dialog.className=seed.desktop?"st-dialog st-desktop-form":"st-dialog";dialog.setAttribute("aria-label","여비정산서 작성");
     const trigger=document.activeElement;
     document.body.append(dialog);active=dialog;

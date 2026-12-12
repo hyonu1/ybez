@@ -110,7 +110,7 @@ function fillFront(table,fields,styles){
         const cell=cells.get(f.row+","+f.col);
         if(!cell)throw Error("서식 칸을 찾을 수 없습니다: "+f.label);
         const list=first(cell,"subList");
-        if(f.amountCell)list.setAttribute("lineWrap","SQUEEZE");
+        if(f.amountCell || f.combined)list.setAttribute("lineWrap","SQUEEZE");
         const p=children(list,"p")[f.para??0];
         if(!p)throw Error("서식 문단을 찾을 수 없습니다: "+f.label);
         if(p.textContent===f.text && !f.muted && !f.reference)continue;

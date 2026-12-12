@@ -7,6 +7,7 @@ export function fareCell(leg) {
     const automatic=leg.fare==null || leg.fare==="";
     return {text:automatic && isFareAmount(leg.amount)?"":leg.amount,reference:""};
 }
+const modeLabel=l=>l.withShip && l.mode && l.mode!=="선박" ? l.mode+"·선박" : l.mode;
 export function formFields(d, v, desktop=false) {
     const fields = [];
     function field(id, label, row, col, rect, text, opts={}) {
@@ -32,12 +33,12 @@ export function formFields(d, v, desktop=false) {
     v.legs.slice(0,4).forEach((l,i)=>{
         const y=405+41.8*i, fare=fareCell(l);
         const columns=[
-            ["date","이동일",1,125,92, dateLabel(l.date)],["mode","교통편",2,222,65,l.mode],
+            ["date","이동일",1,125,92, dateLabel(l.date)],["mode","교통편",2,222,65,modeLabel(l)],
             ["from","출발지",3,292,56,l.from],["to","도착지",4,352,67,l.to],
             ["grade","등급",7,424,79,l.tier],["fare","운임",8,507,140,fare.text]
         ];
         columns.forEach(([k,label,col,x,width,text]) => field(l.id+"."+k,label,6+i,col,[x,y,width,37],text,
-            {legId:l.id,key:k,reference:k==="fare"?fare.reference:"",muted:k==="fare" && isFareAmount(text)}));
+            {legId:l.id,key:k,combined:k==="mode" && text!==l.mode,reference:k==="fare"?fare.reference:"",muted:k==="fare" && isFareAmount(text)}));
     });
     if(desktop){
         const numbered=v.receipts.length>1;
@@ -152,7 +153,7 @@ export function documentPages(d,v,seed,editPassengers=false) {
             evidenceHint:!i && seed.training ? trainingEvidence : ""});
     }
     for(let i=4;i<v.legs.length;i+=12)pages.push({kind:"routes",title:i===4?"운임 계속":"운임 계속 ("+(1+(i-4)/12)+")",
-        rows:v.legs.slice(i,i+12),start:i+1});
+        rows:v.legs.slice(i,i+12).map(l=>({...l,mode:modeLabel(l)})),start:i+1});
     // Keep all names when reopening an older draft with more passengers than the form now accepts.
     for(let i=frontPassengerLimit;i<passengers.length;i+=20)pages.push({kind:"signatures",title:"동승인 서명 (계속)"+(i>frontPassengerLimit?" "+(1+(i-frontPassengerLimit)/20):""),start:i,passengers:passengers.slice(i,i+20)});
     return pages;

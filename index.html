@@ -49883,6 +49883,20 @@ const App = () => {
             const grades = gradeSegmentsForUi.map((seg,i) => gradeChoiceForUiSegment(seg,i));
             const selectedGrade = grades.length ? [...new Set(grades.map(k => k === "pre" ? "우등" : "일반"))].join("·") :
                 source?.pre > 0 ? (grade === "pre" ? "우등" : "일반") : "";
+            function usesFerry(a,b) {
+                if (!a || !b || a===b || ybezIsEndpointIntraTrip(a,b)) return false;
+                const isShip = leg => [leg.kind,leg.mode,leg.edge_type,leg.segment_type,leg.transport_mode,leg.transport]
+                    .some(type => /^(ferry|dosun|ship|선박|여객선|도선)$/i.test(type));
+                const ordered = r108p6ResolvePair(a,b);
+                if (ordered) return ordered.legs.some(isShip);
+                if (!(showVia && nz(via)) && a===from && b===to && result && calcSt==="done" &&
+                    normalizeCity(a)===normalizeCity(calculatedFrom || "") && normalizeCity(b)===normalizeCity(calculatedTo || "")) {
+                    if (parts.some(isShip)) return true;
+                    if (source?.__ybezConnectedDirect && source.areaSegments?.length) return false;
+                }
+                // Other directions and edits in the form use the existing endpoint access data.
+                return [a,b].some(name => ISLAND_DB[name]?.type==="ship" || isShip(ybezP3BIslandEdge(name) || {}));
+            }
             function storedFare(a,b,tier) {
                 const entry = ybezStoredPrimary(a,b,desktopRouteHeaderD431);
                 if (!entry || entry.segments.some(l => /rail|ferry|air|ship/i.test([l.kind,l.edge_type,l.mode].join(" ")))) return null;
@@ -49916,7 +49930,7 @@ const App = () => {
                 const rural=connectedInputRows(r108p6CollectManualRuralLegs(view,a,b),[]);
                 return routeFareGroups(view,pair || view.gradeSegmentOverride,rural,adjustment);
             }
-            openSettlement({desktop:dockDesktopMenu, CityInput:AcInput, regionLabelForName:inputRegionLabelForName, cityList, mascotMap, history, from, to, readBusFares, via:showVia ? nz(via) : "",
+            openSettlement({desktop:dockDesktopMenu, CityInput:AcInput, regionLabelForName:inputRegionLabelForName, cityList, mascotMap, history, from, to, readBusFares, usesFerry, via:showVia ? nz(via) : "",
                 training:tripType === "training", passengerUnits:transportReasonUnitsById.transport_passenger,
                 setPassengerUnits:units=>setTransportReasonUnits("transport_passenger", units),
                 claimClass:travelExpenseClass, meals:ded.meal_provided_count, modes:govVehicleFullyCoversTrip ? ["관용차"] :
