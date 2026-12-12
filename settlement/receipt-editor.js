@@ -54,8 +54,11 @@ async function loadSource(file){
 
 function CropDialog({file,position,total,next,cancel}){
     const dialog=useRef(null),preview=useRef(null),anchor=useRef(null),lock=useRef(false),alive=useRef(true);
+    const shade=useRef(null);
     const [source,setSource]=useState(null),[page,setPage]=useState(1),[ready,setReady]=useState(false);
-    const [rect,setRect]=useState(full),[error,setError]=useState(""),[saving,setSaving]=useState(false);
+    // Until the user selects a region, only the preview is shaded. Confirm still takes the full page.
+    const [selection,setSelection]=useState(null),[error,setError]=useState(""),[saving,setSaving]=useState(false);
+    const rect=selection??full;
     useLayoutEffect(()=>{
         const el=dialog.current;el.showModal();alive.current=true;
         return ()=>{alive.current=false;el.close();};
@@ -71,7 +74,7 @@ function CropDialog({file,position,total,next,cancel}){
         if(!source)return;
         let active=true;
         const frame=makeCanvas(1,1);
-        setReady(false);setRect(full);
+        anchor.current=null;setReady(false);setSelection(null);
         source.draw(page,frame).then(()=>{
             if(!active)return;
             const c=preview.current;c.width=frame.width;c.height=frame.height;c.getContext("2d").drawImage(frame,0,0);setReady(true);
@@ -82,13 +85,36 @@ function CropDialog({file,position,total,next,cancel}){
         const b=e.currentTarget.getBoundingClientRect();
         return {x:clamp((e.clientX-b.left)/b.width),y:clamp((e.clientY-b.top)/b.height)};
     }
-    function select(e){
-        if(!anchor.current)return;
-        const end=point(e),start=anchor.current;
-        setRect({x:Math.min(start.x,end.x),y:Math.min(start.y,end.y),w:Math.abs(end.x-start.x),h:Math.abs(end.y-start.y)});
+    function begin(e){
+        if(!ready||lock.current||e.button!==0||anchor.current)return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        anchor.current={...point(e),id:e.pointerId,previous:selection};
+    }
+    function track(e){
+        const start=anchor.current;
+        if(!start){
+            if(shade.current && e.pointerType!=="touch"){
+                const {x,y}=point(e);
+                shade.current.style.setProperty("--st-spot",x*100+"% "+y*100+"%");
+            }
+            return;
+        }
+        if(start.id!==e.pointerId)return;
+        const end=point(e);
+        const w=Math.abs(end.x-start.x),h=Math.abs(end.y-start.y);
+        if(e.type==="pointerup"){
+            anchor.current=null;
+            if(w<0.005||h<0.005){setSelection(full);return;}
+        }
+        setSelection({x:Math.min(start.x,end.x),y:Math.min(start.y,end.y),w,h});
+    }
+    function abortDrag(e){
+        if(anchor.current?.id!==e.pointerId)return;
+        setSelection(anchor.current.previous);
+        anchor.current=null;
     }
     async function apply(){
-        if(lock.current||!ready||!rect.w||!rect.h)return;
+        if(lock.current||anchor.current||!ready||!rect.w||!rect.h)return;
         lock.current=true;setSaving(true);
         const c=preview.current,cut=makeCanvas(c.width*rect.w,c.height*rect.h);
         try{
@@ -99,19 +125,20 @@ function CropDialog({file,position,total,next,cancel}){
         finally{clear(cut);lock.current=false;if(alive.current)setSaving(false);}
     }
     return h("dialog",{ref:dialog,className:"st-crop-dialog","aria-label":"증빙 자르기",onCancel:e=>{e.preventDefault();if(!lock.current)cancel();}},
-        h("header",null,h("strong",null,file.name),h("span",null,position+" / "+total)),
+        h("header",null,h("strong",{tabIndex:-1},file.name),h("span",null,position+" / "+total)),
         h("main",null,error?h("p",{role:"alert"},error):null,
             !ready&&!error&&h("p",{role:"status"},"미리보기 준비 중…"),
             h("div",{className:"st-crop-frame",style:{visibility:ready?"visible":"hidden"},
-                onPointerDown:e=>{if(!ready||e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);anchor.current=point(e);},
-                onPointerMove:select,onPointerCancel:()=>{anchor.current=null;},
-                onPointerUp:e=>{if(anchor.current){const a=anchor.current,b=point(e);if(Math.abs(b.x-a.x)<0.005||Math.abs(b.y-a.y)<0.005)setRect(full);else select(e);anchor.current=null;}}},
+                onPointerDown:begin,onPointerMove:track,onPointerUp:track,
+                onPointerEnter:track,onPointerLeave:()=>shade.current?.style.removeProperty("--st-spot"),
+                onPointerCancel:abortDrag,onLostPointerCapture:abortDrag},
                 h("canvas",{ref:preview,"aria-label":"자를 영역을 드래그하세요"}),
-                ready&&h("i",{style:{left:rect.x*100+"%",top:rect.y*100+"%",width:rect.w*100+"%",height:rect.h*100+"%"}}))),
+                ready&&!selection&&h("span",{ref:shade,className:"st-crop-shade","aria-hidden":true}),
+                ready&&selection&&h("i",{"aria-hidden":true,style:{left:rect.x*100+"%",top:rect.y*100+"%",width:rect.w*100+"%",height:rect.h*100+"%"}}))),
         h("footer",null,source?.pages>1&&h("label",null,"PDF 쪽 ",h("select",{value:page,disabled:saving,onChange:e=>{setReady(false);setError("");setPage(Number(e.target.value));}},
             Array.from({length:source.pages},(_,i)=>h("option",{key:i,value:i+1},(i+1)+" / "+source.pages)))),
             h("span",{className:"st-crop-help"},"증빙에 넣을 부분만 드래그하세요."),
-            btn("전체선택",()=>setRect(full),{disabled:!ready||saving}),btn("모두 취소",cancel,{disabled:saving}),
+            btn("전체선택",()=>setSelection(full),{disabled:!ready||saving}),btn("모두 취소",cancel,{disabled:saving}),
             btn("확인",apply,{className:"st-receipt-primary",disabled:!ready||saving||!rect.w||!rect.h})));
 }
 
@@ -138,13 +165,64 @@ export function useReceipts(){
         setBatch(null);
     }
     function place(url,value){setItems(prev=>prev.map(item=>item.url===url?{...item,place:value}:item));}
-    return {items,open,place,editing:!!batch,dialog:batch&&h(CropDialog,{key:batch.index,file:batch.files[0],
+    function remove(url){
+        if(batch||!urls.current.delete(url))return;
+        setItems(prev=>prev.filter(item=>item.url!==url));
+        URL.revokeObjectURL(url);
+    }
+    return {items,open,place,remove,editing:!!batch,dialog:batch&&h(CropDialog,{key:batch.index,file:batch.files[0],
         position:batch.index+1,total:batch.total,next,cancel})};
+}
+
+// A very narrow or short crop needs all of its surface for dragging.
+function actionPosition(item,boardPixels){
+    const r=bounds(item),scale=boardPixels/boardWidth;
+    const w=r.w*scale,h=r.h*scale;
+    if(!scale||(w>=108&&h>=62))return;
+    const x=r.x*scale,y=r.y*scale,room=boardHeight*scale;
+    const width=70,height=32,gap=6;
+    let left=Math.max(gap,Math.min(x+w-width,boardPixels-width-gap))-x;
+    let top=h+gap;
+    if(y+top+height+gap>room){
+        if(y>=height+gap*2)top=-height-gap;
+        else{
+            left=x+w+width+gap*2<=boardPixels?w+gap:-width-gap;
+            top=12;
+        }
+    }
+    return {left,top,right:"auto"};
+}
+function ReceiptActions({item,receipts,onDelete,board}){
+    const [width,setWidth]=useState(0);
+    useLayoutEffect(()=>{
+        const el=board.current;
+        setWidth(el.clientWidth);
+        const observer=new ResizeObserver(([entry])=>setWidth(entry.contentRect.width));
+        observer.observe(el);
+        return ()=>observer.disconnect();
+    },[board]);
+    const icon=children=>h("svg",{viewBox:"0 0 24 24",width:20,height:20,fill:"none",
+        stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true},...children);
+    const turn=icon([
+        h("path",{d:"M1.9 10A10.4 10.4 0 0 1 19 4.6L21 7m0-5v5h-5M22.1 14A10.4 10.4 0 0 1 5 19.4L3 17m0 5v-5h5"}),
+        h("rect",{x:8.7,y:6.6,width:6.6,height:10.8,rx:0.7,transform:"rotate(-31 12 12)"})
+    ]);
+    const trash=icon([h("path",{d:"M3 6h18M9 6V3h6v3M5.5 6l1 13q.1 2 2 2h7q1.9 0 2-2l1-13M10 10v7m4-7v7"})]);
+    return h("div",{className:"st-receipt-actions",style:actionPosition(item,width),onPointerDown:e=>e.stopPropagation()},
+        btn(turn,()=>receipts.place(item.url,rotate(item)),{className:"st-turn-receipt",
+            "aria-label":"시계방향으로 90도 회전",title:"시계방향으로 90도 회전"}),
+        btn(trash,onDelete,{className:"st-delete-receipt","aria-label":"증빙 삭제",title:"증빙 삭제 (Delete)","aria-keyshortcuts":"Delete"}));
 }
 
 function ReceiptBoard({receipts,busy}){
     const board=useRef(null),gesture=useRef(null);
     const [selected,select]=useState(null);
+    function discard(item){
+        if(busy||receipts.editing||gesture.current||selected!==item.url)return;
+        select(null);
+        board.current.closest(".st-receipt-area").focus({preventScroll:true});
+        receipts.remove(item.url);
+    }
     const corners={nw:"왼쪽 위",ne:"오른쪽 위",sw:"왼쪽 아래",se:"오른쪽 아래"};
     function position(event){
         const rect=board.current.getBoundingClientRect();
@@ -178,7 +256,13 @@ function ReceiptBoard({receipts,busy}){
                 role:"group","aria-label":item.name,onFocus:()=>select(item.url),
                 onPointerDown:e=>start(e,item,null),
                 onKeyDown:e=>{
-                    if(busy||e.target!==e.currentTarget)return;
+                    if(busy||!active||receipts.editing)return;
+                    if(e.key==="Delete"&&!e.isComposing&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+                        e.preventDefault();e.stopPropagation();
+                        if(!e.repeat)discard(item);
+                        return;
+                    }
+                    if(e.target!==e.currentTarget)return;
                     const step=e.shiftKey?10:1,delta={ArrowUp:[0,-step],ArrowDown:[0,step],ArrowLeft:[-step,0],ArrowRight:[step,0]}[e.key];
                     if(delta){e.preventDefault();receipts.place(item.url,move(item,...delta));}
                 },
@@ -187,9 +271,7 @@ function ReceiptBoard({receipts,busy}){
                     transform:"translate(-50%,-50%) rotate("+item.place.turn*90+"deg)"}}),
                 active&&!busy&&Object.entries(corners).map(([corner,label])=>
                     h("span",{key:corner,className:"st-size-handle "+corner,title:label+" 크기 조절",onPointerDown:e=>start(e,item,corner)})),
-                active&&!busy&&btn("↻",()=>receipts.place(item.url,rotate(item)),{className:"st-turn-receipt",
-                    "aria-label":"시계방향으로 90도 회전",title:"시계방향으로 90도 회전",
-                    onPointerDown:e=>e.stopPropagation()}));
+                active&&!busy&&h(ReceiptActions,{item,receipts,board,onDelete:()=>discard(item)}));
         }));
 }
 
