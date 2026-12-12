@@ -562,7 +562,11 @@ export function officeNotes(d,v,seed) {
         add("수당 내 여비 확인","요청기관 지급명세에서 강의료·감독수당·심사비에 교통비나 식비가 포함됐는지 확인");
     if (seed.frequent && v.legs[0]?.from && v.legs[0].from!==seed.frequent)
         add("출발지 확인","이번 출발지 "+v.legs[0].from+". 거주지에서 직접 출발했다면 실제 출발지의 증빙을 확인하고 근무지 출발 운임과 비교");
-    if (d.end && (v.hasHotel || v.legs.some(l=>["철도","선박","항공","공동임차"].includes(l.mode))))
+    // Compare calendar dates independently of the browser time zone.
+    const finish=new Date(d.end+"T00:00:00Z");
+    const elapsed=(Date.parse(d.signed+"T00:00:00Z")-finish.getTime())/86400000;
+    const showDeadline=!seed.desktop || elapsed>(finish.getUTCDay()===5?3:1);
+    if (showDeadline && d.end && (v.hasHotel || v.legs.some(l=>["철도","선박","항공","공동임차"].includes(l.mode))))
         notes.push({title:"정산기한",text:"종료 다음 날부터 2주일 이내 신청",
             citation:"「공무원 여비 규정」 제8조의2(여비의 결제와 정산 등)"});
     if (d.driverChecked===true) add("운전원 출장","출장명령에서 차량 운행 업무인지, 교육·회의 등 별도 용무인지 확인");

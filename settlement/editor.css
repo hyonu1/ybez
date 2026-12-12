@@ -643,3 +643,115 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
     height: 21px;
     align-self: flex-start;
 }
+
+/* Desktop settlement workspace. Keep document and compact layouts separate. */
+@media screen {
+    .st-studio-icon,.st-preview-title { display:none; }
+}
+@media screen and (min-width:1100px) {
+    .st-dialog.st-desktop-form[open] { border:0; border-radius:15px; box-shadow:0 12px 50px #19344120; }
+    .st-desktop-form .st-header { background:#103640; color:white; border:0; padding:0 25px; min-height:60px; }
+    .st-desktop-form .st-header>span,.st-desktop-form .st-preview nav button,.st-desktop-form .st-editor>h2 {
+        display:flex; align-items:center; gap:9px;
+    }
+    .st-desktop-form .st-studio-icon { display:block; flex:none; pointer-events:none; }
+    .st-desktop-form .st-header .st-studio-icon { background:#83e6bf; color:#123e40; padding:5px; width:31px; height:31px; border-radius:10px; }
+    .st-desktop-form .st-header h1 { color:#d3e9eb; border-color:#547077; font-weight:400; }
+    .st-desktop-form .st-header>button { background:#214650; border:1px solid #57717b; box-shadow:none; border-radius:8px; color:white; }
+    .st-desktop-form .st-preview { background:#edf1f4; border-color:#cdd9dc; }
+    .st-desktop-form .st-preview nav,.st-desktop-form .st-editor>h2 {
+        background:white; border-bottom:1px solid #d7e0e4; min-height:54px; align-items:center; padding:0 23px; gap:10px;
+        font-size:17px; font-weight:700; color:#163742; margin:0;
+    }
+    .st-desktop-form .st-preview-title { display:block; margin-right:auto; white-space:nowrap; }
+    .st-desktop-form .st-preview nav button { height:34px; border:0; border-radius:7px; background:none; color:#536777; font-weight:bold; padding:0 13px; box-shadow:none; }
+    .st-desktop-form .st-preview nav button[aria-pressed=true] { background:#def3eb; color:#006654; height:34px; border:0; box-shadow:none; }
+    .st-desktop-form .st-editor>h2 svg { color:#008573; }
+    .st-desktop-form .st-editor-scroll { background:#f3f6f8; }
+    .st-desktop-form .st-editor-scroll>.st-field { border-radius:0; border:0; border-bottom:1px solid #e8edef; margin:0; background:white; box-shadow:none; }
+    .st-desktop-form .st-editor-scroll>.st-group-start { border-radius:12px 12px 0 0; margin-top:14px; }
+    .st-desktop-form .st-editor-scroll>.st-field:has(+.st-group-start),.st-desktop-form .st-editor-scroll>.st-field:last-child { border-radius:0 0 12px 12px; }
+    .st-desktop-form .st-field>.st-label { color:#23404f; letter-spacing:-.35px; }
+    .st-desktop-form .st-required-tag { background:#ffede3; color:#9b390b; border-radius:4px; }
+    .st-desktop-form .st-editor>footer { background:white; box-shadow:0 -3px 14px #183b4b08; padding:12px 22px; }
+}
+@media screen and (min-width:1500px) {
+    .st-desktop-form .st-page-scroll { padding:14px; }
+    .st-desktop-form .st-editor-scroll { padding:0 18px 14px; }
+    .st-desktop-form .st-editor-scroll>.st-field { padding:10px 16px; grid-template-columns:108px minmax(0,1fr); }
+    .st-desktop-form .st-field>.st-label { font-size:15px; }
+    .st-desktop-form .st-editor-scroll :is(.st-applicant,input:not([type=checkbox]),textarea) { font-size:15px; }
+}
+
+/* PC settlement controls and proof instructions */
+.st-jumps {display:none}
+@media screen {
+    .st-desktop-form .st-receipt-area:has(.st-drop-guide) { background:#f8fbfb; border:1px dashed #88aba9; }
+    .st-desktop-form .st-receipt-area.is-over:has(.st-drop-guide) { background:#e0f5ed; }
+    .st-drop-guide { color:#193d48; font-size:clamp(14px,1.05vw,16px); line-height:1.55; letter-spacing:-.25px; margin-bottom:14px; }
+    .st-drop-guide strong { display:block; font-size:1.06em; margin-bottom:12px; }
+    .st-drop-guide>div+div { margin-top:9px; }
+    .st-keys { display:inline-flex; align-items:center; vertical-align:middle; gap:4px; margin-right:4px; white-space:nowrap; color:#496672; }
+    .st-keys kbd { display:inline-grid; place-items:center; min-width:1.85em; height:1.85em; padding:0 .42em; font:700 .94em/1 var(--st-document-font);
+        border:1px solid #9cb0b9; border-bottom-width:2px; border-radius:6px; color:#153d4c; background:linear-gradient(white,#f1f5f7); box-shadow:0 1px 1px #17384b15; }
+    .st-keys svg { width:1em; height:1em; }
+    .st-desktop-form .st-receipt-notice { border-top:1px solid #d6e2e3; padding-top:14px; font-size:13px; }
+    .st-desktop-form .st-receipt-tools>small:first-of-type {font-size:13px}
+}
+@media screen and (min-width:1100px) {
+    .st-jumps { display:flex; margin-left:auto; gap:5px; }
+    .st-jumps button { color:#526878; font-size:14px; font-weight:700; border:none; background:none; padding:8px 12px; border-radius:7px; }
+    .st-jumps button[aria-current],.st-jumps button:hover { background:#def3eb; color:#006856; }
+    .st-dialog.st-desktop-form .st-editor .st-check {cursor:pointer;color:#173849}
+    .st-dialog.st-desktop-form .st-editor input[type=checkbox] {accent-color:#007b6d}
+    html body .st-dialog.st-desktop-form .st-leg-places .input-line .input-region-tag {background:#e6f1f5!important;color:#28566d!important;border:0!important;box-shadow:none!important;font-size:12px!important}
+    .st-dialog.st-desktop-form .st-editor footer .st-output {display:flex;align-items:center;gap:9px}
+.st-dialog.st-desktop-form .st-field:has(.st-routes,.st-period,.st-evidence-options:not(:empty),.st-receipt-total){align-items:start}
+.st-dialog.st-desktop-form .st-field:has(.st-routes,.st-period,.st-evidence-options:not(:empty),.st-receipt-total)>.st-label{padding-top:4px}
+.st-dialog.st-desktop-form .st-field:has(.st-segment){padding-block:6px}
+.st-dialog.st-desktop-form .st-segment[aria-label="여비 지급등급"]{padding:1px;height:26px;width:94px;box-sizing:border-box;vertical-align:middle}
+.st-dialog.st-desktop-form .st-segment[aria-label="여비 지급등급"]::before{inset:1px auto 1px 1px;width:calc(50% - 1px);box-shadow:none}
+.st-dialog.st-desktop-form .st-segment[aria-label="여비 지급등급"] button{padding:0;min-height:22px;height:22px;font-size:13px;line-height:22px}
+.st-dialog.st-desktop-form .st-row:has([aria-label="식사 제공"]){display:grid;grid-template-columns:max-content 78px auto;gap:9px;min-height:28px}
+.st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"]{display:flex;gap:7px}
+.st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"] button,.st-dialog.st-desktop-form .st-lodging-buttons .st-quick-button{height:28px;min-height:28px;min-width:66px;font-size:13px;font-weight:700;border:1px solid #a7bbc9;color:#1e445e;padding:0 10px;background:#f9fbfd;box-shadow:0 1px 2px #18354d0c;border-radius:6px}
+.st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"] button[aria-pressed=true],.st-dialog.st-desktop-form .st-lodging-buttons .st-quick-button[data-active]{color:white;background:#1d4367;border-color:#1d4367;box-shadow:none}
+.st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"] button:hover,.st-dialog.st-desktop-form .st-lodging-buttons .st-quick-button:hover{border-color:#235e8c;outline:1px solid #235e8c}
+.st-dialog.st-desktop-form .st-row:has([aria-label="식사 제공"])>label,.st-dialog.st-desktop-form .st-overtime-meal label{display:inline-flex;align-items:center;gap:5px;font-size:14px}
+.st-dialog.st-desktop-form .st-overtime-meal{grid-column:3;gap:10px;height:28px}
+.st-dialog.st-desktop-form .st-editor .st-row input[type=number]{height:28px;min-height:28px;padding:2px 4px;width:56px;text-align:center;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+.st-dialog.st-desktop-form .st-evidence-options>div>small{font-size:12px;line-height:1.42;margin-top:3px;word-break:keep-all;overflow-wrap:anywhere;color:#40596a}
+.st-dialog.st-desktop-form .st-evidence-options .st-check{font-size:14px}
+.st-dialog.st-desktop-form .st-sponsor-row,.st-dialog.st-desktop-form .st-sponsor-items{align-items:center}
+.st-dialog.st-desktop-form .st-receipt-total :is(.st-check,.st-popup-money,.st-popup-money input){font-size:13px}
+.st-dialog.st-desktop-form .st-editor .st-check{font-size:14px;color:#173849}
+.st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"] button,.st-dialog.st-desktop-form .st-lodging-buttons .st-quick-button{border-color:#b9cbd2;background:white;font-size:14px;box-shadow:none}
+.st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"] button[aria-pressed=true],.st-dialog.st-desktop-form .st-lodging-buttons .st-quick-button[data-active]{background:#173f52;border-color:#173f52}
+.st-dialog.st-desktop-form .st-segment[aria-label="여비 지급등급"]::before{background:#007866}
+.st-dialog.st-desktop-form .st-evidence-options:not(:empty){padding:0;border:none;background:none;gap:7px;margin-top:8px}
+.st-dialog.st-desktop-form .st-evidence-options>div{border:1px solid #d8e3e9;background:#f7f9fb;border-radius:9px;padding:10px}
+.st-dialog.st-desktop-form .st-evidence-options>div:has(input:checked){background:#edf9f4;border-color:#60b49f}
+.st-dialog.st-desktop-form .st-rental-hint{font-size:13px;margin:7px 0;color:#526674}
+.st-dialog.st-desktop-form .st-editor footer .st-output{background:#007964;border:1px solid #007964;box-shadow:none;color:white;height:42px;border-radius:8px;font-size:15px}
+.st-dialog.st-desktop-form .st-editor footer .st-print{background:white;color:#174557;border-color:#afc2ca}
+.st-dialog.st-desktop-form .st-evidence-options>div {align-self:stretch;padding:7px}
+.st-dialog.st-desktop-form .st-evidence-options>div>small {font-size:12px;line-height:1.4}
+.st-dialog.st-desktop-form .st-editor .st-row:has([aria-label="식사 제공"]) {grid-template-columns:max-content 78px minmax(0,1fr)}
+.st-dialog.st-desktop-form .st-overtime-meal {white-space:nowrap}
+}
+
+@media screen {
+    .st-desktop-form .st-time>button {
+        display:grid; place-items:center; right:2px; width:25px; height:28px; padding:0; color:#172735; border-radius:5px;
+    }
+    .st-desktop-form .st-time>button:hover,.st-desktop-form .st-time>button[aria-expanded=true] {background:#def3eb;color:#006654}
+    .st-desktop-form .st-time>input {padding-right:26px!important}
+    dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {align-items:center;justify-content:center;padding:0!important}
+    .st-desktop-form .st-search-symbol svg,.st-desktop-form .st-time>button svg {display:block;flex:none;pointer-events:none}
+    .st-desktop-form .st-receipt-total .st-popup-money input {width:100px;text-align:right;font-variant-numeric:tabular-nums}
+    .st-desktop-form .st-document-table td.st-trip-date {padding-inline:1px}
+    .st-desktop-form .st-date-fit {container-type:inline-size;width:100%}
+    .st-desktop-form .st-trip-date .st-sheet-cell {
+        white-space:nowrap; padding-inline:0; font-size:min(15px,15cqi); font-variant-numeric:tabular-nums;
+    }
+}
