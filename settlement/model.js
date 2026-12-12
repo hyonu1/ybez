@@ -14,6 +14,9 @@ export const sponsorDefaults=["일비","식비"];
 export const hotelSlip = "숙박비 매출전표";
 export const trainingEvidence = "교육훈련 증빙 — 입교 안내문에서 교육기간, 제공 식수, 숙소 제공일과 교육생 부담액 확인";
 export const needsRoadReference = mode => mode==="자가용" || mode==="공동임차";
+export const selectedModes = leg => leg.picks ?? (leg.mode ? [leg.mode] : []);
+export const hasMode = (leg,mode) => selectedModes(leg).includes(mode);
+export const needsRoadFare = leg => selectedModes(leg).some(needsRoadReference);
 export const money = value => Number(value).toLocaleString("ko-KR") + "원";
 export function isoDate(date) {
     const pad = n => String(n).padStart(2, "0");
@@ -149,7 +152,14 @@ export function finishPlace(d, id, field) {
 export function updateLeg(d, id, field, value) {
     const old = d.legs.find(l => l.id === id);
     if (!old) return d;
-    const next = d.legs.map(l => l.id === id ? {...l, [field]: value} : l);
+    const next = d.legs.map(l => {
+        if(l.id!==id)return l;
+        if(field==="mode" && l.picks) {
+            const rest=l.picks.filter(m=>m!==l.mode && m!==value);
+            return {...l,mode:value,picks:[value,...rest]};
+        }
+        return {...l,[field]:value};
+    });
     if (d.firstEntry && (field === "from" || field === "to")) {
         const i = next.findIndex(l => l.id === id);
         const pair = (i === 0) === (field === "from") ? "origin" : "destination";
@@ -178,7 +188,7 @@ export function route(d) {
         const first = rows[0];
         rows.push({...leg, from: leg.from ?? rows.at(-1)?.to ?? "", to: leg.to ?? first?.from ?? "",
             date: Object.hasOwn(d,"tripDays") && d.start===d.end ? d.start : leg.date || (leg.part === "back" ? d.end : d.start),
-            mode: d.modes.length === 1 ? d.modes[0] : (d.modes.includes(leg.mode) ? leg.mode : "")});
+            mode: leg.picks ? leg.mode : d.modes.length === 1 ? d.modes[0] : (d.modes.includes(leg.mode) ? leg.mode : "")});
     }
     return rows;
 }
@@ -218,7 +228,7 @@ export function insertWaypoint(d, id) {
     const leg = d.legs[index];
     const mode = d.modes.includes(leg.mode) ? leg.mode : preferredMode(d.modes);
     const first = {...leg, mode, to:"", fare:null};
-    const onward = {...newLeg(leg.part, null, leg.to), mode, date:leg.date};
+    const onward = {...newLeg(leg.part, null, leg.to), mode, date:leg.date, picks:leg.picks};
     const legs = [...d.legs];
     legs.splice(index, 1, first, onward);
     return reconcileLegs({...d, firstEntry:null}, legs);
@@ -236,40 +246,74 @@ export function removeStop(d, id) {
     legs.splice(index, 1);
     return reconcileLegs(d, legs);
 }
+// Keep the existing fare mode while it remains selected. Additional buttons are
+// independent per leg and supply the printed transport, receipts and checklist.
+function withPicks(leg,picks) {
+    const mode=picks.includes(leg.mode) ? leg.mode : preferredMode(picks);
+    return {...leg,picks,mode,fare:mode===leg.mode ? leg.fare : null};
+}
+export function toggleLegMode(d,id,mode) {
+    const legs=d.legs.map(l=>{
+        if(l.id!==id)return l;
+        const picks=selectedModes(l);
+        return withPicks(l,picks.includes(mode)?picks.filter(m=>m!==mode):[...picks,mode]);
+    });
+    return {...d,legs};
+}
 export function changeModes(d, mode, selectFallback=false) {
-    const chosen = d.modes.includes(mode) ? d.modes.filter(k => k !== mode) : [...d.modes,mode];
+    const adding=!d.modes.includes(mode);
+    const chosen = adding ? [...d.modes,mode] : d.modes.filter(k => k !== mode);
     const allowed = new Set(chosen.flatMap(k => proofOptions[k]));
     const previous = new Map(route(d).map(l => [l.id,l.mode]));
-    const primary = d.shipRoute && chosen.length>1 ? chosen.filter(m=>m!=="선박") : chosen;
-    const fallback = selectFallback || primary.length === 1 ? preferredMode(primary) : "";
+    const fallback = selectFallback || chosen.length===1 ? preferredMode(chosen) : "";
     const legs = d.legs.map(l => {
+        if (selectFallback || l.picks) {
+            const picks=selectedModes(l).filter(m=>chosen.includes(m));
+            if (adding && selectFallback && !picks.includes(mode)) picks.push(mode);
+            return withPicks(l,chosen.length===1 ? chosen : picks);
+        }
         const prior = previous.get(l.id);
-        const mode = primary.includes(prior) ? prior : fallback;
-        return mode === prior ? {...l,mode} : {...l,mode,fare:null};
+        const next = chosen.includes(prior) ? prior : fallback;
+        return next===prior ? {...l,mode:next} : {...l,mode:next,fare:null};
     });
-    return {...d,modes:chosen,legs,proofs:d.proofs.filter(p=>allowed.has(p)),
+    return {...d,modes:chosen,legs,autoModes:(d.autoModes||[]).filter(m=>chosen.includes(m)),
+        proofs:d.proofs.filter(p=>allowed.has(p)),
         proofLegs:Object.fromEntries(Object.entries(d.proofLegs).filter(([p])=>allowed.has(p)))};
 }
-// Keep the base mode for fare, vehicle and passenger calculations. A ferry is an
-// additional part of that same row. A manual uncheck survives edits and reopen.
-export function syncTrip(d,previous,seed) {
-    if (!seed.desktop || (d.legs===previous?.legs && d.modes===previous?.modes)) return d;
-    const ferryRows=route(d).filter(l=>seed.usesFerry?.(l.from,l.to));
-    const shipRoute=ferryRows.map(l=>JSON.stringify([l.from,l.to])).join("|");
-    let autoShip=!!d.autoShip && d.modes.includes("선박");
-    if (shipRoute && !d.modes.includes("선박") && shipRoute!==d.shipRoute) {
-        d={...d,modes:[...d.modes,"선박"]};
-        autoShip=true;
-    } else if (!shipRoute && autoShip) {
-        d=changeModes(d,"선박",true);
-        autoShip=false;
+export function syncTrip(d,previous,seed,refresh=false) {
+    if (!seed.desktop || (!refresh && d.legs===previous?.legs && d.modes===previous?.modes)) return d;
+    const rows=route(d);
+    // Until a re-opened route is resolved, retain the prior defaults for this exact pair.
+    const paths=rows.map(l=>JSON.stringify([l.from,l.to]));
+    const detected=rows.map((l,i)=>seed.edgeModes?.(l.from,l.to) ??
+        (l.edgePath===paths[i] ? l.edgeDefaults : []));
+    const automatic=d.autoModes || [];
+    const manual=d.modes.filter(m=>!automatic.includes(m));
+    const chosen=d.modes.filter(m=>manual.includes(m)||detected.some(list=>list.includes(m)));
+    const legs=d.legs.map((l,i)=>{
+        const edges=detected[i];
+        let picks=selectedModes(l);
+        if (l.edgePath!==paths[i] || String(l.edgeDefaults)!==String(edges)) {
+            picks=picks.filter(m=>!automatic.includes(m) || edges.includes(m));
+            for(const m of edges) {
+                if (!chosen.includes(m)) chosen.push(m);
+                if (!picks.includes(m)) picks=[...picks,m];
+            }
+        }
+        return withPicks({...l,edgePath:paths[i],edgeDefaults:edges},picks);
+    });
+    if (chosen.length===1) {
+        for (let i=0;i<legs.length;i++) if(!legs[i].picks.length)
+            legs[i]=withPicks(legs[i],chosen);
     }
-    const proofs=[...d.proofs];
-    for (const mode of d.modes) {
+    const autoModes=chosen.filter(m=>!manual.includes(m));
+    const allowed=new Set(chosen.flatMap(m=>proofOptions[m]));
+    const proofs=d.proofs.filter(p=>allowed.has(p));
+    for(const mode of chosen) {
         const proof=proofOptions[mode][0];
         if (proof && !previous?.modes.includes(mode) && !proofs.includes(proof)) proofs.push(proof);
     }
-    return {...d,proofs,autoShip,shipRoute,shipLegs:ferryRows.map(l=>l.id)};
+    return {...d,legs,modes:chosen,autoModes,proofs};
 }
 export function majority(history) {
     const places = (Array.isArray(history) ? history : []).map(h => h?.from?.trim()).filter(Boolean);
@@ -335,7 +379,7 @@ function desktopLodging(d,seed,info,nights,provided,friends) {
             friends:nights-provided-reservedLocal,travel:2}};
 }
 export function details(d, seed) {
-    const legs = route(d).map(l=>({...l,withShip:!!d.shipLegs?.includes(l.id) && d.modes.includes("선박")}));
+    const legs = route(d);
     const destination = legs.filter(l => l.part === "out").at(-1)?.to || "";
     const nights = Math.max(0, (Date.parse(d.end) - Date.parse(d.start)) / 86400000) || 0;
     const provided = d.hotelProvided ? nights : Math.min(nights,Math.max(0, Number(d.providedNights)||0));
@@ -346,8 +390,8 @@ export function details(d, seed) {
     const cap = d.claimClass === 2 && info && hasHotel ? info.perNight * paidNights : null;
     const paid = hasHotel ? asNumber(d.hotelPaid) : null;
     const recognized = paid == null ? null : d.claimClass === 1 ? paid : cap == null ? null : Math.min(cap,paid);
-    const selectedProofs=legs.some(l=>l.mode==="동승")
-        ? d.proofs.filter(proof=>legs.some(l=>proofOptions[l.mode]?.includes(proof) || (l.withShip && proofOptions["선박"].includes(proof))))
+    const selectedProofs=seed.desktop || legs.some(l=>l.mode==="동승")
+        ? d.proofs.filter(p=>legs.some(l=>selectedModes(l).some(m=>proofOptions[m].includes(p))))
         : d.proofs;
     const lodging=seed.desktop ? desktopLodging(d,seed,info,nights,provided,friends) : {paidNights,hasHotel,cap,paid,recognized,roomRecognized:recognized};
     const receipts = [...selectedProofs, ...(lodging.hasHotel && d.hotelProof ? [hotelSlip] : []),
@@ -363,7 +407,7 @@ export function details(d, seed) {
             const v = l.fare === null ? selected?.amount : asNumber(l.fare);
             if (v != null && Number.isFinite(v)) amount = money(v);
         }
-        const references=needsRoadReference(l.mode) ? seed.fareReferences?.(l.from,l.to) : undefined;
+        const references=needsRoadFare(l) ? seed.fareReferences?.(l.from,l.to) : undefined;
         return {...l,tier,amount,references};
     });
     const visits=legs.at(-1)?.part==="back" ? legs.slice(0,-1) : legs;
@@ -392,7 +436,7 @@ export function validation(d, v) {
 }
 function carEvidenceLegs(name,d,v) {
     const selected=d.proofLegs[name];
-    return v.legs.filter(l=>l.mode==="자가용" && (!selected?.length || selected.includes(l.id)));
+    return v.legs.filter(l=>hasMode(l,"자가용") && (!selected?.length || selected.includes(l.id)));
 }
 function routeLabel(legs) {
     const points=[];
@@ -520,7 +564,7 @@ function rentalNotes(legs,seed) {
 export function officeNotes(d,v,seed) {
     const notes=[];
     const add=(title,text,boldText)=>notes.push({title,text,boldText});
-    const byMode=mode=>v.legs.filter(l=>l.mode===mode || (mode==="선박" && l.withShip));
+    const byMode=mode=>v.legs.filter(l=>hasMode(l,mode));
     const segments=legs=>legs.filter(l=>l.from && l.to).map(l=>[l.date && shortDate(l.date),l.from+"→"+l.to].filter(Boolean).join(" ")).join(" · ");
     const agency=segments(byMode("관용차"));
     add("일비 감액 확인",agency ? agency+" 관용차 이용, 해당일 일비 1/2 감액 여부 확인"
@@ -543,10 +587,12 @@ export function officeNotes(d,v,seed) {
         mealLines.push("주최기관 지급명세에서 식비 지급액 확인, 같은 식사의 중복 차감 여부 확인");
     add("식비 감액 확인"+(meals?" · "+d.meals+"식 제공":""),mealLines.join("\n"));
 
-    const reference=referenceNote(v.legs,seed);
+    const roadRows=v.legs.map(l=>hasMode(l,"공동임차") ? {...l,mode:"공동임차"} :
+        hasMode(l,"자가용") ? {...l,mode:"자가용"} : l);
+    const reference=referenceNote(roadRows,seed);
     if (reference) notes.push(reference);
-    if (d.modes.includes("공동임차") || byMode("공동임차").length)
-        notes.push(...rentalNotes(v.legs,seed));
+    if (byMode("공동임차").length || (!seed.desktop && d.modes.includes("공동임차")))
+        notes.push(...rentalNotes(roadRows,seed));
     for (const name of d.proofs.filter(s=>proofOptions["자가용"].includes(s))) {
         if (carEvidenceLegs(name,d,v).length)
             add(name,carProofHint(name,d,v), name==="주유영수증"?fuelExclusion(v):undefined);
@@ -588,7 +634,7 @@ export function officeNotes(d,v,seed) {
     const finish=new Date(d.end+"T00:00:00Z");
     const elapsed=(Date.parse(d.signed+"T00:00:00Z")-finish.getTime())/86400000;
     const showDeadline=!seed.desktop || elapsed>(finish.getUTCDay()===5?3:1);
-    if (showDeadline && d.end && (v.hasHotel || v.legs.some(l=>["철도","선박","항공","공동임차"].includes(l.mode))))
+    if (showDeadline && d.end && (v.hasHotel || v.legs.some(l=>["철도","선박","항공","공동임차"].some(m=>hasMode(l,m)))))
         notes.push({title:"정산기한",text:"종료 다음 날부터 2주일 이내 신청",
             citation:"「공무원 여비 규정」 제8조의2(여비의 결제와 정산 등)"});
     if (d.driverChecked===true) add("운전원 출장","출장명령에서 차량 운행 업무인지, 교육·회의 등 별도 용무인지 확인");

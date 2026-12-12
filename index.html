@@ -49883,19 +49883,33 @@ const App = () => {
             const grades = gradeSegmentsForUi.map((seg,i) => gradeChoiceForUiSegment(seg,i));
             const selectedGrade = grades.length ? [...new Set(grades.map(k => k === "pre" ? "우등" : "일반"))].join("·") :
                 source?.pre > 0 ? (grade === "pre" ? "우등" : "일반") : "";
-            function usesFerry(a,b) {
-                if (!a || !b || a===b || ybezIsEndpointIntraTrip(a,b)) return false;
-                const isShip = leg => [leg.kind,leg.mode,leg.edge_type,leg.segment_type,leg.transport_mode,leg.transport]
-                    .some(type => /^(ferry|dosun|ship|선박|여객선|도선)$/i.test(type));
+            // Use the selected route (including ALT) for both directions of a return trip.
+            const legEdges = new Map();
+            const edgeKey = (a,b)=>JSON.stringify([a,b]);
+            function transportEdges(legs) {
+                const types = new Set(legs.filter(Boolean).flatMap(l=>[l.kind,l.mode,l.edge_type,l.segment_type,l.transport_mode,l.transport]
+                    .filter(Boolean).map(t=>String(t).toLowerCase())));
+                const match = (...names)=>names.some(n=>types.has(n));
+                return [match("rail","train","철도","기차") && "철도",
+                    match("ferry","dosun","ship","선박","여객선","도선") && "선박",
+                    match("air","flight","항공") && "항공"].filter(Boolean);
+            }
+            const currentRoute = !(showVia && nz(via)) && result && calcSt==="done" &&
+                normalizeCity(from)===normalizeCity(calculatedFrom || "") && normalizeCity(to)===normalizeCity(calculatedTo || "");
+            const selectedEdges = transportEdges([...(source?.segments || []),...(source?.areaSegments || []),
+                ...(source?.islandLegs || []),{kind:source?.jejuAxisKind}]);
+            function edgeModes(a,b) {
+                if (!a || !b || a===b || ybezIsEndpointIntraTrip(a,b)) return [];
                 const ordered = r108p6ResolvePair(a,b);
-                if (ordered) return ordered.legs.some(isShip);
-                if (!(showVia && nz(via)) && a===from && b===to && result && calcSt==="done" &&
-                    normalizeCity(a)===normalizeCity(calculatedFrom || "") && normalizeCity(b)===normalizeCity(calculatedTo || "")) {
-                    if (parts.some(isShip)) return true;
-                    if (source?.__ybezConnectedDirect && source.areaSegments?.length) return false;
-                }
-                // Other directions and edits in the form use the existing endpoint access data.
-                return [a,b].some(name => ISLAND_DB[name]?.type==="ship" || isShip(ybezP3BIslandEdge(name) || {}));
+                if (ordered) return transportEdges(ordered.legs);
+                if (currentRoute && ((a===from && b===to) || (a===to && b===from)) &&
+                    (selectedEdges.length || source?.__ybezConnectedDirect)) return selectedEdges;
+                const cached = legEdges.get(edgeKey(a,b)) || legEdges.get(edgeKey(b,a));
+                if (cached) return cached;
+                const stored = ybezStoredPrimary(a,b,desktopRouteHeaderD431);
+                const endpoints = [a,b].map(n=>ISLAND_DB[n]?.type==="ship" ? {kind:"ship"} : ybezP3BIslandEdge(n));
+                const fallback = transportEdges([...(stored?.segments || []),...endpoints]);
+                return fallback.length || stored ? fallback : null;
             }
             function storedFare(a,b,tier) {
                 const entry = ybezStoredPrimary(a,b,desktopRouteHeaderD431);
@@ -49919,6 +49933,7 @@ const App = () => {
                         canonicalOrigin:normalizeCity(a),canonicalDestination:normalizeCity(b),gradePreference:grade,
                         desktopRegionalFare:desktopRouteHeaderD431});
                     view=resolved?.result || ybezStoredPrimary(a,b,desktopRouteHeaderD431);
+                    if (view) legEdges.set(edgeKey(a,b),transportEdges([...(view.areaSegments || []),...(view.segments || []),...(view.islandLegs || [])]));
                 }
                 if(!view)return [];
                 if(view.__ybezConnectedDirect){
@@ -49930,7 +49945,7 @@ const App = () => {
                 const rural=connectedInputRows(r108p6CollectManualRuralLegs(view,a,b),[]);
                 return routeFareGroups(view,pair || view.gradeSegmentOverride,rural,adjustment);
             }
-            openSettlement({desktop:dockDesktopMenu, CityInput:AcInput, regionLabelForName:inputRegionLabelForName, cityList, mascotMap, history, from, to, readBusFares, usesFerry, via:showVia ? nz(via) : "",
+            openSettlement({desktop:dockDesktopMenu, CityInput:AcInput, regionLabelForName:inputRegionLabelForName, cityList, mascotMap, history, from, to, readBusFares, edgeModes, via:showVia ? nz(via) : "",
                 training:tripType === "training", passengerUnits:transportReasonUnitsById.transport_passenger,
                 setPassengerUnits:units=>setTransportReasonUnits("transport_passenger", units),
                 claimClass:travelExpenseClass, meals:ded.meal_provided_count, modes:govVehicleFullyCoversTrip ? ["관용차"] :
@@ -52117,6 +52132,15 @@ if (!(window === top && window.ybezStart?.isShell())) mountYbezApp();
 }
 </style>
 
+<style id="settlement-deduct-axis">
+@media (min-width:1500px) {
+  html:not(.ybez-desktop-mini):not(.ybez-desktop-tablet):not(.ybez-desktop-compact)
+  .dashboard.d51-dashboard-shell .d42-desktop-tablet-presentation
+  .expense-ledger > .expense-item:is(:nth-child(2),:nth-child(4)) > .expense-main-row > .expense-action-cell {
+    transform:translateY(-50%)!important;
+  }
+}
+</style>
 <script id="d5-4-desktop-axis-align">
 /* D5.4-AXIS-ALIGN · Desktop(>=1500px) 전용 레이아웃 정렬 스크립트.
    여비 계산 로직/상태와 완전히 무관 - 순수 시각적 위치(translate)만 다룸.

@@ -250,7 +250,7 @@ function appendRoutes(section,front,titleSample,page,id,styles){
             attrs(first(cell,"cellSz"),{width:widths[c],height:heights[r]});
             attrs(first(cell,"cellMargin"),{left:350,right:350,top:250,bottom:250});
             const list=first(cell,"subList"),p=first(list,"p");
-            attrs(list,{vertAlign:"CENTER",lineWrap:r>0 && c===5?"SQUEEZE":"BREAK"});p.setAttribute("paraPrIDRef",styles.dataPara);
+            attrs(list,{vertAlign:"CENTER",lineWrap:r>0 && (c===5 || (c===1 && page.rows[r-1].mode.includes("·")))?"SQUEEZE":"BREAK"});p.setAttribute("paraPrIDRef",styles.dataPara);
             const reference=r>0 && c===5?fareCell(page.rows[r-1]).reference:"";
             putAmount(p,value,r===0?styles.heading:c===5&&isFareAmount(value)?styles.fare:styles.form,reference,styles);
             list.replaceChildren(p);tr.append(cell);

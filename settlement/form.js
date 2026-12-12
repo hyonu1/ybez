@@ -1,5 +1,5 @@
 import layout from "./form-layout.js";
-import {dateLabel, money, officeNotes, trainingEvidence} from "./model.js";
+import {dateLabel, money, officeNotes, trainingEvidence,selectedModes,modes} from "./model.js";
 
 // Logical row/column addresses come from form6.hwpx; rectangles are on its 724×1024 preview.
 export function isFareAmount(value) { return /^[\d,]+원$/.test(value); }
@@ -7,7 +7,7 @@ export function fareCell(leg) {
     const automatic=leg.fare==null || leg.fare==="";
     return {text:automatic && isFareAmount(leg.amount)?"":leg.amount,reference:""};
 }
-const modeLabel=l=>l.withShip && l.mode && l.mode!=="선박" ? l.mode+"·선박" : l.mode;
+const modeLabel=l=>modes.filter(m=>selectedModes(l).includes(m)).join("·");
 export function formFields(d, v, desktop=false) {
     const fields = [];
     function field(id, label, row, col, rect, text, opts={}) {
@@ -185,7 +185,7 @@ export async function thumbnail({fields,name,passengers}) {
             ctx.restore();
             continue;
         }
-        const lines=f.reference?f.reference.split("\n"):f.amountCell?[f.text]:wrapLines(f.text,Math.max(5,Math.floor(w/14)));
+        const lines=f.reference?f.reference.split("\n"):(f.amountCell || f.combined)?[f.text]:wrapLines(f.text,Math.max(5,Math.floor(w/14)));
         lines.forEach((line,i)=>{
             if(f.reference){
                 ctx.font=(9*c.width/595.28)+'px "휴먼명조","HCR Batang","바탕",serif';

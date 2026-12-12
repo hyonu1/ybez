@@ -1,6 +1,6 @@
 import {createDraft,syncTrip,details,withDate,updateLeg,finishPlace,addStop,insertWaypoint,removeStop,resetRoute,changeModes,validation,proofOptions,
-    modes,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,chosenFareLookup,majority,passengerUnits,
-    sponsorDefaults,setStayNights,setStayReceipt,setActualPaid,restoreTripDays,overlapDates,needsRoadReference,
+    modes,hasMode,toggleLegMode,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,chosenFareLookup,majority,passengerUnits,
+    sponsorDefaults,setStayNights,setStayReceipt,setActualPaid,restoreTripDays,overlapDates,needsRoadFare,
     overtimeMealEligible,driverApplicantKey,syncDriverChoice} from "./model.js";
 import {documentPages,isFareAmount,fareCell,numberedChecks,frontPassengerLimit,signatureLayout} from "./form.js";
 import {ReceiptArea,useReceipts,renderReceipts} from "./receipt-editor.js";
@@ -163,7 +163,7 @@ function patchPaid(s,value){
 }
 function Evidence({d,v,apply,desktop}) {
     const groupId=window.React.useId();
-    const list=d.modes.flatMap(mode=>proofOptions[mode].map(name=>[mode,name]));
+    const list=d.modes.filter(m=>!desktop || v.legs.some(l=>hasMode(l,m))).flatMap(mode=>proofOptions[mode].map(name=>[mode,name]));
     function toggle(name){
         apply(s=>{
             const proofs=s.proofs.includes(name)?s.proofs.filter(p=>p!==name):[...s.proofs,name];
@@ -172,7 +172,7 @@ function Evidence({d,v,apply,desktop}) {
         });
     }
     return h("div",{className:"st-evidence-options"},list.map(([mode,name],i)=>{
-        const selected=d.proofs.includes(name), legs=v.legs.filter(l=>l.mode===mode);
+        const selected=d.proofs.includes(name), legs=v.legs.filter(l=>hasMode(l,mode));
         const hintId=groupId+"-proof-"+i;
         return h("div",{key:name,style:desktop&&mode==="공동임차"?{gridColumn:"1 / -1"}:undefined},h(Check,{label:name,on:selected,change:()=>toggle(name),describedBy:desktop&&proofOptions["자가용"].includes(name)?hintId:undefined}),
             (desktop?proofOptions["자가용"].includes(name):selected)&&h("small",{id:desktop?hintId:undefined},receiptHint(name,d,v,desktop),
@@ -187,9 +187,9 @@ function Evidence({d,v,apply,desktop}) {
     }));
 }
 function LegMode({leg,options,choose,label}) {
-    return h("div",{className:"st-leg-modes",role:"radiogroup","aria-label":label},options.map(mode=>
-        h("label",{key:mode},h("input",{type:"radio",name:"st-mode-"+leg.id,value:mode,
-            checked:leg.mode===mode,onChange:()=>choose(mode)}),h("span",null,mode))));
+    return h("div",{className:"st-leg-modes",role:"group","aria-label":label},options.map(mode=>
+        h("label",{key:mode},h("input",{type:"checkbox",value:mode,
+            checked:hasMode(leg,mode),onChange:()=>choose(mode)}),h("span",null,mode))));
 }
 function RouteEditor({d,v,seed,apply}) {
     const [activeId,setActiveId]=useState(null);
@@ -201,7 +201,7 @@ function RouteEditor({d,v,seed,apply}) {
         : !hasWaypoint(edited) && hasWaypoint(edited-1) ? edited-1 : edited;
     const splitRow=anchor<0 ? 0 : hasWaypoint(anchor) ? anchor+1 : anchor;
     const dated=desktop && d.start && d.end && d.start<d.end;
-    const options=modes.filter(m=>d.modes.includes(m) && !(m==="선박" && d.shipRoute && d.modes.length>1));
+    const options=modes.filter(m=>d.modes.includes(m));
     const change=(id,k,val)=>apply(s=>updateLeg(s,id,k,val));
     const finish=(id,k)=>apply(s=>finishPlace(s,id,k));
 
@@ -246,7 +246,7 @@ function RouteEditor({d,v,seed,apply}) {
                 legActions),
             (options.length>1||(!desktop&&legs.length>2))&&h("div",{className:"st-leg-info"},
                 options.length>1&&(desktop
-                    ? h(LegMode,{leg:l,options,choose:m=>change(l.id,"mode",m),label:modeLabel})
+                    ? h(LegMode,{leg:l,options,choose:m=>apply(s=>toggleLegMode(s,l.id,m)),label:modeLabel})
                     : h("select",{value:l.mode,"aria-label":modeLabel,onChange:e=>change(l.id,"mode",e.target.value)},
                         h("option",{value:""},"수단 선택"),d.modes.map(m=>h("option",{key:m},m)))),
                 !desktop&&legs.length>2&&input(l.date,t=>change(l.id,"date",t),(i+1)+"구간 이동일",{type:"date",min:d.start,max:d.end})));
@@ -362,7 +362,7 @@ function BackSheet({page,edit,cellEditor,passengerCell,receipts,busy}) {
                 const cells=[["date","이동일",dateLabel(l.date)],["mode","교통편",l.mode],["from","출발지",l.from],
                     ["to","도착지",l.to],["grade","등급",l.tier],["fare","운임",fare.text]];
                 return h("tr",{key:l.id},cells.map(([key,label,value])=>h("td",{key},cellEditor(l.id+"."+key) || button(
-                    key==="fare"?amountContent(value,fare.reference):value||"\u00a0",
+                    key==="fare"?amountContent(value,fare.reference):key==="mode" && value.includes("·")?h(MoneyText,{value}):value||"\u00a0",
                     ()=>edit({id:l.id+"."+key,legId:l.id,key,label}),{"aria-label":label+" "+(page.start+i)+"구간","data-st-cell":l.id+"."+key,
                         className:key==="fare" && (fare.reference || isFareAmount(value))?"st-ref-fare":undefined}))));
             }))));
@@ -552,10 +552,14 @@ function Editor({initial,seed,remember,close,launchElement}) {
         seed.setPassengerUnits(Math.max(0,seed.passengerUnits-1)+units);
     },[units,seed]);
     const [,refreshFares]=window.React.useReducer(version=>version+1,0);
-    const fareRoutes=JSON.stringify(v.legs.filter(l=>needsRoadReference(l.mode)).map(l=>[l.from,l.to]));
+    const fareRoutes=JSON.stringify(v.legs.map(l=>[l.from,l.to,needsRoadFare(l)]));
     useEffect(()=>{
         let active=true;
-        seed.prepareFares(v.legs)?.then(()=>{if(active)refreshFares();});
+        seed.prepareFares(v.legs)?.then(()=>{
+            if(!active)return;
+            if(seed.desktop)apply(s=>syncTrip(s,s,seed,true));
+            else refreshFares();
+        });
         return ()=>{active=false;};
     },[fareRoutes,seed]);
     const field=page.kind==="form"?page.fields.find(f=>f.id===editId):typeof editId==="object"&&v.legs.some(l=>l.id===editId.legId)?editId:null;
@@ -614,7 +618,8 @@ function Editor({initial,seed,remember,close,launchElement}) {
         try {
             
             await seed.prepareFares(v.legs);
-            const outputPages=documentPages(d,details(d,seed),seed);
+            const outputDraft=syncTrip(d,d,seed,true);
+            const outputPages=documentPages(outputDraft,details(outputDraft,seed),seed);
             const withReceipts=seed.desktop && receipts.items.length>0;
             if(withReceipts)outputPages[1].evidencePng=await renderReceipts(receipts.items);
             if(printOnly){
@@ -732,8 +737,9 @@ export function openSettlement(seed) {
     seed.fareReferences=(from,to)=>referenceCache.get(keyFor(from,to))?.value;
     seed.prepareFares=legs=>{
         const pending=[];
-        for(const {mode,from,to} of legs){
-            if(!needsRoadReference(mode) || from===to || !knownCities.has(from) || !knownCities.has(to)) continue;
+        for(const leg of legs){
+            const {from,to}=leg;
+            if((!seed.desktop && !needsRoadFare(leg)) || from===to || !knownCities.has(from) || !knownCities.has(to)) continue;
             const key=keyFor(from,to);
             let entry=referenceCache.get(key);
             if(!entry){
@@ -762,9 +768,9 @@ export function openSettlement(seed) {
         draft={...lastDraft.value,claimClass:seed.claimClass,meals:initial.meals,mealProvided:initial.mealProvided};
         if (String(previous.modes)!==String(initial.modes)) {
             for (const mode of [...draft.modes]) {
-                if (!initial.modes.includes(mode) && !(draft.shipRoute && mode==="선박")) draft=changeModes(draft,mode);
+                if (!initial.modes.includes(mode) && !draft.autoModes?.includes(mode)) draft=changeModes(draft,mode);
             }
-            for (const mode of initial.modes) if (!draft.modes.includes(mode)) draft=changeModes(draft,mode);
+            for (const mode of initial.modes) if (!draft.modes.includes(mode)) draft=changeModes(draft,mode,seed.desktop);
         }
         if(seed.desktop && initial.tripDays!==previous.tripDays)draft=restoreTripDays(draft,initial.tripDays);
         if(seed.desktop && (initial.hotelPaid!==previous.hotelPaid || initial.travelPaid!==previous.travelPaid)) {
@@ -784,16 +790,16 @@ export function openSettlement(seed) {
     // A half trip in the calculator has no direction. Preserve a direction chosen in this draft.
     const storedUnits=passengerUnits(details(draft,seed).legs);
     if(seed.passengerUnits>=1 && storedUnits!==1){
-        const retained=draft.shipRoute && draft.modes.includes("선박") ? ["선박"] : [];
-        draft=changeModes({...draft,modes:retained,legs:draft.legs.map(l=>({...l,mode:"",fare:null}))},"동승");
+        const retained=draft.autoModes || [];
+        draft=changeModes({...draft,modes:retained,legs:draft.legs.map(l=>({...l,mode:"",picks:undefined,edgePath:null,fare:null}))},"동승",seed.desktop);
     }else if(seed.passengerUnits===0 && storedUnits>0){
         draft=changeModes(draft,"동승");
-        if(!draft.modes.length || (draft.shipRoute && draft.modes.every(m=>m==="선박")))for(const mode of seed.modes)draft=changeModes(draft,mode);
+        if(draft.modes.every(m=>draft.autoModes?.includes(m)))for(const mode of seed.modes)draft=changeModes(draft,mode,seed.desktop);
     }else if(seed.passengerUnits===0.5 && storedUnits!==0.5){
         const available=[...new Set([...draft.modes,...seed.modes,"동승"])];
-        draft=reconcileLegs({...draft,modes:available},draft.legs.map(l=>({...l,mode:"",fare:null})));
+        draft=reconcileLegs({...draft,modes:available},draft.legs.map(l=>({...l,mode:"",picks:undefined,edgePath:null,fare:null})));
     }
-    draft=syncTrip(draft,lastDraft?.key===tripKey ? lastDraft.value : null,seed);
+    draft=syncTrip(draft,lastDraft?.key===tripKey ? lastDraft.value : null,seed,true);
     const dialog=document.createElement("dialog");dialog.className=seed.desktop?"st-dialog st-desktop-form":"st-dialog";dialog.setAttribute("aria-label","여비정산서 작성");
     const trigger=document.activeElement;
     document.body.append(dialog);active=dialog;

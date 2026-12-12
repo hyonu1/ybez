@@ -470,7 +470,7 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
     display: inline-flex;
     position: relative;
 }
-.st-dialog.st-desktop-form .st-leg-modes input[type=radio] {
+.st-dialog.st-desktop-form .st-leg-modes input[type=checkbox] {
     position: absolute;
     inset: 0;
     width: 100%;
