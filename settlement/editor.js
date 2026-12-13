@@ -1,6 +1,6 @@
 import {createDraft,syncTrip,details,withDate,updateLeg,finishPlace,addStop,insertWaypoint,removeStop,resetRoute,changeModes,validation,proofOptions,
     modes,hasMode,toggleLegMode,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,chosenFareLookup,majority,passengerUnits,
-    sponsorDefaults,setStayNights,setStayReceipt,setActualPaid,restoreTripDays,overlapDates,needsRoadFare,
+    sponsorDefaults,stayFields,beginStay,setStayNights,setStayReceipt,setActualPaid,restoreTripDays,overlapDates,needsRoadFare,
     overtimeMealEligible,driverApplicantKey,syncDriverChoice} from "./model.js";
 import {documentPages,isFareAmount,fareCell,numberedChecks,frontPassengerLimit,signatureLayout} from "./form.js";
 import {ReceiptArea,useReceipts,renderReceipts} from "./receipt-editor.js";
@@ -290,7 +290,7 @@ function StayPopup({stay,v,apply,close}) {
         return ()=>{scroll.removeEventListener("scroll",place);window.removeEventListener("resize",place);panel.close();trigger.focus({preventScroll:true});};
     },[stay]);
     function setCount(raw){
-        apply(s=>setStayNights(s,kind,raw,limit));
+        apply(s=>setStayNights(s,kind,raw));
     }
     return h("dialog",{ref,className:"st-stay-popup","aria-label":name,onCancel:e=>{e.preventDefault();e.stopPropagation();close();},
         onClick:e=>{if(e.target!==ref.current)return;const b=ref.current.getBoundingClientRect();
@@ -300,7 +300,7 @@ function StayPopup({stay,v,apply,close}) {
             button("−",()=>setCount(count-1),{"aria-label":name+" 1"+unit+" 줄이기",disabled:count<=0}),
             h(Numeric,{label:name+" "+unit+"수",value:count,max:limit,onFocus:e=>e.target.select(),onChange:setCount}),
             button("+",()=>setCount(count+1),{"aria-label":name+" 1"+unit+" 늘리기",disabled:count>=limit}))),
-        receipt&&!v.dailyCommute&&h("label",{className:"st-stay-popup-row"},h("span",null,"영수증 금액"),h("span",{className:"st-popup-money"},
+        receipt&&(!v.dailyCommute || kind==="travel")&&h("label",{className:"st-stay-popup-row"},h("span",null,"영수증 금액"),h("span",{className:"st-popup-money"},
             h(Numeric,{value:kind==="local"?v.localReceipt:v.travelReceipt,label:name+" 영수증 금액",
                 onChange:t=>apply(s=>setStayReceipt(s,receipt,t))}),"원")));
 }
@@ -542,7 +542,10 @@ function Editor({initial,seed,remember,close,launchElement}) {
     const [clearing,setClearing]=useState(false);
     const running=useRef(false);
     const [stayEditor,setStayEditor]=useState(null);
-    const openStay=(option,trigger)=>setStayEditor({option,trigger});
+    const openStay=(option,trigger)=>{
+        apply(current=>beginStay(current,option.kind));
+        setStayEditor({option,trigger});
+    };
     const v=details(d,seed),pages=documentPages(d,v,seed,seed.desktop),group=pages.filter(p=>p.kind===activePage.kind);
     const page=group[Math.min(activePage.index,group.length-1)] || pages[0],pageIndex=pages.indexOf(page);
     const firstEvidence=pages.find(p=>p.kind==="evidence");
@@ -796,7 +799,10 @@ export function openSettlement(seed) {
             draft={...draft,actualPaid:null};
         }
         for (const key of ["hotelProvided","providedNights","hotelPaid","hotelProof","friends","sponsor","support","localNights","travelNights","travelPaid"]) {
-            if (JSON.stringify(previous[key])!==JSON.stringify(initial[key])) draft[key]=initial[key];
+            if (JSON.stringify(previous[key])!==JSON.stringify(initial[key])) {
+                draft[key]=initial[key];
+                if(draft.wholeStay && stayFields[draft.wholeStay]===key)draft.wholeStay=null;
+            }
         }
     }
     if(seed.desktop && draft!==initial){
