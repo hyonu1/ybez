@@ -361,6 +361,61 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-desktop-form .st-popup-count input { width: 38px; min-height: 25px; padding: 2px; text-align: center; appearance: textfield; }
 .st-desktop-form .st-popup-money input { width: 79px; min-height: 27px; padding: 2px 5px; text-align: right; appearance: textfield; }
 .st-desktop-form .st-stay-popup input::-webkit-inner-spin-button { appearance: none; }
+.st-desktop-form .st-stay-popup.st-mixed-stay[open] {
+    width: 338px;
+    max-height: calc(100vh - 16px);
+    overflow: auto;
+    padding: 14px 16px;
+    border-color: #abc1ca;
+    border-radius: 12px;
+    box-shadow: 0 8px 28px #153b5029, 0 1px 5px #153b5014;
+    color: #173849;
+    font-variant-numeric: tabular-nums;
+}
+.st-mixed-heading, .st-mixed-row, .st-mixed-actions { display:flex; align-items:center; }
+.st-mixed-heading {
+    justify-content: space-between;
+    padding-bottom: 10px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid #dce6e8;
+}
+.st-mixed-heading strong { font-size: 17px; font-weight: 750; }
+.st-mixed-heading span { font-size: 13px; color: #526674; }
+.st-mixed-heading b { font-size: 14px; color: #173f52; margin-left: 3px; }
+.st-mixed-row { height: 42px; justify-content: space-between; }
+.st-mixed-name { width: 56px; font-size: 14px; font-weight: 600; }
+.st-mixed-row .st-popup-count { gap: 5px; }
+.st-dialog .st-mixed-row .st-popup-count button {
+    height:30px; width:30px; display:grid; place-items:center;
+    border:1px solid #b9cbd2; border-radius:6px;
+    background:#f8fbfc; padding:0; font-size:18px; line-height:1; color:#173f52;
+}
+.st-mixed-row .st-popup-count button:disabled { cursor:default; }
+.st-dialog .st-mixed-row .st-popup-count button:enabled:hover {
+    background:#e4f4ef; border-color:#55998f; color:#006b5d;
+}
+.st-mixed-value {
+    display:flex; align-items:center; justify-content:center; gap:1px;
+    height:30px; width:56px; border-radius:6px;
+    border:1px solid #b9cbd2; color:#173f52; font-size:14px; cursor:text;
+}
+.st-dialog .st-mixed-row .st-mixed-value input[type=number] {
+    border:0; border-radius:0; box-shadow:none; outline:none; max-width:4ch; height:26px;
+    min-height:0; padding:0; font-size:15px; font-weight:650; text-align:center;
+    font-variant-numeric:tabular-nums; color:inherit; background:transparent;
+}
+.st-mixed-value:focus-within {outline:2px solid #007964; outline-offset:0;}
+.st-mixed-receipt { display:inline-flex; align-items:center; gap:3px; color:#526674; font-size:13px; }
+.st-dialog .st-mixed-row .st-mixed-receipt input {
+    text-align:right; height:28px; min-height:0; width:85px;
+    padding:3px 5px; font-size:13px; font-weight:500; font-variant-numeric:tabular-nums;
+}
+.st-mixed-actions { justify-content:flex-end; border-top:1px solid #dce6e8; padding-top:10px; margin-top:5px; }
+.st-dialog .st-mixed-actions button.st-quick-button {
+    width:68px; min-height:31px; background:#007964; color:white; border:1px solid #007964;
+    border-radius:7px; font-size:14px; box-shadow:none;
+}
+.st-dialog .st-mixed-actions button.st-quick-button:hover { background:#006957; }
 .st-desktop-form .st-field:has(.st-applicant) { row-gap: 5px; }
 .st-desktop-form .st-field:has(.st-applicant) > .st-label { grid-area: 1 / 1; }
 .st-desktop-form .st-control:has(> .st-applicant) { display: contents; }

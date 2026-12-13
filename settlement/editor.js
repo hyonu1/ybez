@@ -78,7 +78,7 @@ function Numeric({value,onChange,label,...props}) {
     return input(value,onChange,label,{type:"number",min:0,step:1,inputMode:"numeric",...props});
 }
 const times=Array.from({length:20},(_,i)=>String(Math.floor((i+17)/2)).padStart(2,"0")+":"+((i+17)%2?"30":"00"));
-function ReceiptTotal({value,change}) {
+function ReceiptTotal({value,change,label="숙박 영수증 총액을 입력",placeholder}) {
     const digits=String(value??"").replace(/\D/g,"");
     const display=digits.replace(/\B(?=(\d{3})+(?!\d))/g,",");
     const field=useRef(null), caret=useRef(null);
@@ -96,7 +96,7 @@ function ReceiptTotal({value,change}) {
         caret.current=left.replace(/\D/g,"").length;
         change(raw.replace(/\D/g,""));
     }
-    return h("input",{type:"text",inputMode:"numeric",ref:field,value:display,"aria-label":"숙박 영수증 총액을 입력",
+    return h("input",{type:"text",inputMode:"numeric",ref:field,value:display,"aria-label":label,placeholder,
         onChange:e=>{const el=e.currentTarget;update(el.value,el.value.slice(0,el.selectionStart));},
         onKeyDown:e=>{
             const {selectionStart:a,selectionEnd:b}=e.currentTarget;
@@ -268,6 +268,34 @@ function DesktopLodging({v,open}) {
             key:option.kind,className:"st-quick-button","aria-haspopup":"dialog","data-stay":option.kind,"data-active":count>0?true:undefined});
     }));
 }
+function MixedStay({panel,v,apply,close}) {
+    return h("dialog",{ref:panel,className:"st-stay-popup st-mixed-stay","aria-label":"숙박",
+        onCancel:e=>{e.preventDefault();e.stopPropagation();close();},
+        onClick:e=>{
+            if(e.target!==panel.current)return;
+            const r=panel.current.getBoundingClientRect();
+            if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();
+        }},
+        h("div",{className:"st-mixed-heading"},h("strong",null,"숙박"),
+            h("span",null,"출장기간 ",h("b",null,v.nights+"박 "+(v.nights+1)+"일"))),
+        stayOptions.map(({kind,name,count:key,receipt})=>{
+            const unit=kind==="commute"?"일":"야";
+            const count=v[key],max=v.limits[kind];
+            const change=value=>apply(s=>setStayNights(s,kind,value));
+            return h("div",{key:kind,className:"st-mixed-row",role:"group","aria-label":name},
+                h("span",{className:"st-mixed-name"},name),
+                receipt && count>0 && h("label",{className:"st-mixed-receipt"},
+                    h(ReceiptTotal,{label:name+" 영수증 금액",placeholder:"영수증",value:kind==="local"?v.localReceipt:v.travelReceipt,
+                        change:t=>apply(s=>setStayReceipt(s,receipt,t))}),"원"),
+                h("span",{className:"st-popup-count"},
+                    button("−",()=>change(count-1),{"aria-label":name+" 1"+unit+" 줄이기",disabled:count===0}),
+                    h("label",{className:"st-mixed-value"},
+                        h(Numeric,{"data-count":kind,label:name+" "+(unit==="일"?"일수":"숙박 수"),value:count,max,
+                            style:{width:(String(count).length+0.4)+"ch"},onFocus:e=>e.target.select(),onChange:change}),unit),
+                    button("+",()=>change(count+1),{"aria-label":name+" 1"+unit+" 늘리기",disabled:count>=max})));
+        }),
+        h("div",{className:"st-mixed-actions"},button("확인",close,{className:"st-quick-button"})));
+}
 function StayPopup({stay,v,apply,close}) {
     const ref=useRef(null), {option}=stay;
     const {kind,name,receipt}=option;
@@ -276,19 +304,26 @@ function StayPopup({stay,v,apply,close}) {
     window.React.useLayoutEffect(()=>{
         const panel=ref.current,trigger=stay.trigger;
         panel.showModal();
+        if(stay.mixed) {
+            const field=panel.querySelector('[data-count="'+kind+'"]');
+            field.focus({preventScroll:true});
+            field.select();
+        }
         const place=()=>{
             const anchor=trigger.getBoundingClientRect();
             const bounds=trigger.closest(".st-editor").getBoundingClientRect();
             const left=Math.min(bounds.right-panel.offsetWidth-8,Math.max(bounds.left+8,anchor.left+(anchor.width-panel.offsetWidth)/2));
             const below=anchor.bottom+6;
             panel.style.left=left+"px";
-            panel.style.top=(below+panel.offsetHeight<=bounds.bottom-8?below:Math.max(bounds.top+6,anchor.top-panel.offsetHeight-6))+"px";
+            const top=below+panel.offsetHeight<=bounds.bottom-8?below:Math.max(bounds.top+6,anchor.top-panel.offsetHeight-6);
+            panel.style.top=(stay.mixed?Math.max(8,Math.min(top,window.innerHeight-panel.offsetHeight-8)):top)+"px";
         };
         place();
         const scroll=trigger.closest(".st-editor-scroll");
         scroll.addEventListener("scroll",place,{passive:true});window.addEventListener("resize",place);
         return ()=>{scroll.removeEventListener("scroll",place);window.removeEventListener("resize",place);panel.close();trigger.focus({preventScroll:true});};
     },[stay]);
+    if(stay.mixed)return h(MixedStay,{panel:ref,v,apply,close});
     function setCount(raw){
         apply(s=>setStayNights(s,kind,raw));
     }
@@ -543,8 +578,9 @@ function Editor({initial,seed,remember,close,launchElement}) {
     const running=useRef(false);
     const [stayEditor,setStayEditor]=useState(null);
     const openStay=(option,trigger)=>{
-        apply(current=>beginStay(current,option.kind));
-        setStayEditor({option,trigger});
+        const mixed=v.nights>0 && v.selectedStays.some(kind=>kind!==option.kind);
+        if(!mixed)apply(current=>beginStay(current,option.kind));
+        setStayEditor({option,trigger,mixed});
     };
     const v=details(d,seed),pages=documentPages(d,v,seed,seed.desktop),group=pages.filter(p=>p.kind===activePage.kind);
     const page=group[Math.min(activePage.index,group.length-1)] || pages[0],pageIndex=pages.indexOf(page);

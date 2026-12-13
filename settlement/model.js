@@ -335,83 +335,50 @@ function stayLimit(value, ceiling) {
     return Math.min(ceiling,Math.max(0,Math.trunc(Number(value)||0)));
 }
 const hasAmount=value=>value!=null && value!=="";
-// An untouched automatic hotel count is a suggestion, not the user's first choice.
-// Keep the order of explicit choices for ties. Moving-day stays have a separate cap.
+// The trip dates limit overnight stays. Commuting days and travel nights are independent.
 export const stayFields={local:"localNights",group:"providedNights",friends:"friends"};
-const stayKinds=["commute","local","group","friends"];
 const tripNights=d=>Math.max(0,(Date.parse(d.end)-Date.parse(d.start))/86400000)||0;
-function fitStay(counts,order,capacity,keep) {
-    const donors=order.filter(k=>k!==keep);
-    let excess=stayKinds.reduce((n,k)=>n+counts[k],0)-capacity;
-    while(excess-- > 0) {
-        let largest=donors[0];
-        for(const k of donors)if(counts[k]>counts[largest])largest=k;
-        if(!counts[largest])break;
-        counts[largest]--;
-    }
-}
 function stayAllocation(d,nights=tripNights(d)) {
     const days=nights?nights+1:0;
-    const limits={commute:days,local:nights,group:nights,friends:nights,travel:2};
     const commute=d.commuteDays==="all"?days:stayLimit(d.commuteDays,days);
-    const daily=days>0 && commute===days;
-    const group=stayLimit(d.hotelProvided?nights:d.providedNights,nights);
-    const friends=stayLimit(d.friends,nights);
-    const local=d.localNights==null?Math.max(0,nights-commute-group-friends):stayLimit(d.localNights,nights);
-    const counts={commute,local,group,friends,travel:daily&&!d.travelOnDaily?0:stayLimit(d.travelNights,2)};
-    if(d.wholeStay)counts[d.wholeStay]=nights;
-    const order=[...new Set([...(d.stayOrder||[]),...stayKinds])];
-    // Starting from every-day commuting, adding one night replaces one commuting day.
-    // Entering a partial commute count first keeps the automatic (days - count - 1) stay.
-    const capacity=daily || (commute && d.splitDaily)?days:nights;
-    fitStay(counts,order,capacity,"commute");
-    const selected=order.filter(k=>counts[k]>0 && (k!=="local"||d.localNights!=null||d.stayOrder?.includes(k)));
-    return {counts,limits,selected,capacity,daily};
+    // Preserve the initial full-period selection when the user extends the trip.
+    const full=d.wholeStay;
+    const group=stayLimit(full==="group" || d.hotelProvided?nights:d.providedNights,nights);
+    const friends=stayLimit(full==="friends"?nights:d.friends,nights-group);
+    const available=nights-group-friends;
+    const local=d.localNights==null || full==="local"?available:stayLimit(d.localNights,available);
+    const counts={commute,local,group,travel:stayLimit(d.travelNights,2),friends};
+    const free=available-local;
+    const limits={commute:days,local:local+free,group:group+free,travel:2,friends:friends+free};
+    // The calculator's untouched default hotel is only a suggestion.
+    const automatic=d.localNights==null && !d.stayEdited && !hasAmount(d.hotelPaid) && !hasAmount(d.actualPaid)
+        && !commute && !group && !friends && !counts.travel;
+    if(automatic)limits.group=limits.friends=nights;
+    const selected=Object.keys(counts).filter(k=>counts[k]>0 && !(automatic && k==="local"));
+    return {counts,limits,selected,daily:days>0 && commute===days};
 }
 export function beginStay(d,kind) {
-    const {counts,limits,selected}=stayAllocation(d);
-    if(!limits[kind] || d.start===d.end)return d;
-    if(kind==="travel"){
-        if(counts.travel)return d;
-        return setStayNights(d,kind,selected.length?1:limits.travel);
-    }
-    if(selected.includes(kind))return d;
-    if(selected.length && counts[kind])return {...d,stayOrder:[...selected,kind]};
-    const next=setStayNights(d,kind,selected.length?1:limits[kind]);
-    return !selected.length && kind!=="commute"?{...next,wholeStay:kind}:next;
+    const {selected,limits}=stayAllocation(d);
+    if(d.stayEdited || selected.length || !limits.commute)return d;
+    const next=setStayNights(d,kind,limits[kind]);
+    return stayFields[kind]?{...next,wholeStay:kind}:next;
 }
 export function setStayNights(d,kind,value) {
-    const {counts,limits,selected,capacity,daily}=stayAllocation(d);
-    const count=stayLimit(value,limits[kind]);
-    if(kind==="travel")return {...d,travelNights:count,travelOnDaily:daily && count>0,stayOrder:d.stayOrder || selected};
-    const order=selected.filter(k=>k!==kind || count>0);
-    if(count && !order.includes(kind))order.push(kind);
-    if(kind==="commute"){
-        // Keep the hotel entries in the draft so reducing the commute count restores them.
-        const all=count>0 && count===limits.commute;
-        const next={...d,commuteDays:all?"all":count,stayOrder:order,
-            travelOnDaily:all && !!counts.travel && (daily||!selected.length)};
-        if(d.wholeStay)next[stayFields[d.wholeStay]]=counts[d.wholeStay];
-        return {...next,wholeStay:null,splitDaily:!all && count>0 && !!d.splitDaily};
-    }
-    const old=counts[kind];
-    counts[kind]=count;
-    if(old>count && counts.commute)counts.commute=Math.min(capacity,counts.commute+old-count);
-    const priority=[...new Set([...order,...stayKinds])];
-    fitStay(counts,priority,capacity,kind);
-    // After the last commuting day is used, only nights may remain.
-    if(!counts.commute && capacity>limits.local)fitStay(counts,priority,limits.local,kind);
-    const all=counts.commute>0 && counts.commute===limits.commute;
-    return {...d,hotelProvided:false,localNights:counts.local,providedNights:counts.group,friends:counts.friends,
-        commuteDays:all?"all":counts.commute,wholeStay:null,splitDaily:!!counts.commute && (daily||!!d.splitDaily),
-        stayOrder:order.filter(k=>counts[k]>0)};
+    const {counts,limits,selected}=stayAllocation(d);
+    // Only the first explicit choice replaces the suggested hotel. Subsequent edits
+    // leave all other values in place, including an explicitly entered zero.
+    if(!selected.length && !d.stayEdited)counts.local=0;
+    counts[kind]=stayLimit(value,limits[kind]);
+    return {...d,stayEdited:true,wholeStay:null,hotelProvided:false,
+        commuteDays:counts.commute && counts.commute===limits.commute?"all":counts.commute,
+        localNights:counts.local,providedNights:counts.group,friends:counts.friends,travelNights:counts.travel};
 }
 export function setStayReceipt(d,key,value) {
     return {...d,[key]:value,actualPaid:null};
 }
 export function setActualPaid(d,stay,value) {
-    if(stay.paidNights>0 && !stay.travelNights && (stay.commuteDays || d.stayOrder || !hasAmount(d.travelPaid)))return setStayReceipt(d,"hotelPaid",value);
-    if(stay.travelNights>0 && !stay.paidNights && (stay.commuteDays || d.stayOrder || !hasAmount(d.hotelPaid)))return setStayReceipt(d,"travelPaid",value);
+    if(stay.paidNights>0 && !stay.travelNights && (stay.commuteDays || d.stayEdited || !hasAmount(d.travelPaid)))return setStayReceipt(d,"hotelPaid",value);
+    if(stay.travelNights>0 && !stay.paidNights && (stay.commuteDays || d.stayEdited || !hasAmount(d.hotelPaid)))return setStayReceipt(d,"travelPaid",value);
     return {...d,actualPaid:value};
 }
 export function restoreTripDays(d,days) {
@@ -420,7 +387,7 @@ export function restoreTripDays(d,days) {
 function desktopLodging(d,seed,info,allocation) {
     const {counts:{commute:commuteDays,local:paidNights,travel:travelNights,friends},limits}=allocation;
     // Inactive receipt amounts remain in the draft, not in the current claim.
-    if((commuteDays || d.stayOrder || d.travelOnDaily) && (!paidNights || !travelNights)) {
+    if((commuteDays || d.stayEdited) && (!paidNights || !travelNights)) {
         d={...d,hotelPaid:paidNights?d.hotelPaid:"",travelPaid:travelNights?d.travelPaid:"",actualPaid:null};
     }
     const hasHotel=paidNights+travelNights>0;
@@ -444,7 +411,7 @@ function desktopLodging(d,seed,info,allocation) {
     }
     const recognized=roomRecognized==null ? friendAmount || null : roomRecognized+friendAmount;
     return {paidNights,travelNights,hasHotel,cap,paid:asNumber(actualPaid),actualPaid,recognized,roomRecognized,
-        localReceipt,travelReceipt,limits};
+        localReceipt,travelReceipt,limits,selectedStays:allocation.selected};
 }
 export function details(d, seed) {
     const legs = route(d);
@@ -513,7 +480,7 @@ export function validation(d, v) {
             .some(([date,value])=>date>=d.start && date<=d.end && hasAmount(value) && asNumber(value)==null))) return "운임을 원 단위 숫자로 입력해 주세요.";
     }
     if (d.sameDay && d.intraDate && (d.intraDate < d.start || d.intraDate > d.end)) return "관내출장 날짜를 출장 기간 안에서 선택해 주세요.";
-    const amounts=v.commuteDays || d.stayOrder ? [v.localReceipt,v.travelReceipt,v.actualPaid] :
+    const amounts=v.commuteDays || d.stayEdited ? [v.localReceipt,v.travelReceipt,v.actualPaid] :
         v.limits?[d.hotelPaid,d.travelPaid,d.actualPaid]:v.hasHotel?[d.hotelPaid]:[];
     if (amounts.some(n=>hasAmount(n) && asNumber(n)==null)) return "숙박비 실제 결제액을 원 단위 숫자로 입력해 주세요.";
     if (!v.limits && v.hasHotel && d.extraClaim && (asNumber(d.extraClaim) == null || (v.cap != null && Number(d.extraClaim) > Math.min(Math.max(0,v.paid-v.cap),Math.floor(v.cap*0.3))))) return "추가 신청액은 실제 초과액과 숙박비 상한의 30% 중 작은 금액 이내로 입력해 주세요.";
