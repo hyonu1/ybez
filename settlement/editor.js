@@ -4,7 +4,7 @@ import {createDraft,syncTrip,details,withDate,updateLeg,finishPlace,addStop,inse
     overtimeMealEligible,driverApplicantKey,syncDriverChoice} from "./model.js";
 import {documentPages,isFareAmount,fareCell,numberedChecks,frontPassengerLimit,signatureLayout} from "./form.js";
 import {ReceiptArea,useReceipts,renderReceipts} from "./receipt-editor.js";
-import layout, {paper,pageMargins,receiptHeading,officerHeading,glueIcon} from "./form-layout.js";
+import layout, {paper,pageMargins,formWidths,applicationRows,receiptHeading,officerHeading,glueIcon} from "./form-layout.js";
 
 const {createElement:h,useState,useRef,useEffect}=window.React;
 const button=(label,onClick,props={})=>h("button",{type:"button",onClick,...props},label);
@@ -253,6 +253,7 @@ function RouteEditor({d,v,seed,apply}) {
     }));
 }
 const stayOptions=[
+    {kind:"commute",name:"출퇴근",count:"commuteDays"},
     {kind:"local",name:"현지숙박",count:"paidNights",receipt:"hotelPaid"},
     {kind:"group",name:"합숙제공",count:"provided"},
     {kind:"travel",name:"이동일",count:"travelNights",receipt:"travelPaid"},
@@ -260,14 +261,17 @@ const stayOptions=[
 ];
 function DesktopLodging({v,open}) {
     return h("div",{className:"st-lodging-buttons",role:"group","aria-label":"숙박"},stayOptions.map(option=>{
+        const commute=option.kind==="commute";
+        if(commute && !v.nights)return null;
         const count=v[option.count];
-        return button(option.name+(count?" "+count+"박":""),e=>open(option,e.currentTarget),{
+        return button(option.name+(count?" "+count+(commute?"일":"박"):""),e=>open(option,e.currentTarget),{
             key:option.kind,className:"st-quick-button","aria-haspopup":"dialog","data-stay":option.kind,"data-active":count>0?true:undefined});
     }));
 }
 function StayPopup({stay,v,apply,close}) {
     const ref=useRef(null), {option}=stay;
     const {kind,name,receipt}=option;
+    const unit=kind==="commute"?"일":"박";
     const count=v[option.count],limit=v.limits[kind];
     window.React.useLayoutEffect(()=>{
         const panel=ref.current,trigger=stay.trigger;
@@ -292,11 +296,11 @@ function StayPopup({stay,v,apply,close}) {
         onClick:e=>{if(e.target!==ref.current)return;const b=ref.current.getBoundingClientRect();
             if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close();}},
         h("div",{className:"st-stay-popup-head"},h("strong",null,name),button("확인",close,{className:"st-quick-button"})),
-        h("div",{className:"st-stay-popup-row"},h("span",null,"박수"),h("span",{className:"st-popup-count"},
-            button("−",()=>setCount(count-1),{"aria-label":name+" 1박 줄이기",disabled:count<=0}),
-            h(Numeric,{label:name+" 박수",value:count,max:limit,onFocus:e=>e.target.select(),onChange:setCount}),
-            button("+",()=>setCount(count+1),{"aria-label":name+" 1박 늘리기",disabled:count>=limit}))),
-        receipt&&h("label",{className:"st-stay-popup-row"},h("span",null,"영수증 금액"),h("span",{className:"st-popup-money"},
+        h("div",{className:"st-stay-popup-row"},h("span",null,unit+"수"),h("span",{className:"st-popup-count"},
+            button("−",()=>setCount(count-1),{"aria-label":name+" 1"+unit+" 줄이기",disabled:count<=0}),
+            h(Numeric,{label:name+" "+unit+"수",value:count,max:limit,onFocus:e=>e.target.select(),onChange:setCount}),
+            button("+",()=>setCount(count+1),{"aria-label":name+" 1"+unit+" 늘리기",disabled:count>=limit}))),
+        receipt&&!v.dailyCommute&&h("label",{className:"st-stay-popup-row"},h("span",null,"영수증 금액"),h("span",{className:"st-popup-money"},
             h(Numeric,{value:kind==="local"?v.localReceipt:v.travelReceipt,label:name+" 영수증 금액",
                 onChange:t=>apply(s=>setStayReceipt(s,receipt,t))}),"원")));
 }
@@ -361,17 +365,18 @@ function BackSheet({page,edit,cellEditor,passengerCell,receipts,busy}) {
                 const fare=fareCell(l);
                 const cells=[["date","이동일",dateLabel(l.date)],["mode","교통편",l.mode],["from","출발지",l.from],
                     ["to","도착지",l.to],["grade","등급",l.tier],["fare","운임",fare.text]];
-                return h("tr",{key:l.id},cells.map(([key,label,value])=>h("td",{key},cellEditor(l.id+"."+key) || button(
+                return h("tr",{key:l.id},cells.map(([key,label,value])=>h("td",{key},
+                    l.sourceId && key==="date" ? value : cellEditor(l.id+"."+key) || button(
                     key==="fare"?amountContent(value,fare.reference):key==="mode" && value.includes("·")?h(MoneyText,{value}):value||"\u00a0",
-                    ()=>edit({id:l.id+"."+key,legId:l.id,key,label}),{"aria-label":label+" "+(page.start+i)+"구간","data-st-cell":l.id+"."+key,
+                    ()=>edit({id:l.id+"."+key,legId:l.sourceId || l.id,key,label,fareDate:l.sourceId && key==="fare"?l.date:undefined}),{"aria-label":label+" "+(page.start+i)+"구간","data-st-cell":l.id+"."+key,
                         className:key==="fare" && (fare.reference || isFareAmount(value))?"st-ref-fare":undefined}))));
             }))));
 }
-function FrontSheet({fields,passengers,name,edit,changeOrg,desktop,patch,cellEditor,passengerCell}) {
+function FrontSheet({fields,passengers,name,sheet,edit,changeOrg,desktop,patch,cellEditor,passengerCell}) {
     const byCell=new Map(fields.map(f=>[f.row+","+f.col,f]));
     const byId=new Map(fields.map(f=>[f.id,f]));
     function control(f) {
-        const label="정산서 "+f.label+(f.legId?" "+(f.row-5)+"구간":"");
+        const label="정산서 "+f.label+(f.legId?" "+f.number+"구간":"");
         if(f.id==="org"){
             return input(f.text,changeOrg,label,{className:"st-cell-input",onFocus:()=>edit("")});
         }
@@ -382,25 +387,34 @@ function FrontSheet({fields,passengers,name,edit,changeOrg,desktop,patch,cellEdi
         const content=f.entries?.length ? h("span",{className:"st-attachment-list"},
             h("span",null,"첨부  "),h("span",null,f.entries.join("\n"))) :
             f.amountCell ? amountContent(f.text,f.reference) : f.combined ? h(MoneyText,{value:f.text}) : f.text || "\u00a0";
+        if(f.readOnly)return h("span",{className:"st-sheet-cell","data-st-cell":f.id},content);
         return cellEditor(f.id) || button(content,()=>edit(f.id),{
             className:"st-sheet-cell"+(f.muted || f.reference?" st-ref-fare":"")+(f.left?" st-left":""),
             "aria-label":label,title:f.label,"data-st-cell":f.id
         });
     }
-    const total=layout.columns.reduce((a,b)=>a+b,0);
+    const widths=sheet?formWidths:layout.columns;
+    const total=widths.reduce((a,b)=>a+b,0);
+    const rows=sheet?applicationRows(layout,sheet):layout.rows;
+    const hasFooter=!sheet || sheet.last;
+    const unit=mm=>mm/170*100+"cqi";
+    const sizing=sheet?{"--st-line":unit(sheet.rowHeight),"--st-title":unit(sheet.heading),
+        "--st-foot":unit(sheet.footer),"--st-note":unit(sheet.notes/2),
+        "--st-sign-line":unit(sheet.line),"--st-sign-size":unit(sheet.font*25.4/72),
+        "--st-gap-1":unit(sheet.gaps[0]),"--st-gap-2":unit(sheet.gaps[1]),"--st-gap-3":unit(sheet.gaps[2])}:undefined;
     const applicant=desktop ? input(name,t=>patch("name",t),"정산서 신청인 성명",{className:"st-cell-input",onFocus:()=>edit("")}) : name;
     const signatures=signatureLayout(applicant,passengers.map((person,i)=>passengerCell(i,person)));
     const tracks=signatures.widths.map(w=>"minmax(0,"+w+"fr)").join(" ");
-    return h("article",{className:"st-front-paper","aria-label":"여비 정산 신청서"},
-        h("h3",null,layout.title),
+    return h("article",{className:"st-front-paper"+(sheet?" st-flow":""),style:sizing,"aria-label":"여비 정산 신청서"},
+        (!sheet || sheet.first) && h("h3",null,layout.title),
         h("table",{className:"st-document-table"},
-            h("colgroup",null,layout.columns.map((width,i)=>h("col",{key:i,style:{width:(100*width/total)+"%"}}))),
-            h("tbody",null,layout.rows.map((row,r)=>h("tr",{key:r},row.map(cell=>{
+            h("colgroup",null,widths.map((width,i)=>h("col",{key:i,style:{width:(100*width/total)+"%"}}))),
+            h("tbody",null,rows.map((row,r)=>h("tr",{key:r},row.map(cell=>{
                 const f=byCell.get(r+","+cell.col);
                 return h("td",{key:cell.col,className:desktop&&f?.key==="date"?"st-trip-date":undefined,rowSpan:cell.rowSpan,colSpan:cell.colSpan},
-                    desktop&&f?.key==="date"?h("div",{className:"st-date-fit"},control(f)):f?control(f):cell.label || "\u00a0");
+                    desktop&&f?.key==="date"?h("div",{className:"st-date-fit"},control(f)):f?control(f):sheet && cell.label==="상한액 또는 지급받은 선금"?"상한액 또는\n지급받은 선금":cell.label || "\u00a0");
             }))),
-            h("tr",null,h("td",{colSpan:layout.columns.length,className:"st-signature"},
+            hasFooter && h("tr",null,h("td",{colSpan:layout.columns.length,className:"st-signature"},
                 h("p",null,layout.declaration),control(byId.get("attachments")),
                 control(byId.get("signed")),desktop||passengers.length ?
                     h("div",{className:"st-sign-block",style:{"--st-sign-tracks":tracks}},signatures.rows.map((row,r)=>{
@@ -408,7 +422,7 @@ function FrontSheet({fields,passengers,name,edit,changeOrg,desktop,patch,cellEdi
                         if(!desktop && r===0)return button(cells,()=>edit("signature"),{key:r,className:"st-sheet-cell st-sign-grid","aria-label":"정산서 신청인 성명"});
                         return h("div",{key:r,className:"st-sign-grid"},cells);
                     })) : control(byId.get("signature")))))),
-        layout.footnotes.map((t,i)=>h("p",{key:i,className:"st-form-footnote"},t)));
+        hasFooter && layout.footnotes.map((t,i)=>h("p",{key:i,className:"st-form-footnote"},t)));
 }
 function InlineEditor({field:f,d,v,seed,apply,patch,onClose}) {
     const box=useRef(null);
@@ -423,7 +437,9 @@ function InlineEditor({field:f,d,v,seed,apply,patch,onClose}) {
     },[f.id]);
     let control;
     if(f.legId){
-        const l=v.legs.find(l=>l.id===f.legId),change=val=>apply(s=>updateLeg(s,l.id,f.key,val));
+        const l=v.legs.find(l=>l.id===f.legId);
+        const fareDate=f.fareDate!==l.date ? f.fareDate : undefined;
+        const change=val=>apply(s=>updateLeg(s,l.id,f.key,val,fareDate));
         if(f.key==="from"||f.key==="to"){
             control=h(City,{value:l[f.key],change,finish:()=>apply(s=>finishPlace(s,l.id,f.key)),label:f.label,seed});
         }else if(f.key==="mode") control=h("select",{value:l.mode,onChange:e=>{
@@ -434,7 +450,7 @@ function InlineEditor({field:f,d,v,seed,apply,patch,onClose}) {
         else if(f.key==="grade")control=h(ClaimClass,{value:d.claimClass,choose:i=>patch("claimClass",i)});
         else {
             const fixed=["관용차","동승"].includes(l.mode);
-            const amount=h(Numeric,{value:l.fare??"",label:"구간 운임",onChange:t=>change(seed.desktop && t===""?null:t),disabled:fixed,
+            const amount=h(Numeric,{value:(fareDate?l.dailyFares?.[fareDate]:l.fare)??"",label:"구간 운임",onChange:t=>change(seed.desktop && t===""?null:t),disabled:fixed,
                 placeholder:seed.desktop?undefined:"금액"});
             control=seed.desktop?amount:h("div",null,amount,!fixed&&button("기본값",()=>change(null),{className:"st-link"}));
         }
@@ -508,7 +524,7 @@ function Editor({initial,seed,remember,close,launchElement}) {
         initial,value=>normalizeNoticeInputs(value,null,choices));
     const rankId=window.React.useId(), driverHintId=rankId+"-driver";
     const rentalHintId=window.React.useId();
-    const [pageNo,setPage]=useState(0),[editId,edit]=useState(""),
+    const [activePage,setPage]=useState({kind:"form",index:0}),[editId,edit]=useState(""),
         [busy,setBusy]=useState(false),[error,setError]=useState("");
     const receipts=useReceipts();
     const scrollBox=useRef(null), hint=useRef(null);
@@ -527,16 +543,18 @@ function Editor({initial,seed,remember,close,launchElement}) {
     const running=useRef(false);
     const [stayEditor,setStayEditor]=useState(null);
     const openStay=(option,trigger)=>setStayEditor({option,trigger});
-    const v=details(d,seed),pages=documentPages(d,v,seed,seed.desktop),pageIndex=Math.min(pageNo,pages.length-1),page=pages[pageIndex];
+    const v=details(d,seed),pages=documentPages(d,v,seed,seed.desktop),group=pages.filter(p=>p.kind===activePage.kind);
+    const page=group[Math.min(activePage.index,group.length-1)] || pages[0],pageIndex=pages.indexOf(page);
+    const firstEvidence=pages.find(p=>p.kind==="evidence");
     const localStay=v.paidNights>0, travelStay=v.travelNights>0;
-    const previousStay=useRef({localStay,travelStay});
+    const previousStay=useRef({localStay,travelStay,commuteDays:v.commuteDays});
     window.React.useLayoutEffect(()=>{
         const previous=previousStay.current;
-        previousStay.current={localStay,travelStay};
-        if(seed.desktop && ((localStay&&!previous.localStay)||(travelStay&&!previous.travelStay))){
+        previousStay.current={localStay,travelStay,commuteDays:v.commuteDays};
+        if(seed.desktop && !previous.commuteDays && ((localStay&&!previous.localStay)||(travelStay&&!previous.travelStay))){
             apply(current=>current.hotelProof?current:{...current,hotelProof:true});
         }
-    },[seed.desktop,localStay,travelStay]);
+    },[seed.desktop,localStay,travelStay,v.commuteDays]);
     function chooseMode(mode) {
         apply(current=>{
             const next=changeModes(current,mode,seed.desktop);
@@ -620,8 +638,9 @@ function Editor({initial,seed,remember,close,launchElement}) {
             await seed.prepareFares(v.legs);
             const outputDraft=syncTrip(d,d,seed,true);
             const outputPages=documentPages(outputDraft,details(outputDraft,seed),seed);
+            const evidencePage=outputPages.find(p=>p.kind==="evidence");
             const withReceipts=seed.desktop && receipts.items.length>0;
-            if(withReceipts)outputPages[1].evidencePng=await renderReceipts(receipts.items);
+            if(withReceipts)evidencePage.evidencePng=await renderReceipts(receipts.items);
             if(printOnly){
                 const {printPages}=await import("./print.js");
                 await printPages(outputPages,(page,index)=>page.kind==="form"
@@ -634,8 +653,8 @@ function Editor({initial,seed,remember,close,launchElement}) {
             if(withReceipts){
                 setClearing(true);
                 await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-                outputPages[1].evidencePng.fill(0);
-                delete outputPages[1].evidencePng;
+                evidencePage.evidencePng.fill(0);
+                delete evidencePage.evidencePng;
                 // Keep the cleanup notice readable before the save dialog or download starts.
                 await new Promise(resolve=>setTimeout(resolve,1200));
                 setClearing(false);
@@ -658,14 +677,14 @@ function Editor({initial,seed,remember,close,launchElement}) {
     return h("div",{className:"st-shell"},receipts.dialog,clearing&&h("div",{className:"st-cache-status",role:"status"},"임시 메모리에서 증빙 캐시 삭제 중..."),h("header",{className:"st-header"},h("span",null,seed.desktop&&studioIcon("brand"),"여비이지"),h("h1",null,"여비정산서"),
             button("돌아가기",()=>close(),{disabled:busy})),
         h("div",{className:"st-columns"},h("section",{className:"st-preview"},
-            h("nav",{"aria-label":"출력 미리보기"},seed.desktop&&h("strong",{className:"st-preview-title"},"미리보기"),pages.map((p,i)=>button(seed.desktop?h(window.React.Fragment,null,studioIcon(p.kind==="form"?"form":"evidence"),p.title):p.title,()=>{setPage(i);edit("");},{key:i,"aria-pressed":pageIndex===i}))),
+            h("nav",{"aria-label":"출력 미리보기"},seed.desktop&&h("strong",{className:"st-preview-title"},"미리보기"),pages.map((p,i)=>button(seed.desktop?h(window.React.Fragment,null,studioIcon(p.kind==="form"?"form":"evidence"),p.title):p.title,()=>{setPage({kind:p.kind,index:pages.slice(0,i).filter(q=>q.kind===p.kind).length});edit("");},{key:i,"aria-pressed":pageIndex===i}))),
             h("div",{className:"st-page-scroll",style:{
                 "--st-page-top":(pageMargins(pageIndex).top/paper.width*100)+"%",
                 "--st-page-bottom":(pageMargins(pageIndex).bottom/paper.width*100)+"%",
                 "--st-page-side":(paper.side/paper.width*100)+"%"
             }},page.kind==="form"?h(FrontSheet,{
-                fields:page.fields,passengers:page.passengers,name:d.name,edit,changeOrg,desktop:seed.desktop,patch,cellEditor,passengerCell
-            }):h(BackSheet,{page,edit,cellEditor,passengerCell,receipts:seed.desktop&&pageIndex===1?receipts:null,busy})),
+                fields:page.fields,passengers:page.passengers,sheet:page.sheet,name:d.name,edit,changeOrg,desktop:seed.desktop,patch,cellEditor,passengerCell
+            }):h(BackSheet,{page,edit,cellEditor,passengerCell,receipts:seed.desktop&&page===firstEvidence?receipts:null,busy})),
             !seed.desktop&&editor),
         h("section",{className:"st-editor"},stayEditor&&h(StayPopup,{stay:stayEditor,v,apply,close:()=>setStayEditor(null)}),h("h2",null,seed.desktop&&studioIcon("edit"),"정산서 작성",seed.desktop&&h(SectionLinks,{scrollBox})),h("div",{className:"st-editor-scroll",ref:scrollBox},
             h(Field,{groupStart:seed.desktop,title:"신청인",action:seed.desktop&&addPassenger},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급/직위","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>{

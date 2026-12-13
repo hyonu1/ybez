@@ -385,6 +385,7 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 }
 .st-desktop-form .st-lodging-buttons {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     min-height: 30px;
@@ -739,7 +740,10 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-dialog.st-desktop-form .st-editor .st-row input[type=number]{height:28px;min-height:28px;padding:2px 4px;width:56px;text-align:center;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
 .st-dialog.st-desktop-form .st-evidence-options>div>small{font-size:12px;line-height:1.42;margin-top:3px;word-break:keep-all;overflow-wrap:anywhere;color:#40596a}
 .st-dialog.st-desktop-form .st-evidence-options .st-check{font-size:14px}
+.st-dialog.st-desktop-form .st-field:has(.st-sponsor-row){align-items:center}
 .st-dialog.st-desktop-form .st-sponsor-row,.st-dialog.st-desktop-form .st-sponsor-items{align-items:center}
+.st-dialog.st-desktop-form .st-sponsor-row .st-check{display:inline-flex;align-items:center}
+.st-dialog.st-desktop-form fieldset.st-sponsor-items{min-height:0}
 .st-dialog.st-desktop-form .st-receipt-total :is(.st-check,.st-popup-money,.st-popup-money input){font-size:13px}
 .st-dialog.st-desktop-form .st-editor .st-check{font-size:14px;color:#173849}
 .st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"] button,.st-dialog.st-desktop-form .st-lodging-buttons .st-quick-button{border-color:#b9cbd2;background:white;font-size:14px;box-shadow:none}
@@ -772,3 +776,23 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
         white-space:nowrap; padding-inline:0; font-size:min(15px,15cqi); font-variant-numeric:tabular-nums;
     }
 }
+
+/* All preview lengths use the 170 mm application content box. */
+.st-desktop-form .st-flow h3{height:var(--st-title);font-size:3.32cqi;line-height:4.2cqi;margin:0}
+.st-desktop-form .st-flow .st-document-table{font:2.42cqi/1.06 var(--st-document-font)}
+.st-desktop-form .st-flow .st-document-table td:not(.st-signature){height:var(--st-line);padding:0 .18cqi}
+.st-desktop-form .st-flow .st-document-table :is(.st-sheet-cell,input.st-cell-input){
+    padding:0;min-height:0;border:0;font:inherit;color:inherit;line-height:inherit
+}
+.st-desktop-form .st-flow .st-document-table .st-ref-fare{color:#808080}
+.st-desktop-form .st-flow .st-trip-date .st-date-fit{container-type:normal}
+.st-desktop-form .st-flow .st-document-table .st-trip-date .st-sheet-cell{white-space:nowrap;font-size:2.13cqi}
+.st-desktop-form .st-flow .st-document-table .st-signature{
+    height:var(--st-foot);padding:.35cqi 1.6cqi;font-size:var(--st-sign-size);line-height:var(--st-sign-line)
+}
+.st-desktop-form .st-flow .st-signature p{margin:0 0 var(--st-gap-1);line-height:inherit}
+.st-desktop-form .st-flow .st-signature .st-sheet-cell.st-left{margin:0 0 var(--st-gap-2)}
+.st-desktop-form .st-flow .st-attachment-list{display:grid}
+.st-desktop-form .st-flow .st-sign-block{margin-top:var(--st-gap-3)}
+.st-desktop-form .st-flow .st-sign-grid{min-height:0;line-height:inherit}
+.st-desktop-form .st-flow .st-form-footnote{margin:0;line-height:var(--st-note);font-size:1.54cqi}

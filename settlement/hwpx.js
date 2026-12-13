@@ -1,6 +1,6 @@
 import {thumbnail,isFareAmount,fareCell,numberedChecks,signatureLayout,evidenceBodyHeight} from "./form.js";
 import {attachEvidence,inlinePicture,addPictureFile} from "./evidence-image.js";
-import {paper,pageMargins,receiptHeading,officerHeading,glueIcon} from "./form-layout.js";
+import layout,{paper,pageMargins,mmUnits,formTracks,receiptHeading,officerHeading,glueIcon} from "./form-layout.js";
 import {dateLabel} from "./model.js";
 
 const HP="http://www.hancom.co.kr/hwpml/2011/paragraph";
@@ -259,6 +259,134 @@ function appendRoutes(section,front,titleSample,page,id,styles){
     }
     run.append(table,hp(section.ownerDocument,"t"));parent.append(run);section.append(parent);
 }
+// Expand the original application table before both native save and printing.
+// Addresses and merged-cell sizes are local to each physical face.
+function fillApplication(section,header,front,forms,styles){
+    const doc=front.ownerDocument,wrap=front.parentNode.parentNode;
+    const [title,space,tableWrap,...notes]=Array.from(section.children).slice(0,5);
+    if(!title || tableWrap!==wrap || notes.length!==2)throw Error("신청서 제목과 주석을 확인할 수 없습니다.");
+    const paraSet=header.getElementsByTagNameNS("*","paraProperties")[0];
+    const charSet=header.getElementsByTagNameNS("*","charProperties")[0];
+    const cache=new Map();
+    function style(set,tag,base,key,modify){
+        const name=[tag,base,key].join("/");
+        if(cache.has(name))return cache.get(name);
+        const list=children(set,tag);
+        const id=1+Math.max(...list.map(n=>Number(n.getAttribute("id"))));
+        const entry=list.find(n=>n.getAttribute("id")===String(base)).cloneNode(true);
+        modify(entry);
+        set.append(attrs(entry,{id}));set.setAttribute("itemCnt",String(list.length+1));
+        cache.set(name,id);
+        return id;
+    }
+    function format(p,height,align,size){
+        const units=mmUnits(height);
+        const id=style(paraSet,"paraPr",p.getAttribute("paraPrIDRef"),units+"-"+align,entry=>{
+            attrs(first(entry,"align"),{horizontal:align});
+            for(const line of entry.getElementsByTagNameNS("*","lineSpacing"))attrs(line,{type:"FIXED",value:units,unit:"HWPUNIT"});
+            for(const margin of entry.getElementsByTagNameNS("*","margin"))
+                for(const edge of Array.from(margin.children))if(edge.hasAttribute("value"))attrs(edge,{value:0});
+        });
+        attrs(p,{paraPrIDRef:id,pageBreak:0,columnBreak:0});
+        removeLayout(p);
+        if(size)for(const run of children(p,"run")){
+            const font=style(charSet,"charPr",run.getAttribute("charPrIDRef"),size,
+                entry=>attrs(entry,{height:Math.round(size*100)}));
+            attrs(run,{charPrIDRef:font});
+        }
+        return p;
+    }
+    function blank(mm){
+        const spacer=space.cloneNode(true);
+        put(spacer,"",styles.form);
+        return format(spacer,mm,"LEFT",Math.min(8,mm*2));
+    }
+    const sampleRows=children(front,"tr");
+    const totalWidth=formTracks.reduce((a,b)=>a+b,0);
+    function resizeRow(row,r,sheet,footer){
+        for(const cell of children(row,"tc")){
+            const addr=first(cell,"cellAddr"),span=first(cell,"cellSpan");
+            const c=Number(addr.getAttribute("colAddr")),count=Number(span.getAttribute("colSpan"));
+            if(!footer && r===sheet.headingRows && c===0)attrs(span,{rowSpan:sheet.dataRows+1});
+            if(!sheet.tableRows)attrs(span,{colSpan:1});
+            const width=footer?totalWidth:formTracks.slice(c,c+count).reduce((a,b)=>a+b,0);
+            const height=footer?mmUnits(sheet.footer):mmUnits(sheet.rowHeight)*Number(span.getAttribute("rowSpan"));
+            attrs(addr,{rowAddr:r});
+            attrs(first(cell,"cellSz"),{width,height});
+            attrs(cell,{hasMargin:1});
+            const pad=mmUnits(footer?2.5:.5);
+            attrs(first(cell,"cellMargin"),{left:pad,right:pad,top:0,bottom:0});
+            attrs(first(cell,"subList"),{vertAlign:"CENTER",lineWrap:footer?"BREAK":"SQUEEZE"});
+        }
+    }
+    function footerContent(cell,page){
+        const list=first(cell,"subList"),ps=children(list,"p");
+        const {line,font,gaps}=page.sheet;
+        const signature=ps[8];
+        const content=[format(ps[1],line,"LEFT",font),blank(gaps[0]),
+            format(ps[3],line,"LEFT",font),blank(gaps[1]),format(ps[6],line,"CENTER",font),
+            blank(gaps[2])];
+        if(page.passengers.length){
+            const grid=signatureGrid(front,signatureLayout(page.name,page.passengers),styles,1700000000);
+            const rowHeight=mmUnits(line);
+            attrs(first(grid,"sz"),{height:rowHeight*Number(grid.getAttribute("rowCnt"))});
+            for(const cell of cellsByAddress(grid).values()){
+                attrs(first(cell,"cellSz"),{height:rowHeight});
+                format(first(first(cell,"subList"),"p"),line*.95,"CENTER",font);
+            }
+            const run=first(signature,"run");
+            run.replaceChildren(grid,hp(doc,"t"));signature.replaceChildren(run);
+            format(signature,line*Number(grid.getAttribute("rowCnt")),"CENTER");
+        }else format(signature,line,"CENTER",font);
+        content.push(signature);list.replaceChildren(...content);
+    }
+    const output=[];
+    for(const [i,page] of forms.entries()){
+        const {sheet}=page;
+        if(sheet.first)output.push(format(title.cloneNode(true),sheet.heading-4,"CENTER",16),blank(4));
+        const p=wrap.cloneNode(true),table=p.getElementsByTagNameNS(HP,"tbl")[0];
+        removeLayout(p);
+        attrs(p,{pageBreak:i?1:0});
+        children(table,"tr").forEach(n=>n.remove());
+        const templates=sheet.first ? sampleRows.slice(0,5) : [];
+        if(sheet.dataRows){
+            templates.push(sampleRows[5]);
+            for(let j=0;j<sheet.dataRows;j++)templates.push(sampleRows[6]);
+        }
+        if(sheet.last)templates.push(sampleRows[10]);
+        attrs(table,{id:i?1700100000+i:front.getAttribute("id"),rowCnt:templates.length,
+            colCnt:sheet.tableRows?formTracks.length:1,pageBreak:"NONE"});
+        attrs(first(table,"sz"),{width:totalWidth,height:mmUnits(sheet.rowHeight)*sheet.tableRows+mmUnits(sheet.footer)});
+        attrs(first(table,"outMargin"),{left:0,right:0,top:0,bottom:0});
+        templates.forEach((source,r)=>{
+            const row=source.cloneNode(true);
+            resizeRow(row,r,sheet,r===sheet.tableRows);
+            table.append(row);
+        });
+        fillFront(table,page.fields,styles);
+        for(const [key,cell] of cellsByAddress(table)){
+            const [r,c]=key.split(",").map(Number);
+            if(r===sheet.tableRows){footerContent(cell,page);continue;}
+            const list=first(cell,"subList");
+            if(sheet.first && r===3 && c===1){
+                const text=first(list,"p");
+                put(text,"상한액 또는\n지급받은 선금");
+                list.replaceChildren(text);
+            }
+            for(const para of children(list,"p"))format(para,4.54,"CENTER");
+        }
+        styleApplicationBorders(header,table);
+        output.push(p);
+        if(sheet.last)for(const [j,text] of layout.footnotes.entries()){
+            const para=notes[j].cloneNode(true);
+            put(para,text);
+            output.push(format(para,sheet.notes/layout.footnotes.length,"LEFT",9));
+        }
+    }
+    for(const p of [title,space,...notes])p.remove();
+    wrap.replaceWith(...output);
+}
+
 let templatePromise;
 function template(){
     if(!templatePromise)templatePromise=(async()=>{
@@ -288,11 +416,25 @@ export async function prepareDocument(pages){
     const styles={form,dataPara:data.getAttribute("paraPrIDRef"),fare:addFareStyle(header,form),reference:addFareStyle(header,form,true),
         checkBody:addCheckStyle(header,checkBody),citation:addCheckStyle(header,checkBody,82),
         heading:first(check,"run").getAttribute("charPrIDRef")};
-    fillFront(front,pages[0].fields,styles);fillSignatures(front,pages[0],styles);fillBackPages(body.documentElement,front,back,pages.slice(1),styles);
-    styleApplicationBorders(header,front);
-    const intro=body.documentElement.firstElementChild;
+    const section=body.documentElement,intro=section.firstElementChild;
     const sectionRun=first(intro,"run").cloneNode(true);
     intro.remove();
+    if(pages[0].sheet){
+        const forms=pages.filter(page=>page.kind==="form");
+        const evidence=pages.filter(page=>page.kind==="evidence");
+        const signatures=pages.filter(page=>page.kind==="signatures");
+        fillBackPages(section,front,back,[...evidence,...signatures],styles);
+        fillApplication(section,header,front,forms,styles);
+        if(signatures.length){
+            const wraps=Array.from(section.children).slice(-3*signatures.length);
+            back.parentNode.parentNode.before(...wraps);
+        }
+    }else{
+        fillFront(front,pages[0].fields,styles);
+        fillSignatures(front,pages[0],styles);
+        fillBackPages(section,front,back,pages.slice(1),styles);
+        styleApplicationBorders(header,front);
+    }
     return {zip,header,body,back,sectionRun};
 }
 // Store one section per physical side so extra pages also alternate the binding margin.
@@ -339,7 +481,7 @@ export async function exportDocument(pages){
         first(run,"t").append(" ");
         inlinePicture(run,"glueStick",1700200000+2*i,1250,1250);
     }
-    const image=pages[1]?.evidencePng;
+    const image=pages.find(p=>p.kind==="evidence")?.evidencePng;
     if(image)attachEvidence(cellsByAddress(back).get("1,0"),manifest,zip,image);
     const sections=pageSections(body,sectionRun,manifest);
     header.documentElement.setAttribute("secCnt",String(sections.length));

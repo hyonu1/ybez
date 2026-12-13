@@ -1,5 +1,5 @@
 import {prepareDocument} from "./hwpx.js?printLayout=2";
-import layout,{paper,pageMargins,receiptHeading,glueIcon} from "./form-layout.js";
+import layout,{paper,pageMargins,formTracks,receiptHeading,glueIcon} from "./form-layout.js";
 import {evidenceWidth,evidenceHeight} from "./evidence-image.js";
 
 const hpChildren=(node,name)=>Array.from(node.children).filter(child=>child.localName===name);
@@ -23,8 +23,8 @@ function printSheets(doc,prepared,evidenceUrl){
         const size=child(source,"sz"), width=number(size,"width");
         el.style.width=pt(width);
         const columns=doc.createElement("colgroup");
-        const widths=number(source,"colCnt")===layout.columns.length && number(source,"rowCnt")===11
-            ? layout.columns : hpChildren(rows[0],"tc").map(cell=>number(child(cell,"cellSz"),"width"));
+        const widths=number(source,"colCnt")===layout.columns.length && width===formTracks.reduce((a,b)=>a+b,0)
+            ? formTracks : number(source,"colCnt")===layout.columns.length && number(source,"rowCnt")===11 ? layout.columns : hpChildren(rows[0],"tc").map(cell=>number(child(cell,"cellSz"),"width"));
         for(const w of widths){
             const col=doc.createElement("col");col.style.width=(100*w/width)+"%";columns.append(col);
         }
@@ -78,7 +78,9 @@ function printSheets(doc,prepared,evidenceUrl){
             block.style.marginRight=pt(number(firstDesc("right"),"value")/2);
             line.style.textIndent=pt(indent);
         }
-        block.style.lineHeight=String(number(firstDesc("lineSpacing"),"value")/100 || 1);
+        const spacing=firstDesc("lineSpacing");
+        block.style.lineHeight=spacing?.getAttribute("type")==="FIXED" ? pt(number(spacing,"value")) :
+            String(number(spacing,"value")/100 || 1);
         let ratio=1;
         for(const [i,run] of runs.entries()){
             const cs=chars.get(run.getAttribute("charPrIDRef"));
@@ -145,7 +147,8 @@ export async function printPages(pages){
         .paragraph>.fit-line{white-space:pre}
         `;
         doc.head.append(css);
-        if(pages[1]?.evidencePng)imageUrl=URL.createObjectURL(new Blob([pages[1].evidencePng],{type:"image/png"}));
+        const evidence=pages.find(p=>p.kind==="evidence");
+        if(evidence?.evidencePng)imageUrl=URL.createObjectURL(new Blob([evidence.evidencePng],{type:"image/png"}));
         const sheets=printSheets(doc,prepared,imageUrl);
         for(const section of sheets){
             const paper=section.firstElementChild;
