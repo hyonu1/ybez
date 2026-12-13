@@ -265,10 +265,11 @@ function DesktopLodging({v,open}) {
         if(commute && !v.nights)return null;
         const count=v[option.count];
         return button(option.name+(count?" "+count+(commute?"일":"박"):""),e=>open(option,e.currentTarget),{
-            key:option.kind,className:"st-quick-button","aria-haspopup":"dialog","data-stay":option.kind,"data-active":count>0?true:undefined});
+            key:option.kind,className:"st-quick-button","aria-haspopup":"dialog","data-stay":option.kind,"aria-pressed":count>0,"data-active":count>0?true:undefined});
     }));
 }
 function MixedStay({panel,v,apply,close}) {
+    const typing=useRef(null);
     return h("dialog",{ref:panel,className:"st-stay-popup st-mixed-stay","aria-label":"숙박",
         onCancel:e=>{e.preventDefault();e.stopPropagation();close();},
         onClick:e=>{
@@ -291,7 +292,15 @@ function MixedStay({panel,v,apply,close}) {
                     button("−",()=>change(count-1),{"aria-label":name+" 1"+unit+" 줄이기",disabled:count===0}),
                     h("label",{className:"st-mixed-value"},
                         h(Numeric,{"data-count":kind,label:name+" "+(unit==="일"?"일수":"숙박 수"),value:count,max,
-                            style:{width:(String(count).length+0.4)+"ch"},onFocus:e=>e.target.select(),onChange:change}),unit),
+                            style:{width:(String(count).length+0.4)+"ch"},onFocus:e=>{
+                                e.target.select();
+                                typing.current=Object.fromEntries(stayOptions.map(o=>[o.kind,v[o.count]]));
+                            },
+                            onBlur:()=>{typing.current=null;},
+                            onChange:raw=>{
+                                const base=typing.current;
+                                apply(s=>setStayNights(s,kind,raw,base));
+                            }}),unit),
                     button("+",()=>change(count+1),{"aria-label":name+" 1"+unit+" 늘리기",disabled:count>=max})));
         }),
         h("div",{className:"st-mixed-actions"},button("확인",close,{className:"st-quick-button"})));
@@ -578,9 +587,14 @@ function Editor({initial,seed,remember,close,launchElement}) {
     const running=useRef(false);
     const [stayEditor,setStayEditor]=useState(null);
     const openStay=(option,trigger)=>{
-        const mixed=v.nights>0 && v.selectedStays.some(kind=>kind!==option.kind);
-        if(!mixed)apply(current=>beginStay(current,option.kind));
-        setStayEditor({option,trigger,mixed});
+        if(!v.nights) {
+            setStayEditor({option,trigger,mixed:false});
+            return;
+        }
+        const active=v.selectedStays;
+        const removing=active.includes(option.kind);
+        apply(current=>beginStay(current,option.kind));
+        if(removing?active.length>=3:active.length>=1)setStayEditor({option,trigger,mixed:true});
     };
     const v=details(d,seed),pages=documentPages(d,v,seed,seed.desktop),group=pages.filter(p=>p.kind===activePage.kind);
     const page=group[Math.min(activePage.index,group.length-1)] || pages[0],pageIndex=pages.indexOf(page);

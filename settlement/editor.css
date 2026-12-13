@@ -361,6 +361,16 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-desktop-form .st-popup-count input { width: 38px; min-height: 25px; padding: 2px; text-align: center; appearance: textfield; }
 .st-desktop-form .st-popup-money input { width: 79px; min-height: 27px; padding: 2px 5px; text-align: right; appearance: textfield; }
 .st-desktop-form .st-stay-popup input::-webkit-inner-spin-button { appearance: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .st-desktop-form .st-lodging-buttons [data-stay] {
+        transition: background-color .14s ease, color .14s ease, border-color .14s ease;
+    }
+    .st-desktop-form .st-mixed-stay[open] { animation: st-stay-enter .15s ease-out; }
+}
+@keyframes st-stay-enter {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 .st-desktop-form .st-stay-popup.st-mixed-stay[open] {
     width: 338px;
     max-height: calc(100vh - 16px);

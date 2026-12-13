@@ -335,43 +335,83 @@ function stayLimit(value, ceiling) {
     return Math.min(ceiling,Math.max(0,Math.trunc(Number(value)||0)));
 }
 const hasAmount=value=>value!=null && value!=="";
-// The trip dates limit overnight stays. Commuting days and travel nights are independent.
+// Commuting days and overnight stays have separate limits. Travel nights sit outside the trip.
 export const stayFields={local:"localNights",group:"providedNights",friends:"friends"};
 const tripNights=d=>Math.max(0,(Date.parse(d.end)-Date.parse(d.start))/86400000)||0;
+const fillOrder=["commute","local","group"];
+const debitOrder=[...fillOrder].reverse();
 function stayAllocation(d,nights=tripNights(d)) {
     const days=nights?nights+1:0;
-    const commute=d.commuteDays==="all"?days:stayLimit(d.commuteDays,days);
-    // Preserve the initial full-period selection when the user extends the trip.
     const full=d.wholeStay;
     const group=stayLimit(full==="group" || d.hotelProvided?nights:d.providedNights,nights);
     const friends=stayLimit(full==="friends"?nights:d.friends,nights-group);
     const available=nights-group-friends;
-    const local=d.localNights==null || full==="local"?available:stayLimit(d.localNights,available);
-    const counts={commute,local,group,travel:stayLimit(d.travelNights,2),friends};
-    const free=available-local;
-    const limits={commute:days,local:local+free,group:group+free,travel:2,friends:friends+free};
-    // The calculator's untouched default hotel is only a suggestion.
-    const automatic=d.localNights==null && !d.stayEdited && !hasAmount(d.hotelPaid) && !hasAmount(d.actualPaid)
-        && !commute && !group && !friends && !counts.travel;
-    if(automatic)limits.group=limits.friends=nights;
-    const selected=Object.keys(counts).filter(k=>counts[k]>0 && !(automatic && k==="local"));
+    const travel=stayLimit(d.travelNights,2);
+    // Keep user-entered stays and receipts imported from the calculator.
+    const defaultCommute=!d.stayEdited && !d.localNights && !group && !friends && !travel &&
+        !hasAmount(d.hotelPaid) && !hasAmount(d.actualPaid);
+    const commute=defaultCommute || d.commuteDays==="all"?days:stayLimit(d.commuteDays,days);
+    const local=defaultCommute?0:d.localNights==null || full==="local"?available:stayLimit(d.localNights,available);
+    const counts={commute,local,group,travel,friends};
+    const limits={commute:days,local:nights-friends,group:nights-friends,travel:2,friends:nights-local-group};
+    const selected=Object.keys(counts).filter(k=>counts[k]>0);
     return {counts,limits,selected,daily:days>0 && commute===days};
 }
-export function beginStay(d,kind) {
-    const {selected,limits}=stayAllocation(d);
-    if(d.stayEdited || selected.length || !limits.commute)return d;
-    const next=setStayNights(d,kind,limits[kind]);
-    return stayFields[kind]?{...next,wholeStay:kind}:next;
-}
-export function setStayNights(d,kind,value) {
-    const {counts,limits,selected}=stayAllocation(d);
-    // Only the first explicit choice replaces the suggested hotel. Subsequent edits
-    // leave all other values in place, including an explicitly entered zero.
-    if(!selected.length && !d.stayEdited)counts.local=0;
-    counts[kind]=stayLimit(value,limits[kind]);
-    return {...d,stayEdited:true,wholeStay:null,hotelProvided:false,
-        commuteDays:counts.commute && counts.commute===limits.commute?"all":counts.commute,
+function saveStay(d,counts,days,wholeStay=null) {
+    return {...d,stayEdited:true,wholeStay,hotelProvided:false,
+        commuteDays:days && counts.commute===days?"all":counts.commute,
         localNights:counts.local,providedNights:counts.group,friends:counts.friends,travelNights:counts.travel};
+}
+function remainingStay(counts,kind,days) {
+    if(kind==="commute")return Math.max(0,days-counts.commute);
+    if(kind==="travel")return 2-counts.travel;
+    return Math.max(0,days-1-counts.local-counts.group-counts.friends);
+}
+// Redistribute only the changed quantity. Never undo the edit or re-enable a zero row.
+function rebalance(counts,edited,delta,days) {
+    if(!delta || !fillOrder.includes(edited))return;
+    let left=Math.abs(delta);
+    for(const key of delta<0?fillOrder:debitOrder) {
+        if(key===edited || !counts[key])continue;
+        const move=Math.min(left,delta<0?remainingStay(counts,key,days):counts[key]);
+        counts[key]+=delta<0?move:-move;
+        left-=move;
+        if(!left)break;
+    }
+}
+export function beginStay(d,kind) {
+    const {counts,limits,selected}=stayAllocation(d);
+    const days=limits.commute;
+    if(!days)return d;
+    const removed=counts[kind];
+    if(removed) {
+        counts[kind]=0;
+        selected.splice(selected.indexOf(kind),1);
+        if(selected.length>1)rebalance(counts,kind,-removed,days);
+    } else if(selected.length>1) {
+        // Adding a third option keeps both existing values, even if no nights remain.
+        counts[kind]=remainingStay(counts,kind,days);
+        return saveStay(d,counts,days);
+    } else {
+        if(selected.length)counts[selected.pop()]=0;
+        selected.push(kind);
+    }
+    // A single surviving or newly chosen option takes the full period.
+    if(selected.length===1) {
+        const only=selected[0];
+        counts[only]+=remainingStay(counts,only,days);
+        return saveStay(d,counts,days,stayFields[only]?only:null);
+    }
+    return saveStay(d,counts,days);
+}
+export function setStayNights(d,kind,value,initialCounts) {
+    const {counts,limits}=stayAllocation(d);
+    // Treat several digits typed in one field as a single adjustment.
+    if(initialCounts)Object.assign(counts,initialCounts);
+    const previous=counts[kind];
+    counts[kind]=stayLimit(value,limits[kind]);
+    rebalance(counts,kind,counts[kind]-previous,limits.commute);
+    return saveStay(d,counts,limits.commute);
 }
 export function setStayReceipt(d,key,value) {
     return {...d,[key]:value,actualPaid:null};
