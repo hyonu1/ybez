@@ -172,8 +172,14 @@
                 read("connected_7.json"), read("edge_7.json"), read("island_to_island_routes.json"),
                 read("sim_master.json"), read("nodes_7.json"), read("facilities.json"),
                 read("map_coordinates.json"), read("fix04_facility_registry.json"),
-                read("air_reference.json").catch(() => null), read("edge_display.json"), read("shared_fare.json"), read("fare_candidates.json")
-            ]).then(([connected, edges, islands, master, nodes, facilities, coordinates, registry, air, display, shared, fareDecisions]) => {
+                read("air_reference.json").catch(() => null), read("edge_display.json"), read("shared_fare.json"), read("fare_candidates.json"), read("approved_primary.json")
+            ]).then(([connected, edges, islands, master, nodes, facilities, coordinates, registry, air, display, shared, fareDecisions, approved]) => {
+                // Apply approved Index overrides in memory. Preserve the stored ALT list and source files.
+                const routes = { ...connected.routes };
+                for (const [id, primary] of Object.entries(approved)) {
+                    if (routes[id]?.status === "APPROVED") routes[id] = { ...routes[id], primary };
+                }
+                connected = { ...connected, routes };
                 const db = { connected, edges, islands, master, nodes, facilities, coordinates, registry, air, display };
                 // An approved end-to-end choice may differ from the saved bus portion of another trip.
                 db.componentRoutes = { ...connected.routes };
@@ -597,7 +603,7 @@
         const left = admin(start), right = admin(end);
         const registered = db.display.registered_local_fares;
         const price = registered?.[key(start, end)]?.fare
-            ?? (pairedAccess?.has([start, end].sort().join("__")) ? registered?.[key(end, start)]?.fare : null);
+            ?? ((leg.edge_type === "UNCLASSIFIED_ACCESS" || pairedAccess?.has([start, end].sort().join("__"))) ? registered?.[key(end, start)]?.fare : null);
         const sameCounty = left?.municipality && right?.municipality
             ? left.municipality === right.municipality && countyKey(left.province, left.municipality) === countyKey(right.province, right.municipality)
             : county(db, start) && county(db, start) === county(db, end);
@@ -659,6 +665,30 @@
         }
         return output;
     }
+    // Only the verified fare conflicts. Keep each grade and its evidence in the source ledger.
+    const reconciledBusPairs = new Set([
+        "NODE_0166__NODE_0171", "NODE_0171__NODE_0197", "NODE_0177__NODE_0181",
+        "NODE_0178__NODE_0187", "NODE_0178__NODE_0188", "NODE_0166__NODE_0197"
+    ]);
+    function referenceLeg(leg) {
+        if (leg.edge_type !== "BUS" || !leg.fare_options?.length || leg.selection_required) return leg;
+        const pair = [leg.from_node_id, leg.to_node_id].sort().join("__");
+        if (!reconciledBusPairs.has(pair)) return leg;
+        const byLabel = new Map();
+        for (const option of leg.fare_options) {
+            if (!(option.amount > 0) || !option.label) continue;
+            const old = byLabel.get(option.label);
+            if (!old || option.amount < old.amount) byLabel.set(option.label, option);
+        }
+        // Gangjin–Jangheung has both grades. Open on ordinary in both directions.
+        const label = pair === "NODE_0166__NODE_0197" ? "시외일반" : leg.default_option_label || leg.fare_class;
+        const pick = byLabel.get(label);
+        if (!pick) return leg;
+        return { ...leg, amount: pick.amount, fare_class: label, default_option_label: label,
+            fare_options: leg.fare_options.filter(o => byLabel.get(o.label)?.amount === o.amount),
+            fare_provenance: { ...leg.fare_provenance, ...pick } };
+    }
+
     function materialize(db, choice, origin, destination, reverse, recordKey, grade, alternates, parts, patches) {
         const scope = db.directPairs?.directions[key(db.names.get(origin), db.names.get(destination))];
         const originalArgs = scope && !patches ? [db, choice, origin, destination, reverse, recordKey, grade, alternates, parts, scope] : null;
@@ -681,6 +711,7 @@
         const seen = new Set();
         const gradeChoiceSegments = [];
         const areaSegments = ordered.map(({ original, backward }, index) => {
+            original = referenceLeg(original);
             const leg = backward ? reverseLeg(original) : original;
             const counted = countedLeg(leg, seen);
             const pair = counted || leg.selection_required ? gradeChoice(leg, index) : null;
@@ -911,6 +942,8 @@
         return result;
     }
 
+    // These four island combinations follow the identical approved mainland lookup.
+    const approvedTrunks = new Set(["R059__R096", "R059__R088", "R071__R088", "R050__R088"]);
     function composeIslandRoute(db, from, to, origin, destination, grade) {
         const recordKey = key(from, to);
         const unsupported = (reason, issues) => ({ status: "unsupported", key: recordKey, reason, issues });
@@ -923,7 +956,11 @@
         const end = toParent || to;
         const prefix = fromParent ? storedPart(db, fromParent, from, false) : null;
         const suffix = toParent ? storedPart(db, toParent, to, false) : null;
-        const trunk = start === end ? null : storedPart(db, start, end, true);
+        let trunk = start === end ? null : storedPart(db, start, end, true);
+        if (trunk && fromParent && toParent && approvedTrunks.has([start, end].sort().join("__"))) {
+            const choice = regionalChoices(db, start, end)?.gen;
+            if (choice) trunk = { ...trunk, choice, key: key(start, end), reverse: false };
+        }
         if ((fromParent && !prefix) || (toParent && !suffix)) return unsupported("missing_island_key");
         if (prefix && !reverseIsSupported(prefix.choice, true)) return unsupported("island_reverse_unsupported");
         if (start !== end && !trunk) return unsupported("missing_parent_key");
@@ -1218,7 +1255,50 @@
         return choices;
     }
 
+    // Reverse the already resolved journey, including office/port access, manual fares and ALT.
+    // Existing saved choices take priority over a generated reverse island composition.
     async function resolve(input) {
+        const decision = await resolveForward(input);
+        if (decision.result && !decision.result.__ybezConnectedDirect?.composition) return decision;
+        if (!decision.result && !["outside", "unsupported"].includes(decision.status)) return decision;
+        const db = await load();
+        const from = db.names.get(input.origin) || db.names.get(input.canonicalOrigin);
+        const to = db.names.get(input.destination) || db.names.get(input.canonicalDestination);
+        if (!from || !to || from === to ||
+            ![from, to].some(id => db.master.search_entities[id]?.geo_macro === "전남광주")) return decision;
+        if (decision.result) {
+            // R032 (신안/신안교육청) extends 목포 with the office access leg.
+            const parent = to === "R032" ? db.master.search_entities[to].parent_role_id : to;
+            const saved = db.connected.routes[key(parent, from)];
+            const useSavedPort = (["ISLAND_JN_10", "ISLAND_JN_12"].includes(from) &&
+                ["R002", "R022"].includes(parent)) || (from === "R045" && to === "R084");
+            if (!useSavedPort || saved?.status !== "APPROVED" || !saved.primary) return decision;
+        }
+        const source = await resolveForward({ ...input, origin: input.destination, destination: input.origin,
+            canonicalOrigin: input.canonicalDestination, canonicalDestination: input.canonicalOrigin });
+        if (!source.result) return decision;
+        const id = key(from, to);
+        const flip = (view, connectedAlternates = []) => {
+            const out = reversePrimary(view, {connectedAlternates}, input.origin, input.destination);
+            out.__ybezConnectedDirect.key = id;
+            return out;
+        };
+        if (decision.result) {
+            const result = flip(source.result, decision.result.connectedAlternates);
+            return { ...decision, result };
+        }
+        const savedAlternates = (source.savedAlternates || []).map(view => flip(view));
+        const links = savedAlternates.map((alt, i) => ({
+            ...source.result.connectedAlternates[i], choice: "ALT", routeKey: alt.__connectedRuntime.routeKey,
+            nodePath: alt.__connectedRuntime.nodePath, routeLabel: alt.routeLabel,
+            terminalRouteLabel: alt.terminalRouteLabel, fare: alt.cost, areaSegments: alt.areaSegments,
+            sources: alt.sources, localTrunkDisplays: alt.localTrunkDisplays
+        }));
+        return {status:source.status, key:id, result:flip(source.result, links),
+            ...(savedAlternates.length ? {savedAlternates} : {})};
+    }
+
+    async function resolveForward(input) {
         const decision = await resolveBaseline(input);
         if (!input.desktopRegionalFare || !decision.result) return decision;
         const db = await load();
@@ -1407,7 +1487,10 @@
             || db.master.search_entities[id]?.parent_role_id === "R248");
         const grade = gradePreference === "gen" ? "gen" : "pre";
         const forward = key(from, to);
-        const savedIslandPair = db.islandPairs.get(forward);
+        const reverseIsland = db.islandPairs.get(key(to, from));
+        const savedIslandPair = db.islandPairs.get(forward) || (reverseIsland && {
+            ...reverseIsland, endpoints: reverseIsland.endpoints.slice().reverse()
+        });
         const savedParentToIsland = from === toParent && toParent && db.connected.routes[forward]?.primary;
         const exact = db.connected.routes[forward];
         const savedRegional = exact && db.master.search_entities[from]?.geo_macro === "전남광주"

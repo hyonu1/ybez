@@ -115,7 +115,7 @@ export function createDraft(seed) {
         mealProvided: (seed.meals || 0) > 0, hotelProvided: stay?false:!!seed.hotelProvided,
         providedNights: seed.hotelProvided && !stay ? 0 : Math.max(0,Number(seed.groupNights)||0),
         hotelPaid: stay ? String(stay.localPaid || "") : seed.hotelPaid ? String(seed.hotelPaid) : "", hotelProof: !!seed.desktop || !!seed.hotelPaid,
-        ...(seed.desktop && {firstStartDate:start,tripDays:days,intraDates:[],commuteDays:0,localNights:(!stay || automaticLocal)?null:stay.localNights,
+        ...(seed.desktop && {firstStartDate:start,tripDays:days,includeWeekends:false,intraDates:[],commuteDays:0,localNights:(!stay || automaticLocal)?null:stay.localNights,
             travelNights:stay?.travelNights || 0,travelPaid:String(stay?.travelPaid || ""),actualPaid:null}),
         friends: seed.friends || 0, advance: "", overReason: "", extraClaim: "",
         mealAdvance: "", mealSpent: "", mealReason: "",
@@ -136,10 +136,27 @@ export function withDate(d, field, value) {
     }
     return next;
 }
+// ISO dates are calendar days. A gap in travel days never adds an overnight stay.
+const dayMs=86400000;
+function tripCalendar(d) {
+    const dates=[];
+    const last=Date.parse(d.end);
+    let nights=0,previous;
+    for(let t=Date.parse(d.start);t<=last;t+=dayMs) {
+        const date=new Date(t);
+        const weekday=date.getUTCDay();
+        if(!d.includeWeekends && (weekday===0 || weekday===6))continue;
+        if(t-previous===dayMs)nights++;
+        dates.push(date.toISOString().slice(0,10));
+        previous=t;
+    }
+    return {dates,nights};
+}
 export function overlapDates(d) {
     if(!d.sameDay || !d.start || !d.end || d.start>d.end) return [];
-    if(d.start===d.end) return [d.start];
-    return (d.intraDates ?? (d.intraDate?[d.intraDate]:[])).filter(day=>day>=d.start && day<=d.end).sort();
+    const days=Object.hasOwn(d,"tripDays")?tripCalendar(d).dates:null;
+    if(d.start===d.end) return days ?? [d.start];
+    return (d.intraDates ?? (d.intraDate?[d.intraDate]:[])).filter(day=>days?days.includes(day):day>=d.start && day<=d.end).sort();
 }
 export function finishPlace(d, id, field) {
     if (!d.firstEntry) return d;
@@ -340,8 +357,9 @@ export const stayFields={local:"localNights",group:"providedNights",friends:"fri
 const tripNights=d=>Math.max(0,(Date.parse(d.end)-Date.parse(d.start))/86400000)||0;
 const fillOrder=["commute","local","group"];
 const debitOrder=[...fillOrder].reverse();
-function stayAllocation(d,nights=tripNights(d)) {
-    const days=nights?nights+1:0;
+function stayAllocation(d,calendar=tripCalendar(d)) {
+    const {dates,nights}=calendar;
+    const days=dates.length>1?dates.length:0;
     const full=d.wholeStay;
     const group=stayLimit(full==="group" || d.hotelProvided?nights:d.providedNights,nights);
     const friends=stayLimit(full==="friends"?nights:d.friends,nights-group);
@@ -355,42 +373,42 @@ function stayAllocation(d,nights=tripNights(d)) {
     const counts={commute,local,group,travel,friends};
     const limits={commute:days,local:nights-friends,group:nights-friends,travel:2,friends:nights-local-group};
     const selected=Object.keys(counts).filter(k=>counts[k]>0);
-    return {counts,limits,selected,daily:days>0 && commute===days};
+    return {counts,limits,selected,nights,daily:days>0 && commute===days};
 }
 function saveStay(d,counts,days,wholeStay=null) {
     return {...d,stayEdited:true,wholeStay,hotelProvided:false,
         commuteDays:days && counts.commute===days?"all":counts.commute,
         localNights:counts.local,providedNights:counts.group,friends:counts.friends,travelNights:counts.travel};
 }
-function remainingStay(counts,kind,days) {
+function remainingStay(counts,kind,days,nights) {
     if(kind==="commute")return Math.max(0,days-counts.commute);
     if(kind==="travel")return 2-counts.travel;
-    return Math.max(0,days-1-counts.local-counts.group-counts.friends);
+    return Math.max(0,nights-counts.local-counts.group-counts.friends);
 }
 // Redistribute only the changed quantity. Never undo the edit or re-enable a zero row.
-function rebalance(counts,edited,delta,days) {
+function rebalance(counts,edited,delta,days,nights) {
     if(!delta || !fillOrder.includes(edited))return;
     let left=Math.abs(delta);
     for(const key of delta<0?fillOrder:debitOrder) {
         if(key===edited || !counts[key])continue;
-        const move=Math.min(left,delta<0?remainingStay(counts,key,days):counts[key]);
+        const move=Math.min(left,delta<0?remainingStay(counts,key,days,nights):counts[key]);
         counts[key]+=delta<0?move:-move;
         left-=move;
         if(!left)break;
     }
 }
 export function beginStay(d,kind) {
-    const {counts,limits,selected}=stayAllocation(d);
+    const {counts,limits,selected,nights}=stayAllocation(d);
     const days=limits.commute;
     if(!days)return d;
     const removed=counts[kind];
     if(removed) {
         counts[kind]=0;
         selected.splice(selected.indexOf(kind),1);
-        if(selected.length>1)rebalance(counts,kind,-removed,days);
+        if(selected.length>1)rebalance(counts,kind,-removed,days,nights);
     } else if(selected.length>1) {
         // Adding a third option keeps both existing values, even if no nights remain.
-        counts[kind]=remainingStay(counts,kind,days);
+        counts[kind]=remainingStay(counts,kind,days,nights);
         return saveStay(d,counts,days);
     } else {
         if(selected.length)counts[selected.pop()]=0;
@@ -399,18 +417,18 @@ export function beginStay(d,kind) {
     // A single surviving or newly chosen option takes the full period.
     if(selected.length===1) {
         const only=selected[0];
-        counts[only]+=remainingStay(counts,only,days);
+        counts[only]+=remainingStay(counts,only,days,nights);
         return saveStay(d,counts,days,stayFields[only]?only:null);
     }
     return saveStay(d,counts,days);
 }
 export function setStayNights(d,kind,value,initialCounts) {
-    const {counts,limits}=stayAllocation(d);
+    const {counts,limits,nights}=stayAllocation(d);
     // Treat several digits typed in one field as a single adjustment.
     if(initialCounts)Object.assign(counts,initialCounts);
     const previous=counts[kind];
     counts[kind]=stayLimit(value,limits[kind]);
-    rebalance(counts,kind,counts[kind]-previous,limits.commute);
+    rebalance(counts,kind,counts[kind]-previous,limits.commute,nights);
     return saveStay(d,counts,limits.commute);
 }
 export function setStayReceipt(d,key,value) {
@@ -454,10 +472,21 @@ function desktopLodging(d,seed,info,allocation) {
         localReceipt,travelReceipt,limits,selectedStays:allocation.selected};
 }
 export function details(d, seed) {
+    const calendar=seed.desktop?tripCalendar(d):null;
+    const tripDates=calendar?.dates;
     const legs = route(d);
+    if(tripDates && d.start && d.end && d.start<=d.end && !d.includeWeekends) {
+        // Keep manual amounts attached to their actual date if an endpoint is excluded.
+        for(const leg of legs) {
+            if(leg.date<d.start || leg.date>d.end || tripDates.includes(leg.date))continue;
+            leg.date=(leg.part==="back"?tripDates.at(-1):tripDates[0]) || "";
+            leg.shiftedFareDate=leg.date;
+            leg.fare=leg.dailyFares?.[leg.date] ?? null;
+        }
+    }
     const destination = legs.filter(l => l.part === "out").at(-1)?.to || "";
-    const nights=tripNights(d);
-    const allocation=seed.desktop?stayAllocation(d,nights):null;
+    const nights=calendar?.nights ?? tripNights(d);
+    const allocation=calendar?stayAllocation(d,calendar):null;
     const commuteDays=allocation?.counts.commute ?? 0;
     const dailyCommute=allocation?.daily ?? false;
     const provided=allocation?.counts.group ?? (d.hotelProvided?nights:Math.min(nights,Math.max(0,Number(d.providedNights)||0)));
@@ -490,14 +519,14 @@ export function details(d, seed) {
     });
     const visits=legs.at(-1)?.part==="back" ? legs.slice(0,-1) : legs;
     const visitCities=[...new Set(visits.map(leg=>leg.to.trim()).filter(Boolean))].join(", ");
-    return {legs:fares,destination,visitCities,nights,commuteDays,dailyCommute,friends,provided,info,...lodging,receipts:[...new Set(receipts)]};
+    return {legs:fares,destination,visitCities,nights,tripDates,commuteDays,dailyCommute,friends,provided,info,...lodging,receipts:[...new Set(receipts)]};
 }
 // Project only for the document. The route editor, reference fares and proofs keep one itinerary.
 export function documentLegs(d,v) {
+    if(v.tripDates?.length===0)return [];
     if(!v.dailyCommute)return v.legs;
     const rows=[];
-    for(let i=1;i<=v.commuteDays;i++){
-        const date=endAfterDays(d.start,i);
+    for(const date of v.tripDates){
         for(const leg of v.legs){
             // Never duplicate a manually entered expense onto another day.
             const fare=date===leg.date ? leg.fare : leg.dailyFares?.[date];
@@ -511,13 +540,14 @@ export function validation(d, v) {
     if (!d.start || !d.end || !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.endTime))
         return "출장 시작일·종료일과 시각을 입력해 주세요.";
     if (d.start + d.startTime > d.end + d.endTime) return "종료 일시를 시작 일시 이후로 입력해 주세요.";
+    if (v.tripDates?.length===0) return "출장일이 주말뿐이면 ‘주말 포함’을 선택해 주세요.";
     for (const [i,l] of v.legs.entries()) {
         if (!l.from.trim() || !l.to.trim()) return (i+1)+"번째 구간의 출발지와 도착지를 입력해 주세요.";
         if (l.from.trim() === l.to.trim()) return (i+1)+"번째 구간의 출발지와 도착지가 같습니다.";
         if (!l.mode) return (i+1)+"번째 구간의 실제 교통수단을 선택해 주세요.";
         if (!v.dailyCommute && (l.date < d.start || l.date > d.end || (i && l.date < v.legs[i-1].date))) return (i+1)+"번째 구간의 이동일을 출장 일정에 맞춰 주세요.";
         if ((hasAmount(l.fare) && asNumber(l.fare)==null) || (v.dailyCommute && Object.entries(l.dailyFares || {})
-            .some(([date,value])=>date>=d.start && date<=d.end && hasAmount(value) && asNumber(value)==null))) return "운임을 원 단위 숫자로 입력해 주세요.";
+            .some(([date,value])=>v.tripDates.includes(date) && hasAmount(value) && asNumber(value)==null))) return "운임을 원 단위 숫자로 입력해 주세요.";
     }
     if (d.sameDay && d.intraDate && (d.intraDate < d.start || d.intraDate > d.end)) return "관내출장 날짜를 출장 기간 안에서 선택해 주세요.";
     const amounts=v.commuteDays || d.stayEdited ? [v.localReceipt,v.travelReceipt,v.actualPaid] :
@@ -589,10 +619,20 @@ function roadReferenceLeg(leg,seed) {
     if (fare && Number.isSafeInteger(fare.amount)) {
         return {...leg,fare:null,references:[[{label:fare.grade || "교통비",amount:fare.amount}]]};
     }
-    return leg.mode==="공동임차" ? {...leg,fare:null} : leg;
+    return seed.desktop || leg.mode==="공동임차" ? {...leg,fare:null} : leg;
 }
 function referenceNote(legs,seed) {
     if (!legs.some(l=>l.mode && l.mode!=="동승" && l.mode!=="관용차")) return null;
+    const allowed=l=>seed.eligibleForReference?.(l.from,l.to)!==false;
+    if (!legs.every(allowed)) {
+        // Do not label a partial sum as a complete return trip. Manual claims remain on the form.
+        const lines=legs.filter(l=>allowed(l) && needsRoadReference(l.mode)).flatMap(l=>{
+            const ref=roadReferenceLeg({...l,fare:null},seed);
+            const prices=tripFareLines([ref],true);
+            return prices.length ? [routeLabel([l])+" 〈편도〉 "+prices.join(" · ")] : [];
+        });
+        return lines.length ? {title:"참고 교통비",text:lines.join("\n"),fareReference:true} : null;
+    }
     const road=legs.map(l=>roadReferenceLeg(l,seed));
     const out=road.filter(l=>l.part==="out"), back=road.filter(l=>l.part==="back");
     const lines=[];
@@ -619,6 +659,7 @@ function rentalNotes(legs,seed) {
         previous=leg.from && leg.to ? leg : null;
     }
     function comparison(group) {
+        if (group.some(l=>seed.eligibleForReference?.(l.from,l.to)===false)) return "";
         const estimates=group.map(l=>{
             const fare=seed.fareFor(l.from,l.to);
             const options=tripFareOptions([roadReferenceLeg(l,seed)]);
@@ -743,6 +784,7 @@ export function chosenFareLookup(seed, stored) {
     const from=seed.from, to=seed.to;
     const current = seed.selectedFare != null && !seed.via && from && to ? {amount:seed.selectedFare,grade:seed.selectedGrade} : null;
     return (a,b,tier) => {
+        if(seed.eligibleForReference?.(a,b)===false) return null;
         const requested = tier ?? seed.selectedGrade;
         const applies = current && (tier == null || tier === current.grade);
         if(applies && a === from && b === to) return current;

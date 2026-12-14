@@ -132,12 +132,8 @@ function Period({d,apply,desktop}) {
         input(d[k],v=>apply(s=>withDate(s,k,v)),i?"종료일":"시작일",{type:"date",required:true,onClick:e=>{try{e.currentTarget.showPicker?.();}catch{}}}),
         h(TimeBox,{desktop,value:d[k+"Time"],label:i?"종료 시각":"시작 시각",change:v=>apply(s=>({...s,[k+"Time"]:v}))}))));
 }
-function OverlapDays({d,apply}) {
-    const dates=[];
-    if(d.sameDay && d.start && d.end && d.start<d.end){
-        const end=Date.parse(d.end);
-        for(let time=Date.parse(d.start);time<=end;time+=86400000) dates.push(new Date(time).toISOString().split("T")[0]);
-    }
+function OverlapDays({d,apply,tripDates}) {
+    const dates=d.sameDay && d.start<d.end ? tripDates : [];
     const selected=overlapDates(d);
     function toggle(day){
         apply(s=>{
@@ -148,6 +144,8 @@ function OverlapDays({d,apply}) {
     return h("div",{className:"st-overlap-days"},
         h(Check,{label:h("strong",null,"같은 날 관내출장과 관외출장을 모두 다녀온 경우"),on:d.sameDay,
             change:()=>apply(s=>({...s,sameDay:!s.sameDay,intraDates:[],intraDate:""}))}),
+        h(Check,{label:h("strong",null,"주말 포함"),on:!!d.includeWeekends,
+            change:()=>apply(s=>({...s,includeWeekends:!s.includeWeekends}))}),
         dates.map(day=>h(Check,{key:day,label:day.slice(5).split("-").map(Number).join("/"),on:selected.includes(day),change:()=>toggle(day)})));
 }
 function City({value,change,finish,focus,label,seed,regionLabelForName}) {
@@ -200,7 +198,7 @@ function RouteEditor({d,v,seed,apply}) {
     const anchor=edited<0 ? legs.findLastIndex((_,i)=>hasWaypoint(i))
         : !hasWaypoint(edited) && hasWaypoint(edited-1) ? edited-1 : edited;
     const splitRow=anchor<0 ? 0 : hasWaypoint(anchor) ? anchor+1 : anchor;
-    const dated=desktop && d.start && d.end && d.start<d.end;
+    const dated=desktop && v.tripDates.length>1;
     const options=modes.filter(m=>d.modes.includes(m));
     const change=(id,k,val)=>apply(s=>updateLeg(s,id,k,val));
     const finish=(id,k)=>apply(s=>finishPlace(s,id,k));
@@ -262,7 +260,7 @@ const stayOptions=[
 function DesktopLodging({v,open}) {
     return h("div",{className:"st-lodging-buttons",role:"group","aria-label":"숙박"},stayOptions.map(option=>{
         const commute=option.kind==="commute";
-        if(commute && !v.nights)return null;
+        if(commute && !v.limits.commute)return null;
         const count=v[option.count];
         return button(option.name+(count?" "+count+(commute?"일":"박"):""),e=>open(option,e.currentTarget),{
             key:option.kind,className:"st-quick-button","aria-haspopup":"dialog","data-stay":option.kind,"aria-pressed":count>0,"data-active":count>0?true:undefined});
@@ -278,7 +276,7 @@ function MixedStay({panel,v,apply,close}) {
             if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();
         }},
         h("div",{className:"st-mixed-heading"},h("strong",null,"숙박"),
-            h("span",null,"출장기간 ",h("b",null,v.nights+"박 "+(v.nights+1)+"일"))),
+            h("span",null,"출장기간 ",h("b",null,v.nights+"박 "+v.tripDates.length+"일"))),
         stayOptions.map(({kind,name,count:key,receipt})=>{
             const unit=kind==="commute"?"일":"야";
             const count=v[key],max=v.limits[kind];
@@ -482,7 +480,7 @@ function InlineEditor({field:f,d,v,seed,apply,patch,onClose}) {
     let control;
     if(f.legId){
         const l=v.legs.find(l=>l.id===f.legId);
-        const fareDate=f.fareDate!==l.date ? f.fareDate : undefined;
+        const fareDate=f.fareDate && f.fareDate!==l.date ? f.fareDate : l.shiftedFareDate;
         const change=val=>apply(s=>updateLeg(s,l.id,f.key,val,fareDate));
         if(f.key==="from"||f.key==="to"){
             control=h(City,{value:l[f.key],change,finish:()=>apply(s=>finishPlace(s,l.id,f.key)),label:f.label,seed});
@@ -586,17 +584,38 @@ function Editor({initial,seed,remember,close,launchElement}) {
     const [clearing,setClearing]=useState(false);
     const running=useRef(false);
     const [stayEditor,setStayEditor]=useState(null);
+    const v=details(d,seed),pages=documentPages(d,v,seed,seed.desktop),group=pages.filter(p=>p.kind===activePage.kind);
+    const noTravelDays=seed.desktop && !!d.start && !!d.end && d.start<=d.end && !v.tripDates.length;
+    const removeNext=useRef(null);
+    const single=v.selectedStays?.length===1?v.selectedStays[0]:null;
+    window.React.useLayoutEffect(()=>{
+        removeNext.current=null;
+    },[single,d.start,d.end,d.includeWeekends]);
     const openStay=(option,trigger)=>{
-        if(!v.nights) {
+        const kind=option.kind;
+        const remove=single===kind && removeNext.current===kind;
+        removeNext.current=null;
+        if(single===kind && !remove) {
+            setStayEditor({option,trigger,mixed:false,singleEdit:true});
+            return;
+        }
+        if(remove) {
+            apply(current=>setStayNights(current,kind,0));
+            return;
+        }
+        if(!v.limits.commute || (!v.nights && stayFields[kind])) {
             setStayEditor({option,trigger,mixed:false});
             return;
         }
         const active=v.selectedStays;
-        const removing=active.includes(option.kind);
-        apply(current=>beginStay(current,option.kind));
+        const removing=active.includes(kind);
+        apply(current=>beginStay(current,kind));
         if(removing?active.length>=3:active.length>=1)setStayEditor({option,trigger,mixed:true});
     };
-    const v=details(d,seed),pages=documentPages(d,v,seed,seed.desktop),group=pages.filter(p=>p.kind===activePage.kind);
+    const closeStay=()=>{
+        removeNext.current=stayEditor.singleEdit && stayEditor.option.kind===single?single:null;
+        setStayEditor(null);
+    };
     const page=group[Math.min(activePage.index,group.length-1)] || pages[0],pageIndex=pages.indexOf(page);
     const firstEvidence=pages.find(p=>p.kind==="evidence");
     const localStay=v.paidNights>0, travelStay=v.travelNights>0;
@@ -727,7 +746,7 @@ function Editor({initial,seed,remember,close,launchElement}) {
                         className:seed.desktop?"st-quick-button st-add-passenger":"st-link",
                         disabled:(d.passengers||[]).length>=frontPassengerLimit,
                         "aria-label":"동승인 추가",title:"동승인 최대 "+frontPassengerLimit+"명"});
-    return h("div",{className:"st-shell"},receipts.dialog,clearing&&h("div",{className:"st-cache-status",role:"status"},"임시 메모리에서 증빙 캐시 삭제 중..."),h("header",{className:"st-header"},h("span",null,seed.desktop&&studioIcon("brand"),"여비이지"),h("h1",null,"여비정산서"),
+    return h("div",{className:"st-shell"},receipts.dialog,clearing&&h("div",{className:"st-cache-status",role:"status"},"임시 메모리에서 증빙 캐시 삭제 중..."),h("header",{className:"st-header"},h("span",null,seed.desktop&&(seed.brandMark ? seed.brandMark(true) : studioIcon("brand")),"여비이지"),h("h1",null,"여비정산서"),
             button("돌아가기",()=>close(),{disabled:busy})),
         h("div",{className:"st-columns"},h("section",{className:"st-preview"},
             h("nav",{"aria-label":"출력 미리보기"},seed.desktop&&h("strong",{className:"st-preview-title"},"미리보기"),pages.map((p,i)=>button(seed.desktop?h(window.React.Fragment,null,studioIcon(p.kind==="form"?"form":"evidence"),p.title):p.title,()=>{setPage({kind:p.kind,index:pages.slice(0,i).filter(q=>q.kind===p.kind).length});edit("");},{key:i,"aria-pressed":pageIndex===i}))),
@@ -739,7 +758,7 @@ function Editor({initial,seed,remember,close,launchElement}) {
                 fields:page.fields,passengers:page.passengers,sheet:page.sheet,name:d.name,edit,changeOrg,desktop:seed.desktop,patch,cellEditor,passengerCell
             }):h(BackSheet,{page,edit,cellEditor,passengerCell,receipts:seed.desktop&&page===firstEvidence?receipts:null,busy})),
             !seed.desktop&&editor),
-        h("section",{className:"st-editor"},stayEditor&&h(StayPopup,{stay:stayEditor,v,apply,close:()=>setStayEditor(null)}),h("h2",null,seed.desktop&&studioIcon("edit"),"정산서 작성",seed.desktop&&h(SectionLinks,{scrollBox})),h("div",{className:"st-editor-scroll",ref:scrollBox},
+        h("section",{className:"st-editor"},stayEditor&&h(StayPopup,{stay:stayEditor,v,apply,close:closeStay}),h("h2",null,seed.desktop&&studioIcon("edit"),"정산서 작성",seed.desktop&&h(SectionLinks,{scrollBox})),h("div",{className:"st-editor-scroll",ref:scrollBox},
             h(Field,{groupStart:seed.desktop,title:"신청인",action:seed.desktop&&addPassenger},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급/직위","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>{
                 const caption=seed.desktop?h("span",null,label,h(RequiredTag)):label;
                 const control=input(d[k],t=>patch(k,t),label,{
@@ -759,7 +778,7 @@ function Editor({initial,seed,remember,close,launchElement}) {
                 change:t=>patch("tripPlace",t),label:"출장(부임)지",placeholder:"전남광주통합특별시교육청"})),
             h(Field,{title:"근거공문"},input(d.reference,t=>patch("reference",t),"근거공문",{placeholder:"예: 총무과-1207(2026. 12. 7.)"})),
             h(Field,{groupStart:seed.desktop,title:"출장일시",required:true,desktop:seed.desktop},h(Period,{d,apply,desktop:seed.desktop}),
-                seed.desktop?h(OverlapDays,{d,apply}):h(Check,{label:"같은 날 관내출장",on:d.sameDay,change:()=>patch("sameDay",!d.sameDay)}),
+                seed.desktop?h(OverlapDays,{d,apply,tripDates:v.tripDates}):h(Check,{label:"같은 날 관내출장",on:d.sameDay,change:()=>patch("sameDay",!d.sameDay)}),
                 !seed.desktop&&d.sameDay&&v.nights>0&&input(d.intraDate||d.start,t=>patch("intraDate",t),"관내출장일",{type:"date",min:d.start,max:d.end})),
             h(Field,{title:"출장경로",hint:seed.desktop?undefined:"운임",required:true,desktop:seed.desktop},h(RouteEditor,{d,v,seed,apply}),
                 seed.frequent&&v.legs.every(l=>l.from&&l.to)&&seed.frequent!==v.legs[0].from&&h("small",null,"자주 검색한 출발지는 "+seed.frequent+"입니다. 실제 출발지를 확인해 주세요.")),
@@ -793,7 +812,7 @@ function Editor({initial,seed,remember,close,launchElement}) {
                             h(Check,{key:a,label:a==="숙박비"?"숙박비(합숙 포함)":a,on:d.support.includes(a),
                                 change:()=>apply(s=>({...s,support:s.support.includes(a)?s.support.filter(x=>x!==a):[...s.support,a]}))})),h("span",{className:"st-sponsor-ending"},"를 지급받음.")))),
                 h(Field,{title:"전달사항"},h("textarea",{value:d.memo,rows:1,placeholder:"행정실에 전달할 내용을 입력하세요.","aria-label":"출장자 전달사항",onChange:e=>patch("memo",e.target.value)})))),
-            h("footer",null,h("span",{ref:hint,className:"st-scroll-hint",hidden:true},"★ 식비·숙박비·주최기관·전달사항 ↓↓↓↓"),error&&h("div",{role:"alert"},error),button(seed.desktop?h(window.React.Fragment,null,studioIcon("download"),"HWPX로 저장"):"HWPX로 저장",()=>output(),{className:"st-output",disabled:busy||receipts.editing}),button(seed.desktop?h(window.React.Fragment,null,studioIcon("print"),"인쇄"):"인쇄",()=>output(true),{className:"st-output st-print",disabled:busy||receipts.editing})))));
+            h("footer",null,h("span",{ref:hint,className:"st-scroll-hint",hidden:true},"★ 식비·숙박비·주최기관·전달사항 ↓↓↓↓"),error&&h("div",{role:"alert"},error),button(seed.desktop?h(window.React.Fragment,null,studioIcon("download"),"HWPX로 저장"):"HWPX로 저장",()=>output(),{className:"st-output",disabled:busy||receipts.editing||noTravelDays}),button(seed.desktop?h(window.React.Fragment,null,studioIcon("print"),"인쇄"):"인쇄",()=>output(true),{className:"st-output st-print",disabled:busy||receipts.editing||noTravelDays})))));
 }
 let active=null,lastDraft=null;
 export function openSettlement(seed) {
@@ -811,7 +830,7 @@ export function openSettlement(seed) {
         const pending=[];
         for(const leg of legs){
             const {from,to}=leg;
-            if((!seed.desktop && !needsRoadFare(leg)) || from===to || !knownCities.has(from) || !knownCities.has(to)) continue;
+            if(seed.eligibleForReference?.(from,to)===false || (!seed.desktop && !needsRoadFare(leg)) || from===to || !knownCities.has(from) || !knownCities.has(to)) continue;
             const key=keyFor(from,to);
             let entry=referenceCache.get(key);
             if(!entry){

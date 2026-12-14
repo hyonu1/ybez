@@ -6,20 +6,39 @@
 <style id="route-startup-style">
 
 #route-startup{display:none}
-html[data-route-startup]::before{content:"";position:fixed;inset:0;z-index:2147483645;background:#fff}
+html[data-route-startup]:not([data-route-startup="leaving"])::before{content:"";position:fixed;inset:0;z-index:2147483645;background:#fff}
 html[data-route-startup] #route-startup{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:#fff;color:#173a63;font:400 16px/1.4 "Malgun Gothic",sans-serif}
 #route-startup img{display:block;width:auto;height:auto;max-width:min(78vw,480px);max-height:62vh;object-fit:contain;opacity:0}
-#route-startup img.ready{animation:startup-photo 1.4s ease-out both}
-html[data-route-startup="loading"] #route-startup [role="status"]{font:400 25px/1 "Hakgyoansim Manito R",sans-serif;letter-spacing:.04em;animation:startup-label 1.35s ease-in-out infinite}
+html[data-route-startup]:not([data-route-startup="error"]) #route-startup [role="status"]{font:400 clamp(17px,5.6vw,25px)/1.25 "Hakgyoansim Manito R",sans-serif;letter-spacing:.04em;max-width:min(92vw,480px);text-align:center;text-wrap:balance;opacity:0}
+#route-startup img.ready,#route-startup img.ready+[role="status"]{animation:startup-photo 1s ease-out both}
 html[data-route-startup="error"] #route-startup img{display:none}
 #route-startup button{padding:6px 16px;border:1px solid #173a63;border-radius:6px;color:inherit;background:white;cursor:pointer}
 #route-startup button[hidden]{display:none}
 @keyframes startup-photo{from{opacity:0}to{opacity:1}}
-@keyframes startup-label{0%,100%{opacity:1}50%{opacity:.24}}
-@media(prefers-reduced-motion:reduce){#route-startup img.ready{animation:none;opacity:1}html[data-route-startup="loading"] #route-startup [role="status"]{animation:none}}
+@media(prefers-reduced-motion:reduce){#route-startup img.ready,html[data-route-startup]:not([data-route-startup="error"]) #route-startup img.ready+[role="status"]{animation:none;opacity:1}}
 </style>
 <script id="route-startup-init">
 (function () {
+  // Both the mobile app and desktop shell call this at their existing ready signal.
+  window.finishYbezStartup = function () {
+    const root = document.documentElement;
+    if (root.dataset.routeStartup !== "loading") return;
+    const screen = document.getElementById("route-startup");
+    const close = () => {
+      if (root.dataset.routeStartup !== "leaving") return;
+      root.removeAttribute("data-route-startup");
+      document.getElementById("ybez-fixed-1920-frame")?.removeAttribute("inert");
+    };
+    root.dataset.routeStartup = "leaving";
+    if (!screen?.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      close();
+      return;
+    }
+    const fade = screen.animate([{opacity:1}, {opacity:0}], {duration:500, easing:"ease-out"});
+    fade.finished.then(close, close);
+  };
+
+
     const params = new URLSearchParams(location.search);
     if (window.innerWidth < 700 || params.has("ybez_mobile_test")) {
         document.documentElement.dataset.routeStartup = "loading";
@@ -58,15 +77,14 @@ html[data-route-startup="error"] #route-startup img{display:none}
         if (!dataReady || !mapReady || failed || !page.hasAttribute("data-route-startup")) return;
         requestAnimationFrame(() => {
             if (failed) return;
-            document.getElementById("ybez-fixed-1920-frame")?.removeAttribute("inert");
-            page.removeAttribute("data-route-startup");
+            window.finishYbezStartup();
         });
     }
     function showError() {
         failed = true;
         page.setAttribute("data-route-startup", "error");
         const message = document.querySelector("#route-startup [role=status]");
-        if (message) message.textContent = "노선 자료를 불러올 수 없습니다.";
+        if (message) { message.lang = "ko"; message.textContent = "노선 자료를 불러올 수 없습니다."; }
         const retry = document.querySelector("#route-startup button");
         if (retry) retry.hidden = false;
     }
@@ -27197,8 +27215,8 @@ html[data-ybez-ui-mode="compact"] .mobile-selection-panel > .ybez-compact-contro
 <!-- R10.4 20260822: common navy popup shell, deduction no-inner-confirm, balanced route rail, stay popover alignment -->
 
 <!-- R10.8P6D 20260824: ordered special path hierarchy / LV5-first internal / round-trip actual cost sync -->
-<div id="route-startup"><img alt="" width="1334" height="1312" decoding="async"><span role="status" aria-live="polite">LOADING</span><button type="button" hidden onclick="location.reload()">다시 시도</button></div>
-<script>(function(){if(document.documentElement.dataset.routeStartup!=="loading")return;const img=document.querySelector("#route-startup img");img.addEventListener("load",()=>img.classList.add("ready"),{once:true});img.src="./assets/menu/loading.webp";})();</script>
+<div id="route-startup"><img alt="" width="1334" height="1312" decoding="async"><span role="status" aria-live="polite" lang="en">To Mom: My Savior, My Heroine, and the One I’ll Miss Forever.</span><button type="button" hidden onclick="location.reload()">다시 시도</button></div>
+<script>(function(){if(document.documentElement.dataset.routeStartup!=="loading")return;const img=document.querySelector("#route-startup img");const ready=()=>img.classList.add("ready");img.addEventListener("load",ready,{once:true});img.addEventListener("error",()=>{img.style.display="none";ready()},{once:true});img.src="./assets/menu/loading.webp";})();</script>
 <div id="root"></div>
 <style id="ybez-transfer-v2-candidate">
 /* Transfer v2 candidate: selectable repair transfer/access + latest R108 overlay. */
@@ -30169,7 +30187,707 @@ function ybezRegionTagClass(label) {
     return map[t] || "neutral";
 }
 /* ── AutocompleteInput ── */
-const AcInput = ({ value, onChange, onSelect, onClear, placeholder, label, list, mascotMap, regionLabelForName = null }) => {
+const symbol08=`<svg class="yb" viewBox="0 0 288 274" fill="none" aria-hidden="true">
+<path d="M18 229a29 29 0 0 1 29-29h12m44 0h126" stroke="#094bdd" stroke-width="26"/>
+<circle cx="251.5" cy="192.5" r="24.5" stroke="#074bf0" stroke-width="17"/>
+<path d="M17 75v43a39 39 0 0 0 78 0V75v149a39 34 0 0 1-78 4" stroke="#0d204d" stroke-width="32" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M2 229c0-26 19-42 44-42h15v27H46c-9 0-13 6-13 15Z" fill="#084ae0"/>
+<path d="M134 17v102a43 43 0 1 0 86 0 43 43 0 0 0-86 0" stroke="#0d204d" stroke-width="32" stroke-linecap="round"/>
+</svg>`;
+function ybMark(dark=false) {
+  const art = dark ? symbol08.replaceAll("#0d204d","#f4fcff").replace(/#(?:094bdd|074bf0|084ae0)/g,"#83e6bf") : symbol08;
+  return React.createElement("span", {style:{display:"inline-flex",flex:"none",width:dark?31:34,lineHeight:0},
+    "aria-hidden":true, dangerouslySetInnerHTML:{__html:art}});
+}
+/* D3 picker begin */
+// D-3: mobile-only region picker. Search strings stay distinct from display images.
+const MobileD3 = (() => {
+  const h = React.createElement;
+  const iconPaths = {
+    edit:"m15 5 4 4M3 21l5-1L21 7l-4-4L4 16z",
+    bus:'M4 17V6Q4 3 8 3H16Q20 3 20 6V17Q20 19 18 19H6Q4 19 4 17ZM4 12H20M8 16h.8m6.4 0h.8M7 19v2m10-2v2M10 6h4',
+    ship:'M3 18l-1-6 10-3 10 3-1 6M5 11V5h14v6M10 5V2h4v3M12 9v6m-10 5q2 2 5 0 2 2 5 0 2 2 5 0 2 2 5 0',
+    arrow:'M3 12h17m-6-6 6 6-6 6',
+    up:'M5 15l7-7 7 7',
+    path:'M7 6h9a4 4 0 0 1 0 8H8a3 3 0 0 0 0 6h7M3 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0M15 20a2 2 0 1 0 4 0 2 2 0 0 0-4 0',
+    air:'M21 3q-2-2-5 2l-4 4-8-2-2 2 7 4-3 4-3 0-1 1 4 2 1 3 2-2v-3l4-3 4 7 2-2-2-8 4-4q3-4 0-5',
+    rail:'M5 15V6Q5 3 9 3h6q4 0 4 3v9q0 3-3 3H8q-3 0-3-3M5 11h14M12 3v8M8 15h.4M16 15h.4M9 18l-3 3m9-3 3 3',
+    link:'M3 8h16l-4-4m6 12H5l4 4',
+    access:'M4 17V8q0-3 4-3h8q4 0 4 3v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2M4 12h16M7 16h1m8 0h1M7 19v2m10-2v2',
+    "pin": "M12 22Q4 14 4 9a8 8 0 1 1 16 0Q20 14 12 22M9 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
+    "search": "M17 10.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6",
+    "close": "M6 6l12 12M18 6 6 18",
+    "right": "M9 5l7 7-7 7"
+};
+  function icon(name) {
+    return h("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.9,
+      strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true},h("path",{d:iconPaths[name]}));
+  }
+const artwork=`<svg class="network" viewBox="0 0 402 44" fill="none" preserveAspectRatio="none" aria-hidden="true">
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M-2 10h55q6 0 11 5l15 15q5 5 11 5h47q6 0 11-5l13-13q5-5 11-5h28q7 0 12 5l12 12q5 5 12 5h102q6 0 11-5l30-30" stroke="#77a2e3" stroke-width="1.25" opacity=".36"/>
+<path d="M-3 25h103q6 0 11-5l10-10q5-5 11-5h53q6 0 11 5l11 11q5 5 11 5h57q6 0 11-5l9-9q5-5 11-5h99" stroke="#316de8" stroke-width="1.65" opacity=".55"/>
+<path d="M122 46l10-10q5-5 11-5h108q6 0 11-5l17-17q5-5 11-5h16" stroke="#6d9cd9" stroke-width="1" opacity=".25"/>
+<g fill="#f5faff" stroke-width="1.65" stroke="#80a9f1"><circle cx="34" cy="25" r="3"/><circle cx="151" cy="5" r="3"/><circle cx="262" cy="26" r="3.5"/><circle cx="356" cy="7" r="3"/></g>
+<circle cx="181" cy="12" r="2.5" fill="#f1f8ff" stroke="#a3bfe9" stroke-width="1.4"/>
+</g></svg>`;
+  // Only the two static SVGs are inserted as markup. Region names use React text nodes.
+  const header = (fare,local,noRoute) => h("header", {id:"hero"},
+    h("div", {className:"brand"},
+      h("div", {className:"logo","aria-label":"여비이지"},
+        h("span",{style:{display:"contents"},dangerouslySetInnerHTML:{__html:symbol08}}),
+        h("span",{className:"wordmark"},"yeobi·easy")),
+      !noRoute && h("span",{className:"sub"},"교통비 조회")),
+      (local || noRoute) && h("div",{className:"welcome"},local?"관내":"교통비 조회"),
+    fare && h("div",{className:"cash"+(fare.round>=10000000?" giant":fare.round>=1000000?" huge":fare.round>=100000?" long":""),"aria-live":"polite","aria-atomic":"true"},
+      [["편도",fare.one],["왕복",fare.round]].map(([label,amount])=>
+        h("div",{key:label},h("small",null,label),h("strong",null,amount==null?"-":fmt(amount),h("i",null,"원"))))),
+    h("div",{className:"network-wrap",dangerouslySetInnerHTML:{__html:artwork}}));
+  const hostStyle = `
+    @font-face{font-family:D3Pretendard;src:url("./settlement/fonts/Pretendard-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+    @font-face{font-family:D3Pretendard;src:url("./assets/fonts/Pretendard-Bold.ttf") format("truetype");font-weight:700 900;font-display:swap}
+    html[data-d3-mobile="1"]:root,html[data-d3-mobile="1"]:root body,html[data-d3-mobile="1"]:root #root {
+      width:100%!important; min-width:0!important; max-width:none!important;
+      height:100%!important; min-height:0!important; margin:0!important; padding:0!important;
+      overflow:hidden!important; scrollbar-gutter:auto!important; overscroll-behavior:none;
+    }
+  `;
+  const localStyle = `
+:host{
+    all:initial;position:fixed;display:block;top:var(--vv-top,0px);left:0;width:100%;
+    height:100dvh;height:var(--vv-h,100dvh);z-index:2;overflow:hidden;
+    background:#fff;color:#142f58;word-break:keep-all;letter-spacing:-.024em;
+    font:16px/1.32 D3Pretendard,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%;
+    --ink:#142f58;--blue:#2853df;--muted:#556981;--tint:#edf3ff;--border:#e4ebf5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;background:transparent;padding:0;margin:0;min-width:0}button{cursor:pointer;touch-action:manipulation}button:active{filter:brightness(.93)}button:focus-visible,input:focus-visible{outline:3px solid #2388ed;outline-offset:3px}svg{display:block;width:20px;height:20px;flex:none}h1,h2,h3,p{margin:0}i,em{font-style:normal}
+
+
+[hidden]{display:none!important}button,input{appearance:none}button{border-radius:10px}button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}button,input{font-family:inherit}input:focus-visible{outline:none}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+
+#phone{container:phone / size;width:100%;height:100%;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;background:white;--g:5cqw}
+#hero{position:relative;isolation:isolate;background:linear-gradient(117deg,#f2f8ff 0%,#e6f0ff 55%,#d9ebff 100%);flex:none;padding:clamp(12px,2cqh,19px) 5.5cqw 0;padding-top:calc(clamp(12px,2cqh,19px) + env(safe-area-inset-top));z-index:1}
+
+.brand,.logo,.topnav,.label,.spot,.input{display:flex;align-items:center}
+.brand,.topnav{justify-content:space-between}
+.brand .sub{font-size:13px;color:#32568b;font-weight:700}
+.logo{font-weight:800}
+.lens,.mini{display:grid;place-items:center;flex:none}
+#board{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bccdf1 transparent;outline:none;display:flex;flex-direction:column;scroll-padding-block:10px}
+#board::-webkit-scrollbar,.scroll::-webkit-scrollbar{width:4px}#board::-webkit-scrollbar-thumb,.scroll::-webkit-scrollbar-thumb{background:#bdcced;border-radius:9px}
+.content{display:flex;flex-direction:column;flex:auto}
+.spot{gap:16px;width:100%;flex:none;text-align:left;border-radius:18px}
+.spot:hover .lens{background:#dce8ff}
+.portrait{display:block;flex:none;width:calc(var(--axis)*2);height:calc(var(--axis)*2);border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #ccdcff,0 4px 11px #2649881b;border:3px solid white;background:#eaf3ff}
+.label{flex-direction:column;align-items:flex-start;gap:3px}
+.label small{font-size:13px;font-weight:700;line-height:22px;padding:0 10px;border-radius:7px;background:#e6eeff;color:#204ad1}
+.finish .label small{color:#955500;background:#ffefca}
+.label b{font-size:clamp(23px,6.8cqw,31px);line-height:1.22;letter-spacing:-.046em}
+.label b.wide{font-size:5.7cqw}
+.label em{color:#5a708e;font-size:14px}
+.lens{margin-left:auto;color:var(--blue);background:var(--tint);border-radius:15px;height:44px;width:44px}
+.intro{flex:auto;padding:20px var(--g);display:flex;flex-direction:column;justify-content:center;gap:0}
+.intro .spot{border:1px solid #dae5fc;box-shadow:0 6px 18px #24478e09;padding:18px 16px;gap:13px;border-radius:23px;--axis:9cqw}
+.intro .spot .portrait{width:18cqw;height:18cqw}
+.intro .label b{font-size:22px}
+.intro .spot:focus-visible{outline-offset:2px}
+.between{margin:0 0 0 13cqw;border-left:3px dotted #adc2f7;height:clamp(23px,5cqh,54px)}
+.intro .blank b{font-size:20px;color:#4a6081}
+
+.nothing{display:grid;text-align:center;justify-items:center;gap:9px;margin:auto 24px;padding:34px 0}
+.blankPin{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#ebf1ff;color:var(--blue);margin-bottom:8px}
+.blankPin svg{width:32px;height:32px}
+.nothing b{font-size:20px}
+.nothing p{font-size:15px;line-height:1.5;color:var(--muted)}
+#layer{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end;background:#0c244b55;isolation:isolate}
+.sheet{width:100%;max-height:94%;display:flex;flex-direction:column;background:white;border-radius:26px 26px 0 0;padding:12px var(--g) max(18px,env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.sheet:before{content:'';display:block;background:#d9e1ee;width:42px;height:4px;border-radius:4px;margin:0 auto 8px;flex:none}
+.sheet.searching{height:100%;max-height:none;border-radius:0;padding-top:max(10px,env(safe-area-inset-top));overflow:hidden}
+.searching:before{display:none}
+.topnav{min-height:45px;flex:none;gap:10px}
+.topnav h2{font-size:21px;letter-spacing:-.035em}
+.topnav button,.clear{display:grid;place-items:center;width:44px;height:44px;color:#41618d;margin-right:-8px;flex:none}
+.topnav button svg{width:23px;height:23px}
+.input{display:flex;align-items:center;border:2px solid var(--blue);border-radius:16px;padding:0 12px 0 15px;min-height:55px;gap:9px;color:var(--blue);margin:12px 0 14px;flex:none}
+.input input{flex:1;color:var(--ink);font-weight:700;width:50%;font-size:19px;outline:none}
+.input input::placeholder{color:#788ba8;font-weight:400;font-size:17px}
+.clear svg{width:15px;height:15px;color:white;background:#7a91b5;border-radius:50%;padding:3px;box-sizing:content-box}
+.scroll{overflow-y:auto;min-height:0;flex:1;overscroll-behavior:contain;scrollbar-width:thin}
+.found{width:100%;display:flex;align-items:center;gap:13px;min-height:70px;text-align:left;border-bottom:1px solid var(--border);border-radius:0}
+.found img,.tiles img{border-radius:50%;object-fit:cover;height:48px;width:48px;display:block}
+.found.active{background:#eaf3ff}.found strong{font-size:18px}
+.found small{display:block;color:#647793;font-size:14px}
+.found svg{margin-left:auto;color:#6483b9;width:18px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:4px 1px}
+.tiles button{display:grid;justify-items:center;gap:7px;padding:9px 1px 12px;border-radius:17px;font-weight:700;font-size:15px;background:#f4f7fe}
+.tiles img{width:17cqw;height:17cqw}
+.intro .portrait.mini{display:grid;place-items:center;color:var(--blue);background:#edf3ff}
+.intro .finish .portrait.mini{color:#9f5907;background:#fff5dc;box-shadow:0 0 0 2px #ffe6ac,0 4px 11px #5d420f0d}
+.intro .portrait.mini svg{width:8.2cqw;height:8.2cqw}
+
+.brand{height:38px}
+.logo{gap:10px;letter-spacing:0;font-size:clamp(15px,4.2cqw,18px)}
+.logo .yb{width:clamp(32px,9.2cqw,40px);height:auto}
+.wordmark{display:inline-block;font:400 1.75em/.74 "Hakgyoansim Manito R";color:#1A365D;white-space:nowrap;-webkit-text-stroke:.012em #1A365D;paint-order:stroke fill;text-shadow:0 -.045em 0 #fff,0 -.055em .024em rgb(26 54 93 / 20%)}
+.network{position:relative;display:block;left:-5.5cqw;width:100cqw;height:clamp(29px,4.6cqh,42px);margin-top:12px;pointer-events:none}
+#hero{background:linear-gradient(180deg,transparent 62%,#ffffff 100%),radial-gradient(ellipse at 90% 15%,#e0eaff44,transparent 70%),linear-gradient(113deg,#f3f8ff 2%,#e4efff 58%,#d6ebff)}
+
+.brand+.network{margin-top:18px}
+@container phone (max-height:700px){.network{height:24px;margin-top:8px}
+.brand{height:34px}}
+@container phone (max-height:510px){.network{display:none}}
+#board{padding-bottom:env(safe-area-inset-bottom)}
+.label b,.found strong{overflow-wrap:anywhere}
+.found .fallback,.tile .fallback{width:48px;height:48px;display:grid;place-items:center;background:#eaf3ff;border-radius:50%;flex:none;color:var(--blue)}
+.found .fallback svg{margin:auto}
+.tile .fallback{width:17cqw;height:17cqw}
+.intro .label b.wide{font-size:min(5.4cqw,21px)}
+.searching .input:focus-within{border-color:var(--blue)}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:d3rise .23s cubic-bezier(.19,.82,.34,1)}}
+@keyframes d3rise{from{opacity:.25;transform:translateY(23px)}to{opacity:1;transform:none}}
+@container phone (max-height:780px){.topnav h2{font-size:20px}}
+@container phone (max-width:380px){.intro .spot{gap:9px}
+.label b.wide{font-size:5cqw}}
+@container phone (max-width:350px){.intro .spot{padding-inline:12px}
+.intro .blank b{font-size:18px}}
+@container phone (max-height:510px){#hero{padding-block:6px}
+.searching{padding-bottom:0}
+.searching .input{min-height:45px;margin-block:6px}
+.searching .found{min-height:56px}
+.topnav{min-height:40px}}
+
+.network-wrap{display:contents}
+.network-wrap .network{margin-top:18px}
+@container phone (max-height:700px){.network-wrap .network{margin-top:8px}}
+  .cash{display:flex;justify-content:space-between;align-items:flex-end;margin-top:13px;gap:6px}
+  .cash small{display:block;font-size:14px;color:#486592;font-weight:700;margin-bottom:3px}
+  .cash strong{display:block;font-size:min(8cqw,34px);letter-spacing:-.04em;line-height:1.09;white-space:nowrap}
+  .cash div:last-child{text-align:right;color:#174acb}
+  .cash div:last-child small{color:inherit}
+  .cash div:last-child strong{font-size:min(10cqw,42px)}
+  .cash i{font-size:.58em;margin-left:2px;font-style:normal}
+  .cash.long strong{font-size:6.8cqw}
+  .cash.long div:last-child strong{font-size:8cqw}
+  .cash.huge div strong{font-size:5.4cqw}
+  .cash+.network-wrap .network,.welcome+.network-wrap .network{margin-top:12px}
+  /* Reserve the normal price line even when a longer amount uses smaller digits. */
+  @container phone (min-height:701px){.cash{min-height:calc(21.48px + min(10.9cqw,45.78px))}}
+  .controls{display:flex;align-items:center;gap:1px;border-radius:22px;padding:3px;background:#eaf0ff;max-width:100%;margin-left:auto}
+  .controls button{min-height:34px;padding:4px 10px;min-width:50px;font-size:14px;font-weight:700;color:#435b80;border-radius:22px;position:relative}
+  .controls button::after{content:"";position:absolute;inset:-5px 0}
+  .controls button[aria-pressed=true]{background:var(--blue);color:white;box-shadow:0 1px 4px #17368320}
+  .controls button:disabled{opacity:.6}
+  @container phone (max-width:365px){.controls button{font-size:13px;padding-inline:8px}}
+  @container phone (max-height:700px){.cash{margin-top:5px}.cash+.network-wrap .network,.welcome+.network-wrap .network{margin-top:8px}}
+  @container phone (max-height:510px){.cash small{display:inline;margin-right:6px}.cash div strong,.cash div:last-child strong{display:inline;font-size:min(5.7cqw,24px)}}
+  .heading,.slot,.nextstop,.entry,.bottom .more,.alt,.aLine,.num,.rowhead{display:flex;align-items:center}
+  .icon,.circle{display:grid;place-items:center;flex:none}
+  .route{padding:12px var(--g) 17px;display:flex;flex-direction:column;flex:auto;--axis:clamp(32px,10.6cqw,51px);--pad:calc(var(--axis) * 2 + 16px)}
+  .heading,.more{font-size:16px;font-weight:700;gap:7px}
+  .heading{color:#254ec8;justify-content:flex-start;min-height:28px;margin-bottom:10px}
+  .heading small{color:#566989;font-size:13px;font-weight:400;margin-left:auto}
+  .heading svg{width:18px}
+  .timeline{flex:auto;display:flex;flex-direction:column;position:relative;isolation:isolate}
+  .timeline:before{content:'';position:absolute;top:var(--axis);bottom:var(--axis);left:calc(var(--axis) - 2px);width:4px;background:#5378ee;z-index:-1}
+  .slot,.nextstop{position:relative;padding-left:var(--pad);gap:5px;flex:none}
+  .slot{justify-content:space-between;min-height:75px;flex:1 0 auto;padding-block:10px}
+  .nextstop{min-height:31px;line-height:1.32;font-size:17px;font-weight:bold;letter-spacing:-.036em;flex-wrap:wrap;row-gap:0}
+  .nextstop:after{content:'';height:1px;flex:auto;background:linear-gradient(90deg,#dce6ff,transparent);margin-left:5px}
+  .nextstop small{font-size:14px;color:#596e8e;font-weight:400}
+  .icon,.circle{position:absolute;left:var(--axis);transform:translateX(-50%);border-radius:50%;background:var(--blue);color:white;box-shadow:0 0 0 4px white;width:35px;height:35px}
+  .circle{background:#fff;border:4px solid #5072e8;width:17px;height:17px;box-shadow:none}
+  .trans{flex:none}
+  .trans b{font-size:14px;color:#415a83;font-weight:700;line-height:1.45}
+  .num{font-weight:700;font-size:20px;line-height:1.29;letter-spacing:-.03em;white-space:nowrap}
+  .num i{font-size:14px}
+  .trans small{font-size:13px;color:#557298;display:block}
+  .off .num{text-decoration:line-through;color:#7b8ba2}
+  .off .icon{background:#8495b1}
+  .entry{min-height:44px;font-size:14px;color:#214acb;font-weight:700;background:#eff4ff;border-radius:12px;gap:5px;padding:0 12px;justify-content:center;white-space:nowrap}
+  .entry svg{width:16px}
+  .stack{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+  .stack:empty{display:none}
+  .stack .controls+.controls{margin-top:5px}
+  .slot.link{min-height:56px;flex-grow:.35}
+  .link .icon{background:#eff4ff;color:#3861d3}
+  .slot.link .trans b,.faint{color:#536d97}
+  .faint{font-size:13px}
+  .num.note{font-size:16px}
+  .smallnum .num{font-size:16px}
+  .single .route{--axis:12.6cqw}
+  .single .label b{font-size:7.6cqw}
+  .single .label b.wide{font-size:5.6cqw}
+  .single .slot .num:not(.note){font-size:23px}
+  .single .slot .trans b{font-size:15px}
+  .single .route{flex:0 0 auto}
+  .single .timeline{flex:none}
+  .single .slot{flex:none;min-height:clamp(95px,16cqh,160px)}
+  .single .heading{margin-bottom:clamp(14px,3cqh,30px)}
+  .single .route:only-child{margin:auto 0;padding-block:14px 7cqh}
+  .single .route:only-child .slot{min-height:clamp(132px,21cqh,210px)}
+  .single .route:only-child .heading{margin-bottom:5cqh}
+  .bottom{background:#eff4ff;border-radius:25px 25px 0 0;padding:16px var(--g) max(18px,env(safe-area-inset-bottom));margin-top:auto}
+  .more{justify-content:flex-start;margin:0 0 8px}
+  .more span{padding:2px 7px;background:white;font-size:13px;border-radius:7px;color:#2952ce}
+  .alt{width:100%;gap:7px;padding:12px 14px;background:#fff;border-radius:15px;text-align:left;font-weight:bold;font-size:16px;min-height:49px}
+  .alt+.alt{margin-top:7px}
+  .alt .mini{margin-left:auto;color:var(--blue);height:20px;width:20px;border-radius:50%}
+  .alt .mini svg{width:17px}
+  .aLine{flex-wrap:wrap;gap:4px;flex:0 1 auto}
+  .aLine svg{width:15px;color:#6380b5;height:15px}
+  .aLine span{white-space:nowrap}
+  .alt.lengthy{font-size:14px}
+  .alt .badge{font-size:12px;padding:0 6px;flex:none}
+  .alt .vehicle{width:18px;color:var(--blue)}
+  .desc{margin:2px 0 8px;color:#526888;line-height:1.5;font-size:15px}
+  .rowhead{width:100%;min-height:53px;gap:12px;border:1px solid #d9e4fa;margin:6px 0;font-weight:700;padding:12px 14px;font-size:16px}
+  .rowhead b{margin-left:auto}
+  .rowhead[aria-pressed=true]{background:#eff4ff;color:#214bd3;border-color:#93adfa}
+  .alt .badge{line-height:22px;border-radius:7px;background:#e6eeff;color:#204ad1}
+  .alt .vehicle{flex:none}
+  .alt .mini{margin-left:0}
+  .alt .aLine{min-width:0;flex:1}
+  .alt .aLine span{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .alt .price{font-size:14px;white-space:nowrap}
+  .route .label{min-width:0}
+  .route .label em{font-style:normal;overflow-wrap:anywhere}
+  .route .mini.portrait{color:var(--blue)}
+  .route .mini.portrait svg{width:48%;height:48%}
+  .route .slot{flex-wrap:wrap}
+  .route .stack{margin-left:auto;max-width:100%}
+  .route .num i{font-style:normal;margin-left:2px}
+  .route .trans b{display:block}
+  .route .controls button{white-space:nowrap}
+  .route .nextstop{overflow-wrap:anywhere}
+  .route .nextstop small{max-width:100%}
+  .sheet .rowhead{flex:none}
+  @keyframes shine{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px);color:#669fff}}
+  @media(prefers-reduced-motion:no-preference){
+    .reveal{animation:d3rise .23s cubic-bezier(.19,.82,.34,1)}
+    .alt:first-of-type .mini svg{animation:shine 1.1s ease-in-out .5s 2}
+    .route .controls button{transition:background .14s,color .14s}
+  }
+  @container phone (max-height:780px){
+    .route{--axis:9cqw;padding-top:5px;padding-bottom:13px}
+    .slot{min-height:64px;padding-block:7px}.nextstop{min-height:25px}
+    .heading{margin-bottom:6px}.single .route{--axis:10cqw}.single .slot{min-height:95px}
+    .single .heading{margin-bottom:12px}.bottom{padding-top:10px}
+    .alt{min-height:45px;padding-block:10px}.route .label b{font-size:23px}
+  }
+  @container phone (max-width:380px){
+    .route,.single .route{--pad:calc(var(--axis)*2 + 11px)}
+    .controls button{font-size:13px;min-width:44px;padding:0 8px}
+    .route .spot{gap:11px}.entry{font-size:13px;padding:0 8px}
+    .num,.single .slot .num:not(.note){font-size:18px}.trans b{font-size:13px}
+    .alt{font-size:15px;padding-inline:10px;gap:5px}.slot{gap:3px}.nextstop{font-size:16px}.faint{font-size:12px}
+  }
+  @container phone (max-width:350px){
+    .route,.single .route{--axis:9cqw}
+    .controls button{font-size:12px;min-width:39px;padding:0 7px}.entry{gap:4px}
+    .route .label b{font-size:21px}.num,.single .slot .num:not(.note){font-size:17px}
+    .stack .entry svg{display:none}.trans b{font-size:12px}.nextstop{font-size:15px}
+  }
+  @container phone (max-height:510px){
+    .sheet:not(.searching){max-height:100%;border-radius:0;padding-block:6px}
+    .sheet:not(.searching):before{display:none}
+  }
+  .status{display:flex;flex:none;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;font-size:13px;background:#edf4ff;border-radius:10px;margin:4px var(--g);padding:8px 12px;font-weight:700;color:#37527e}
+  .status b{color:#194bbd;margin-left:auto}.status b:empty{display:none}
+  .welcome{margin:12px 0 3px;font-size:26px;line-height:1.28;font-weight:700;letter-spacing:-.045em}
+  .duo{display:flex;flex:none;gap:10px;padding:15px var(--g) 5px}
+  .pick{display:flex;flex:1;min-width:0;padding:12px;align-items:flex-start;flex-direction:column;gap:6px;background:#f5f8ff}
+  .pick small{font-size:13px;font-weight:700;line-height:22px;padding:0 10px;border-radius:7px;background:#e6eeff;color:#204ad1}
+  .pick.finish small{color:#955500;background:#ffefca}
+  .pick b{display:flex;width:100%;align-items:center;justify-content:space-between;font-size:18px;text-align:left;overflow-wrap:anywhere}
+  .pick svg{width:17px;color:#3960bc;flex:none}
+  .local{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px var(--g);text-align:center}
+  .local .portrait{width:min(54cqw,30cqh);height:min(54cqw,30cqh);box-shadow:0 0 0 7px #e3edff,0 12px 26px #254eab22;margin:10px 0 18px}
+  .local b{font-size:23px}.local strong{font-size:34px}.local .mini svg{width:48%;height:48%}
+  @keyframes d3pop{from{opacity:.3;transform:scale(.78)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:no-preference){.local .portrait{animation:d3pop .32s ease-out}}
+  .expense form,.expense .desc,.expense .over{flex:none}
+  .expense .over{font-weight:700;color:#4d6585;font-size:14px;display:block;margin:11px 0 7px}
+  .expense .transport-expense-money-wrap{display:flex;align-items:center;border:2px solid var(--blue);border-radius:16px;padding:0 12px 0 15px;min-height:55px;gap:9px;color:var(--blue);margin:12px 0 14px;font-weight:700}
+  .expense .transport-expense-money-input{width:50%;flex:1;color:var(--ink);font-size:19px;text-align:right;outline:none}
+  .expense .transport-expense-money-input::placeholder{font-size:17px;font-weight:400;color:#788ba8}
+  .expense .transport-expense-money-unit{font-size:17px}
+  .actions{display:flex;gap:8px;margin-top:9px}
+  .nothing .cta{margin-top:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.actions .cta{flex:1}
+.actions .cta,.nothing .cta{min-height:50px;font-weight:700;border-radius:15px;background:var(--blue);color:white;padding:0 20px}
+  .actions .del{flex:0 0 auto;background:#eef3ff;color:#3255ad}
+  .slot .fee{min-height:44px}.fee svg{height:16px;flex:none}
+  .slot .trans .num.paid{font-size:clamp(15px,4.7cqw,20px)}
+  .slot .trans .num.paid.long{font-size:min(4.2cqw,17px)}
+  .cash.giant div strong{font-size:4.75cqw}
+  @container phone (max-width:350px){.status{font-size:12px;padding-inline:10px}}
+  @container phone (max-height:445px){
+    .expense .topnav,.expense .rowhead,.expense .transport-expense-money-wrap,.expense .cta{min-height:44px}
+    .expense .rowhead{padding-block:8px}.expense .over,.expense .desc,.expense .actions,.expense .transport-expense-money-wrap{margin-block:4px}
+    .expense .desc{font-size:14px}
+  }
+  .expense .description{flex:none}
+  @container phone (max-height:300px) and (min-width:450px){
+    .expense .description{display:flex;flex:none;align-items:center;gap:14px;position:relative;min-height:44px;padding-right:42px}
+    .expense .topnav h2{font-size:18px;white-space:nowrap}
+    .expense .topnav button{position:absolute;right:0;top:0}
+  }
+  @container phone (max-height:280px){
+    .expense .over,.expense .desc,.expense .actions,.expense .transport-expense-money-wrap{margin-block:2px}
+    .expense .rowhead{margin-block:3px}
+  }
+  `;
+  function comparePlaces(a,b) {
+    const root = n => n.name.replace(/\([^)]*\)$/, "");
+    return root(a).localeCompare(root(b),"ko") || Number(b.local)-Number(a.local)
+      || a.name.localeCompare(b.name,"ko");
+  }
+  function Photo({entry, large=false}) {
+    const [failed, setFailed] = useState("");
+    if (!entry?.url || failed===entry.url)
+      return h("span",{className:large?"portrait mini":"fallback"},icon("pin"));
+    return h("img",{className:large?"portrait":undefined,alt:"",draggable:false,
+      loading:large?"eager":"lazy",src:entry.url,onError:()=>setFailed(entry.url)});
+  }
+  function endpoint(side,entry,open,stop) {
+    const label=side==="origin"?"출발":"도착";
+    const name=entry?.name||"";
+    return h("button",{type:"button",className:"spot "+(side==="origin"?"start":"finish")+(name?"":" blank"),
+      "aria-label":label+"지 "+(name?name+" 검색":"입력"),"data-side":side,
+      "aria-haspopup":"dialog",onClick:e=>open(side,e.currentTarget)},
+      h(Photo,{entry,large:true}),
+      h("span",{className:"label"},h("small",null,label),
+        h("b",{className:name.length>4?"wide":""},name||label+"지 입력"),
+        stop && stop!==name ? h("em",null,stop) : null),
+      h("span",{className:"lens"},icon("search")));
+  }
+  function Search({directory,options,side,choose,close}) {
+    const {byName,initial,groups}=directory;
+    const [input,setInput]=useState("");
+    const [group,setGroup]=useState("");
+    const list=useRef(null);
+    const title=(side==="origin"?"출발":"도착")+"지 검색";
+    React.useLayoutEffect(()=>{list.current.scrollTop=0},[input,group]);
+    const change=text=>{setGroup("");setInput(text)};
+    const select=name=>{
+      if (!group && groups[name]?.length) {
+        setInput(name);setGroup(name);return;
+      }
+      choose(side,name);
+      close();
+    };
+    function keyDown(e) {
+      if (e.nativeEvent.isComposing || e.keyCode===229) return;
+      if (e.key==="Escape") { e.preventDefault();close();return }
+      if (e.key==="Tab") {
+        const fields=e.currentTarget.querySelectorAll("input,button:not([hidden])");
+        const first=fields[0],last=fields[fields.length-1];
+        if (e.shiftKey && e.target===first) { e.preventDefault();last.focus() }
+        else if (!e.shiftKey && e.target===last) {e.preventDefault();first.focus()}
+      }
+    }
+    // AcInput owns text matching, IME, keyboard navigation and selection.
+    function renderPanel({field,suggestions,pick,clr,active}) {
+      const shown=group?groups[group]:input.trim()?suggestions.map(name=>byName.get(name)):initial;
+      const restricted=!shown.length && byName.has(input.trim()) && !options.includes(input.trim());
+      const rows=shown.map(item=>h("button",{key:item.name,type:"button",
+        className:group?"tile":"found"+(active===item.name?" active":""),
+        "data-place":item.name,onClick:()=>pick(item.name)},
+        h(Photo,{entry:item}),group?item.name:h("span",null,
+          h("strong",null,item.name),h("small",null,item.region)),group?null:icon("right")));
+      const noResults=h("div",{className:"nothing",role:"status"},
+        h("div",{className:"blankPin"},icon("search")),
+        h("b",null,restricted?"전남광주 지역을 선택하세요":"검색 결과가 없어요"),
+        h("p",null,restricted?"출발지 또는 도착지 중 하나는 전남광주로 입력해 주세요.":"지역명이나 초성을 다시 확인해 주세요."));
+      return h("div",{id:"layer"},h("section",{className:"sheet searching",role:"dialog",
+        "aria-modal":true,"aria-labelledby":"modalTitle",onKeyDown:keyDown},
+        h("div",{className:"topnav"},h("h2",{id:"modalTitle"},title),
+          h("button",{type:"button",onClick:close,"aria-label":"닫기"},icon("close"))),
+        h("div",{className:"input"},icon("search"),
+          React.cloneElement(field,{id:"query",autoFocus:true,enterKeyHint:"search","aria-label":title}),
+          h("button",{type:"button",className:"clear","aria-label":"입력 지우기",hidden:!input,
+            onClick:clr},icon("close"))),
+        h("div",{className:"scroll",ref:list,id:"matches"},
+          !rows.length?noResults:group?h("div",{className:"tiles"},rows):rows)));
+    }
+    return h(AcInput,{value:input,list:options,onChange:change,onSelect:select,
+      onClear:()=>change(""),placeholder:"지역명 또는 초성 입력",renderPanel});
+  }
+
+  // These lookups select artwork only. Never substitute a parent in the route or in a search result.
+  const areaArtwork = {
+    "서넙도":"노화","남해":"kr_gyeongnam","마산":"kr_gyeongnam","산청":"kr_gyeongnam",
+    "의령":"kr_gyeongnam","창녕":"kr_gyeongnam","하동":"kr_gyeongnam","함안":"kr_gyeongnam",
+    "칠곡":"kr_gyeongbuk","서귀포":"kr_jeju"
+  };
+  function photoUrl(map, name) {
+    const parent = areaArtwork[name] || JEONNAM_SUB_TO_MAIN[name] || ybezP3BIslandEdge(name)?.parent;
+    const item = getMascotEntry(map,name) || (parent && getMascotEntry(map,parent));
+    return item?.image ? mascotAssetUrl(map,item.image) : "";
+  }
+  function ExpenseSheet({leg,close,renderInput}) {
+    const [value,setValue]=useState(leg.raw);
+    const sheet=useRef(null);
+    const input=useRef(null);
+    const title=leg.label.split(" · ")[0]+" 실비";
+    const apply=v=>{leg.commit(v);close()};
+    React.useLayoutEffect(()=>{
+      const field=input.current;
+      field.focus({preventScroll:true});
+      field.select();
+    },[]);
+    function keyDown(e) {
+      if (e.key==="Escape") {e.preventDefault();close();return}
+      if (e.key!=="Tab") return;
+      const controls=sheet.current.querySelectorAll("button:enabled,input:enabled");
+      if (e.target===(e.shiftKey?controls[0]:controls[controls.length-1])) {
+        e.preventDefault();controls[e.shiftKey?controls.length-1:0].focus();
+      }
+    }
+    return h("div",{id:"layer",onClick:e=>{if(e.target===e.currentTarget)close()}},
+      h("section",{ref:sheet,className:"sheet expense",role:"dialog","aria-modal":true,"aria-labelledby":"expenseTitle",onKeyDown:keyDown},
+        h("div",{className:"description"},
+          h("div",{className:"topnav"},h("h2",{id:"expenseTitle"},title),
+          h("button",{type:"button","aria-label":"닫기",onClick:close},icon("close"))),
+          h("p",{className:"desc"},leg.detail)),
+        leg.adult!=null && h(React.Fragment,null,
+          h("div",{className:"over"},"편도 참고 요금"),
+          leg.type==="rural"?h("button",{type:"button",className:"rowhead","aria-pressed":value===String(leg.adult*2),
+            onClick:()=>setValue(String(leg.adult*2))},"성인일반",h("b",null,fmt(leg.adult),"원"))
+            :h("div",{className:"rowhead"},"성인일반",h("b",null,fmt(leg.adult),"원"))),
+        h("form",{noValidate:true,onSubmit:e=>{e.preventDefault();apply(value)}},
+          h("label",{className:"over",htmlFor:"expense"},"왕복 실비"),
+          renderInput(value,v=>setValue(v.slice(0,8)),title+" 왕복","금액 입력",{
+            ref:input,id:"expense",pattern:undefined,autoComplete:"off",
+            onKeyDown:e=>{if(e.key==="Enter"||e.key==="Done"){e.preventDefault();apply(value)}}
+          }),
+          h("div",{className:"actions"},
+            h("button",{className:"cta del",type:"button",onClick:()=>apply("")},"지우기"),
+            h("button",{className:"cta",type:"submit"},"적용")))));
+  }
+
+  function ExpenseStatus({fare}) {
+    let missing=0, extra=0, count=0;
+    for(const leg of fare.legs) {
+      if(!leg.manual) continue;
+      if(!leg.raw) missing++;
+      else if(leg.type!=="rural") {extra+=Number(leg.raw);count++}
+    }
+    if(!missing && !count) return null;
+    const paid=count?"별도 실비 · 왕복 "+fmt(extra)+"원":"";
+    return h("div",{className:"status",role:"status"},
+      h("span",null,missing?(fare.notice || "실비 미입력 "+missing+"건"):paid),
+      h("b",null,missing?paid:fare.round==null?"":"실비 포함 "+fmt(fare.round+extra)+"원"));
+  }
+
+  function TripEndpoints({from,to,open}) {
+    const pick=(side,entry,label)=>h("button",{type:"button",className:"pick "+(side==="origin"?"start":"finish"),
+      "data-side":side,"aria-label":label+"지 "+entry.name+" 검색","aria-haspopup":"dialog",
+      onClick:e=>open(side,e.currentTarget)},h("small",null,label),h("b",null,entry.name,icon("search")));
+    return h("div",{className:"duo"},pick("origin",from,"출발"),pick("destination",to,"도착"));
+  }
+  function NoRoute({from,to,open}) {
+    return h(React.Fragment,null,
+      h(TripEndpoints,{from,to,open}),
+      h("section",{className:"nothing"},
+        h("div",{className:"blankPin","aria-hidden":"true"},icon("path")),
+        h("b",{role:"status"},"경로를 찾을 수 없습니다"),
+        h("p",null,"해당 구간의 요금 데이터가 없거나 노선 연결이 단절된 상태입니다."),
+        h("button",{className:"cta",type:"button","aria-haspopup":"dialog",
+          onClick:e=>open("destination",e.currentTarget)},"도착지 변경")));
+  }
+  function LocalTrip({from,to,open}) {
+    return h(React.Fragment,null,
+      h(TripEndpoints,{from,to,open}),
+      h("section",{className:"local",role:"status"},h(Photo,{entry:to,large:true}),
+        h("b",null,from.name," → ",to.name),h("strong",null,"-원")));
+  }
+  function GradeSheet({row,close}) {
+    const panel=useRef(null);
+    React.useLayoutEffect(()=>{
+      const target=panel.current.querySelector('[aria-pressed="true"]') || panel.current.querySelector("button");
+      target?.focus({preventScroll:true});
+    },[]);
+    function keyDown(e) {
+      if(e.key==="Escape"){e.preventDefault();close();return}
+      if(e.key!=="Tab") return;
+      const buttons=panel.current.querySelectorAll("button:enabled");
+      if(e.target===(e.shiftKey?buttons[0]:buttons[buttons.length-1])){
+        e.preventDefault();buttons[e.shiftKey?buttons.length-1:0].focus();
+      }
+    }
+    return h("div",{id:"layer",onClick:e=>{if(e.target===e.currentTarget)close()}},
+      h("section",{ref:panel,className:"sheet",role:"dialog","aria-modal":true,"aria-labelledby":"gradeTitle",onKeyDown:keyDown},
+        h("div",{className:"topnav"},h("h2",{id:"gradeTitle"},"등급별 요금"),
+          h("button",{type:"button","aria-label":"닫기",onClick:close},icon("close"))),
+        h("p",{className:"desc"},row.route," · 편도"),
+        row.choices.map((c,i)=>h("button",{type:"button",key:i,className:"rowhead",
+          "aria-pressed":c.state==="selected",disabled:c.disabled,onClick:()=>{c.action();close()}},
+          c.label,h("b",null,c.amountText)))));
+  }
+  function Options({row,showGrades}) {
+    const access=row.type==="access";
+    const list=row.choices;
+    const selected=list.find(c=>c.state==="selected");
+    if(!access && list.length>2) return h("button",{className:"entry",type:"button","aria-haspopup":"dialog",
+      "aria-label":row.route+" 등급별 요금 "+(selected?.label||""),onClick:e=>showGrades(row,e.currentTarget)},
+      selected?.label || "등급별 요금",icon("right"));
+    const same=list[0]?.label===list[1]?.label;
+    const short=list.some(c=>c.label?.length>5);
+    return h("div",{className:"controls",role:"group","aria-label":row.route},
+      list.map((c,i)=>{
+        const name=access?(i===0?"반영":"미반영"):c.label;
+        const visible=access?name:same?c.amountText.replace(/원$/,""):short?name.replace(/^(고속·시외|고속|시외)\s*/,""):name;
+        return h("button",{key:i,type:"button","aria-pressed":c.state==="selected",
+          "aria-label":[name,c.amountText].filter(Boolean).join(" "),disabled:c.disabled,onClick:c.action},visible);
+      }));
+  }
+  function Leg({leg,showGrades,showExpense}) {
+    const {type,amount,km,rows,manual}=leg;
+    const off=rows.some(row=>row.type==="access"&&row.choices[1]?.state==="selected");
+    return h("div",{className:"slot "+type+(off?" off":"")+(amount?.length>7?" smallnum":""),"data-leg":leg.start},
+      h("span",{className:"icon"},icon(type==="rural"?"bus":type)),
+      h("div",{className:"trans"},h("b",null,leg.label),
+        manual?(leg.raw?h("div",{className:"num paid"+(leg.raw.length>6?" long":"")},fmt(Number(leg.raw)),h("i",null,"원"))
+          :h("div",{className:"num note"},"실비")):amount?h("div",{className:"num"},amount,h("i",null,"원")):null,
+        leg.via?h("small",null,leg.via," 경유"):null,
+        km?h("small",null,km):null),
+      h("div",{className:"stack"},leg.unpriced?h("span",{className:"faint"},"요금 미산정"):null,
+        manual?h("button",{type:"button",className:"entry fee","data-fee":leg.start,"aria-haspopup":"dialog",
+          "aria-label":leg.detail+" "+leg.label+" 실비 "+(leg.raw?"수정":"입력"),
+          onClick:e=>showExpense(leg,e.currentTarget)},icon("edit"),leg.raw?"수정":"실비 입력"):null,
+        rows.map(row=>h(Options,{key:row.key,row,showGrades}))));
+  }
+  function Alternatives({items,select}) {
+    if(!items.length) return null;
+    return h("section",{className:"bottom"},h("h3",{className:"more"},"다른 경로 ",h("span",null,items.length)),
+      items.map(({index,names,price,kind})=>h("button",{key:index,type:"button","data-alt":index,
+        className:"alt"+(names.join("").length>13?" lengthy":""),
+        "aria-label":(index?"대체경로 "+index:"추천 경로")+" "+names.join(" → ")+(price==null?"":" "+fmt(price)+"원"),
+        onClick:()=>select(index)},
+        !index?h("span",{className:"badge"},"추천"):kind?h("span",{className:"vehicle"},icon(kind)):null,
+        h("span",{className:"aLine"},names.map((name,i)=>h(React.Fragment,{key:i},i?icon("arrow"):null,h("span",null,name)))),
+        price==null?null:h("span",{className:"price"},fmt(price),"원"),
+        h("span",{className:"mini"},icon("up")))));
+  }
+  function Timeline({fare,from,to,open,showGrades,showExpense}) {
+    const {index,legs,alternatives,select}=fare;
+    return h("div",{className:"content reveal"+(legs.length===1?" single":"")},
+      h("section",{className:"route","data-active-route":index},
+        h("div",{className:"heading"},icon("path"),index?"대체경로 "+index:"추천 경로",
+          h("small",null,legs.some(s=>s.manual)?"구간별 요금":"구간별 편도 요금")),
+        h("div",{className:"timeline"},
+          endpoint("origin",from,open,legs[0].from),
+          legs.map((leg,i)=>{
+            const next=legs[i+1];
+            return h(React.Fragment,{key:leg.start},h(Leg,{leg,showGrades,showExpense}),
+              next?h("div",{className:"nextstop"},h("i",{className:"circle"}),leg.to,
+                leg.to!==next.from && next.from ? h("small",null,"→ ",next.from):null):null);
+          }),
+          endpoint("destination",to,open,legs.at(-1).to))),
+      h(Alternatives,{items:alternatives,select}));
+  }
+  function Shell({cityList,jgSearchList,originSearchList,destSearchList,regionLabel,mascotMap,origin,dest,choose,fare:source,local,noRoute,renderInput,crossing}) {
+    const [side,setSide]=useState("");
+    const trigger=useRef(null);
+    const directory=useMemo(()=>{
+      const jg=new Set(jgSearchList);
+      const byName=new Map(cityList.map(name=>[name,{name,local:jg.has(name),
+        region:regionLabel(name),url:photoUrl(mascotMap,name)}]));
+      // The blank sheet is an alphabetical directory of main areas and islands.
+      const initial=[...new Set([...JEONNAM_GWANGJU_MAIN_NAMES,...ISLAND_RUNTIME_SEARCH_NAMES,
+        ...CONNECTED_ISLAND_SEARCH_ADDITIONS_V1])].map(name=>byName.get(name))
+        .filter(item=>item?.local).sort(comparePlaces);
+      const subset=(label,code)=>(mascotMap?.popup?.[code]?.cards || POPUP[label] || [])
+        .map(name=>byName.get(name)).filter(Boolean).sort(comparePlaces);
+      return {initial,byName,groups:{"신안":subset("신안","sinan"),"완도":subset("완도","wando")}};
+    },[cityList,jgSearchList,regionLabel,mascotMap]);
+    const from=directory.byName.get(origin),to=directory.byName.get(dest);
+    // Rail uses a single PC field. On mobile each route leg needs its own round-trip receipt.
+    const [individual,saveIndividual]=useState({id:null,amounts:{}});
+    const fare=source && {...source,legs:source.legs.map(leg=>{
+      if(!leg.manual || leg.commit) return leg;
+      const key=source.index+":"+leg.start;
+      const read=state=>state.id===source.id?state.amounts:{};
+      return {...leg,raw:read(individual)[key]||"",commit:raw=>saveIndividual(state=>({
+        id:source.id,amounts:{...read(state),[key]:raw}
+      }))};
+    })};
+    const [expense,setExpense]=useState(null);
+    const showExpense=(leg,button)=>{trigger.current=button;setExpense(leg.start)};
+    const activeExpense=expense!=null && fare?.legs.find(leg=>leg.start===expense && leg.manual);
+    const open=(next,button)=>{trigger.current=button;setSide(next)};
+    const board=useRef(null);
+    const [gradeKey,setGradeKey]=useState(null);
+    const activeRow=gradeKey && fare?.rows.find(row=>row.key===gradeKey);
+    const routeKey=origin+"|"+dest+"|"+(fare?.index??"");
+    React.useLayoutEffect(()=>{board.current.scrollTop=0},[routeKey]);
+    const showGrades=(row,button)=>{trigger.current=button;setGradeKey(row.key)};
+    React.useLayoutEffect(()=>{
+      if (!side && !activeRow && !activeExpense && trigger.current) {
+        trigger.current.focus({preventScroll:true});
+        trigger.current=null;
+      }
+    },[side,activeRow,activeExpense]);
+    return h(React.Fragment,null,h("style",null,localStyle),
+      h("main",{id:"phone","aria-label":"여비이지 모바일"},
+        header(fare,local,noRoute),
+        fare?h(ExpenseStatus,{fare}):null,
+        h("section",{id:"board",ref:board,inert:side||activeRow||activeExpense?"":undefined,"aria-label":"출장 경로"},
+          local && from && to?h(LocalTrip,{key:routeKey,from,to,open})
+          :noRoute && from && to?h(NoRoute,{from,to,open})
+        :crossing && from && to?h(React.Fragment,null,
+            h(TripEndpoints,{from,to,open}),
+            h("section",{className:"content"},h("h3",{className:"heading"},crossing.title),
+                crossing.options.map(option=>h("button",{type:"button",className:"rowhead",key:option.id,
+                    disabled:!option.available,onClick:()=>crossing.select(option.id)},
+                    option.label,h("b",null,option.kind==="air"?"항공":"선박")))))
+        :fare?.legs.length ? h(Timeline,{key:routeKey,fare,from,to,open,showGrades,showExpense})
+          : h("div",{className:"content"},h("div",{className:"intro"},
+              endpoint("origin",from,open),h("div",{className:"between"}),endpoint("destination",to,open)))),
+        activeExpense?h(ExpenseSheet,{leg:activeExpense,close:()=>setExpense(null),renderInput}):null,
+        activeRow?h(GradeSheet,{row:activeRow,close:()=>setGradeKey(null)}):null,
+        side?h(Search,{side,directory,options:side==="origin"?originSearchList:destSearchList,
+          choose,close:()=>setSide("")}):null));
+  }
+  // Isolate mobile controls from the existing desktop CSS and restore the fixed viewport on unmount.
+  return function MobileD3(props) {
+    const ref=useRef(null);
+    const [shadow,setShadow]=useState(null);
+    React.useLayoutEffect(()=>{
+      const host=ref.current, html=document.documentElement;
+      const meta=document.querySelector('meta[name="viewport"]'),original=meta.content;
+      html.dataset.d3Mobile="1";
+      meta.content="width=device-width, initial-scale=1, interactive-widget=resizes-content";
+      const vv=window.visualViewport;
+      function syncHeight() {
+        if (!vv || vv.scale>1.01) return;
+        host.style.setProperty("--vv-h",Math.round(vv.height)+"px");
+        host.style.setProperty("--vv-top",Math.round(vv.offsetTop)+"px");
+      }
+      vv?.addEventListener("resize",syncHeight);
+      vv?.addEventListener("scroll",syncHeight);
+      window.addEventListener("resize",syncHeight);
+      syncHeight();
+      setShadow(host.shadowRoot||host.attachShadow({mode:"open"}));
+      return ()=>{
+        vv?.removeEventListener("resize",syncHeight);
+        vv?.removeEventListener("scroll",syncHeight);
+        window.removeEventListener("resize",syncHeight);
+        delete html.dataset.d3Mobile;
+        meta.content=original;
+      };
+    },[]);
+    return h(React.Fragment,null,h("style",null,hostStyle),
+      h("div",{id: "d3-mobile",ref}),
+      shadow?ReactDOM.createPortal(h(Shell,props),shadow):null);
+  };
+})();
+/* D3 picker end */
+const AcInput = ({ value, onChange, onSelect, onClear, placeholder, label, list, mascotMap, regionLabelForName = null, renderPanel = null }) => {
     const [sug, setSug] = useState([]);
     const [open, setOpen] = useState(false);
     const [idx, setIdx] = useState(-1);
@@ -30240,16 +30958,7 @@ const AcInput = ({ value, onChange, onSelect, onClear, placeholder, label, list,
     } };
     const clr = (e) => { e.preventDefault(); e.stopPropagation(); if (onClear) onClear(); else { onChange(""); onSelect(""); } setOpen(false); setSug([]); setTimeout(() => { var _a; return (_a = inRef.current) === null || _a === void 0 ? void 0 : _a.focus(); }, 0); };
     const regionLabel = regionLabelForName ? regionLabelForName(value) : "";
-    return (React.createElement("div", { className: "relative", ref: boxRef },
-        React.createElement("div", { className: "input-box" },
-            React.createElement("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "#AEAEB2", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", style: { flexShrink: 0 } },
-                React.createElement("path", { d: "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" }),
-                React.createElement("circle", { cx: "12", cy: "10", r: "3" })),
-            React.createElement("div", { className: "input-inner" },
-                label && React.createElement("div", { className: "input-label" }, label),
-                React.createElement("div", { className: "input-line" },
-                    regionLabel && React.createElement("span", { className: `input-region-tag region-${ybezRegionTagClass(regionLabel)}` }, regionLabel),
-                    React.createElement("input", { ref: inRef, autoComplete: "off", autoCorrect: "off", autoCapitalize: "off", spellCheck: "false", className: "input-field", placeholder: placeholder, value: value || "", onChange: e => {
+    const inputField = React.createElement("input", { ref: inRef, autoComplete: "off", autoCorrect: "off", autoCapitalize: "off", spellCheck: "false", className: "input-field", placeholder: placeholder, value: value || "", onChange: e => {
                             const v = e.target.value;
                             onChange(v);
                             setIdx(-1);
@@ -30290,7 +30999,18 @@ const AcInput = ({ value, onChange, onSelect, onClear, placeholder, label, list,
                             setOpen(false);
                             setSug([]);
                             dismissMobileKeyboard();
-                        } } }))),
+                        } } });
+        if (renderPanel) return renderPanel({ field: inputField, suggestions: sug.slice(0, 16), pick, clr, active: sug[idx] });
+        return (React.createElement("div", { className: "relative", ref: boxRef },
+        React.createElement("div", { className: "input-box" },
+            React.createElement("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "#AEAEB2", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", style: { flexShrink: 0 } },
+                React.createElement("path", { d: "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" }),
+                React.createElement("circle", { cx: "12", cy: "10", r: "3" })),
+            React.createElement("div", { className: "input-inner" },
+                label && React.createElement("div", { className: "input-label" }, label),
+                React.createElement("div", { className: "input-line" },
+                    regionLabel && React.createElement("span", { className: `input-region-tag region-${ybezRegionTagClass(regionLabel)}` }, regionLabel),
+                    inputField)),
             value && React.createElement(MascotIcon, { mascotMap: mascotMap, name: nz(value), size: 48, className: "mascot-img", animate: true, badge: true, popKey: nz(value) }),
             value ? (React.createElement("button", { className: "clear-btn", onPointerDown: clr, onClick: clr, tabIndex: -1 },
                 React.createElement("svg", { width: "9", height: "9", viewBox: "0 0 24 24", fill: "none", stroke: "#6E6E73", strokeWidth: "3", strokeLinecap: "round" },
@@ -30883,6 +31603,10 @@ const App = () => {
     // D43.1: App-scope Desktop route-header presentation guard.
     // Keep DetailContent()'s local desktopD39Layout untouched.
     const desktopRouteHeaderD431 = !useTabletExpenseUi && !isDesktopCompact && isDesktopLikeEnvironment() && typeof window !== "undefined";
+    const mobilePagerEnabledM6A2 = typeof window !== "undefined" && window.innerWidth <= 699 &&
+        !isDesktopMini && !isDesktopCompact && !isDesktopTablet;
+    const d3Mobile = mobilePagerEnabledM6A2 && !isDesktopLikeEnvironment();
+    const useRegionalFare = desktopRouteHeaderD431 || d3Mobile;
     const desktopPagerActive = isDesktopMini;
     const mobileAutoOpenedKeyRef = useRef("");
     const [intraCityOpen, setIntraCityOpen] = useState(false);
@@ -31789,7 +32513,7 @@ const App = () => {
             .filter(Boolean);
         return new Set(keys);
     }, [result, origin, dest]);
-    const ruralRoundTripForKeys = keys => Math.max(0, Object.entries(ruralManualFareByLeg || {}).reduce((sum, [key, value]) => {
+    const ruralRoundTripForKeys = (keys, amounts = ruralManualFareByLeg) => Math.max(0, Object.entries(amounts || {}).reduce((sum, [key, value]) => {
         if (!keys.has(key)) return sum;
         return sum + ybezP412RoundDown10(value);
     }, 0));
@@ -32632,7 +33356,7 @@ const App = () => {
     useEffect(() => {
         if (!loaded) return;
         if (!window.ybezStart) {
-            document.documentElement.removeAttribute("data-route-startup");
+            window.finishYbezStartup();
             return;
         }
         if (dataErr) { window.ybezStart.fail(); return; }
@@ -40071,7 +40795,7 @@ const App = () => {
             Promise.all([window.YBEZConnectedDirect.resolve({
                 origin: enteredFrom, destination: enteredTo,
                 canonicalOrigin: rawFrom, canonicalDestination: rawTo, gradePreference: grade,
-                desktopRegionalFare: desktopRouteHeaderD431
+                desktopRegionalFare: useRegionalFare
             }), ybezReadAccessGeometry()]).then(([decision, geometry]) => {
                 if (calcGeneration !== calcGenerationRef.current || activeCalcKeyRef.current !== calcKey) return;
                 window.__YBEZ_CONNECTED_DIRECT_LAST__ = {
@@ -42301,7 +43025,7 @@ const App = () => {
                 setCalcSt("error_no_route");
             }
         }, 50);
-    }, [calcSegment, findSubResults, buildMokpoMuanSameLivingChoices, buildSameAreaZeroChoices, findSmartRoute, lookupRouteWithAlternatives, findAreaRoute, findNationwideExperimentalRoute, addHistory, modalSt, origin, dest, via, resolveArea, displayCityName, buildEndpointPlan, applyEndpointPlans, findGwangjuExactOverride, findSuncheonExactOverride, applyRuntimeFareOverride, inheritSingleIslandMainGrade, findForcedContinuityRoute, auditRouteContinuity, findNamakExactRoute, lookupF5FCanonicalDirect, canonicalEndpointName, normalizeCity, buildGwangjuHubInheritedRoute, resolveGwangjuRouteForInheritance, materializeGwangjuExactResult, buildF5APinpointRoute, buildF5JGwangjuSurveyRepairRoute, buildF5FCommonRoutingRoute, buildF5DDestinationHubRoute, buildF5ECommonCapturedRepairRoute, buildF5C1YeongdongRoute, buildF5CTargetedBridgeRoute, buildF5LR2PinpointGate, buildF5LRDestinationBackboneRoute, buildDirectionalJgSmartRoute, buildSmartVerifiedFallbackRoute, preferSmartQualityResult, inheritSingleMainGrade, normalizeExactForwardSegments, buildR5DualRouteShadow, buildR5D2CuratedRoute, buildR5HResidualVerifiedRoute, buildR5IWandoMainlandRoute, buildR5IJincheonCanonicalRoute, buildR5ISubordinateOsanCanonicalRoute, sanitizeR5ICityIdentity, applyPatch5ANationwideFarePolicy, resolveRuntimeRole, lookupNationwidePreferredFare5B, logicalCityAcceptsNode, decorateViaGradeChoices, grade, cityList]);
+    }, [calcSegment, findSubResults, buildMokpoMuanSameLivingChoices, buildSameAreaZeroChoices, findSmartRoute, lookupRouteWithAlternatives, findAreaRoute, findNationwideExperimentalRoute, addHistory, modalSt, origin, dest, via, resolveArea, displayCityName, buildEndpointPlan, applyEndpointPlans, findGwangjuExactOverride, findSuncheonExactOverride, applyRuntimeFareOverride, inheritSingleIslandMainGrade, findForcedContinuityRoute, auditRouteContinuity, findNamakExactRoute, lookupF5FCanonicalDirect, canonicalEndpointName, normalizeCity, buildGwangjuHubInheritedRoute, resolveGwangjuRouteForInheritance, materializeGwangjuExactResult, buildF5APinpointRoute, buildF5JGwangjuSurveyRepairRoute, buildF5FCommonRoutingRoute, buildF5DDestinationHubRoute, buildF5ECommonCapturedRepairRoute, buildF5C1YeongdongRoute, buildF5CTargetedBridgeRoute, buildF5LR2PinpointGate, buildF5LRDestinationBackboneRoute, buildDirectionalJgSmartRoute, buildSmartVerifiedFallbackRoute, preferSmartQualityResult, inheritSingleMainGrade, normalizeExactForwardSegments, buildR5DualRouteShadow, buildR5D2CuratedRoute, buildR5HResidualVerifiedRoute, buildR5IWandoMainlandRoute, buildR5IJincheonCanonicalRoute, buildR5ISubordinateOsanCanonicalRoute, sanitizeR5ICityIdentity, applyPatch5ANationwideFarePolicy, resolveRuntimeRole, lookupNationwidePreferredFare5B, logicalCityAcceptsNode, decorateViaGradeChoices, grade, cityList, useRegionalFare]);
     // JEJU6: 다른 제주축으로 바꾸는 순간 제주 AIR/FERRY by-leg 수기값만 초기화한다.
     // 기존 일반 도서의 전역 축전환 정책은 변경하지 않는다.
     const selectJejuAxis = useCallback((axisId) => {
@@ -46245,13 +46969,15 @@ const App = () => {
     const primaryView = hasSavedChoices ? routeChoices[0] : result;
     const localPrimary = primaryView?.localBusDisplay;
     const isJgLv3Pair = origin !== dest && Object.hasOwn(YBEZ_JG_MAIN_NODE_V9, origin) && Object.hasOwn(YBEZ_JG_MAIN_NODE_V9, dest);
-    const regionalPrimary = desktopRouteHeaderD431 && !primaryView?.__ybezConnectedDirect?.parentAccess && !primaryView?.__ybezConnectedDirect?.directFirst && (localPrimary || isJgLv3Pair);
+    const regionalPrimary = useRegionalFare && !primaryView?.__ybezConnectedDirect?.parentAccess && !primaryView?.__ybezConnectedDirect?.directFirst && (localPrimary || isJgLv3Pair);
     const titleBusRuns = view => localDisplay && view?.__ybezConnectedDirect && !view.gradeChoiceRoute
         && !(displayChoices?.includes(view) && displayChoices[0].gradeChoiceRoute)
         ? facilityData?.regionalBusRuns(view.areaSegments) || [] : [];
     const primaryBusRuns = titleBusRuns(primaryView);
-    const primaryLabel = regionalPrimary && !primaryBusRuns.length
-        ? facilityTitle(null, [localPrimary?.terminalFrom || origin, localPrimary?.terminalTo || dest].join(" → "), facilityNames)
+    const primaryEndpoints = regionalPrimary && !primaryBusRuns.length
+        ? [localPrimary?.terminalFrom || origin, localPrimary?.terminalTo || dest] : null;
+    const primaryLabel = primaryEndpoints
+        ? facilityTitle(null, primaryEndpoints.join(" → "), facilityNames)
         : facilityTitle(primaryView, savedRouteIndex > 0 ? primaryDraft.label : displayRouteLabel, facilityNames, primaryBusRuns);
     const primaryPrice = (() => {
         if (savedRouteIndex <= 0) return connectedCardPrice;
@@ -46346,20 +47072,10 @@ const App = () => {
             React.createElement("span", {className:"ybez-saved-alt-tag"}, "ALT" + savedRouteIndex),
             renderAltChain(result, savedRouteIndex, steps, connectedManualRows));
     };
-    const renderSavedAltRows = () => {
-        if (!hasSavedChoices || routeChoices.length < 2) return null;
-        const showPrimary = () => selectConnectedAxis(0);
-        const primary = React.createElement("div", {key:"primary", className:"ybez-saved-primary-row" + (savedRouteIndex === 0 ? " is-selected" : "")},
-            React.createElement("button", {type:"button", className:"ybez-saved-primary ybez-saved-alt-line", "aria-pressed":savedRouteIndex === 0, onClick:showPrimary},
-                React.createElement("span", {className:"ybez-saved-alt-tag"}, "PRIMARY"),
-                primaryLabel,
-                primaryPrice == null ? null : React.createElement("span", {className:"ybez-saved-alt-price"}, fmt(primaryPrice) + "원")));
-        return React.createElement("div", {className:"ybez-saved-alts"}, primary, routeChoices.slice(1).map((view, n) => {
-            const index = n + 1, selected = index === savedRouteIndex;
+    const savedAlternative = (view,index,selected,ruralAmounts = ruralManualFareByLeg) => {
             const segments = view.areaSegments;
             const steps = facilityDisplaySteps(view, facilityNames, titleBusRuns(view));
             const entries = selected ? connectedManualRows : savedOptionRows(view);
-            const select = () => selectConnectedAxis(index);
             const pair = view.gradeSegmentOverride;
             const prefs = readConnectedGrades(connectedGradeKey(view));
             const overrides = selected ? pairFareOverrides : savedRouteGroup.current.drafts.get(index)?.pairFareOverrides || {};
@@ -46374,8 +47090,8 @@ const App = () => {
             });
             const intercity = busFares.filter(Number.isFinite);
             const ruralKeys = new Set(entries.filter(row => row.kind === "rural").map(row => r108p6eLegKey(row.kind,row.leg)));
-            const rural = selected ? ruralManualOneWay : ruralOneWayFromRoundTrip(ruralRoundTripForKeys(ruralKeys));
-            const hasRuralInput = Array.from(ruralKeys).some(key => ruralManualFareByLeg[key] > 0);
+            const rural = selected ? ruralManualOneWay : ruralOneWayFromRoundTrip(ruralRoundTripForKeys(ruralKeys,ruralAmounts));
+            const hasRuralInput = Array.from(ruralKeys).some(key => ruralAmounts[key] > 0);
             const plans = selected ? connectedLocalAccess : connectedAccessPlansFor(view);
             const access = (plans || []).reduce((sum, plan) => {
                 if (plan.type !== "local" && plan.type !== "jeju") return sum;
@@ -46386,6 +47102,21 @@ const App = () => {
                 ? intercity.reduce((sum, amount) => sum + amount, rural + access) : null;
             const points = steps.flatMap(step => [step.from,step.to]).filter(Boolean);
             const route = points.map(p => facilityDisplayName(p.raw, facilityNames)).join(" → ");
+        return {steps,entries,route,total};
+    };
+    const renderSavedAltRows = () => {
+        if (!hasSavedChoices || routeChoices.length < 2) return null;
+        const showPrimary = () => selectConnectedAxis(0);
+        const primary = React.createElement("div", {key:"primary", className:"ybez-saved-primary-row" + (savedRouteIndex === 0 ? " is-selected" : "")},
+            React.createElement("button", {type:"button", className:"ybez-saved-primary ybez-saved-alt-line", "aria-pressed":savedRouteIndex === 0, onClick:showPrimary},
+                React.createElement("span", {className:"ybez-saved-alt-tag"}, "PRIMARY"),
+                primaryLabel,
+                primaryPrice == null ? null : React.createElement("span", {className:"ybez-saved-alt-price"}, fmt(primaryPrice) + "원")));
+        return React.createElement("div", {className:"ybez-saved-alts"}, desktopRouteHeaderD431 && savedRouteIndex===0 ? null : primary, routeChoices.slice(1).map((view, n) => {
+            const index = n + 1, selected = index === savedRouteIndex;
+            if (desktopRouteHeaderD431 && selected) return null;
+            const {steps,entries,route,total}=savedAlternative(view,index,selected);
+            const select = () => selectConnectedAxis(index);
             return React.createElement("div", {key:view.__connectedRuntime.routeKey + "|" + index,
                 className:"ybez-saved-alt" + (selected ? " is-selected" : "")},
                 React.createElement("div", {className:"ybez-saved-alt-line", onClick:select},
@@ -46930,7 +47661,9 @@ const App = () => {
                         return next;
                     }) };
             });
-    const PairQuickChoiceRow = ({ desktop = false } = {}) => {
+    // Both layouts use the same offer IDs, prices, active choices and handlers.
+    // D-3 exposes the individual legs that the desktop groups in a detail popup.
+    const pairChoiceContent = ({ desktop = false, perLeg = false } = {}) => {
         if (!result) return null;
         const stepHActive = showSavedOfferRows || !!localBusDisplay || !!result.localTrunkDisplays || desktop || !!mobilePagerEnabledM6A2 || connectedUpperAccess.length > 0;
         if (!stepHActive) return React.createElement(PairQuickChoiceRowLegacy, { desktop });
@@ -46993,7 +47726,7 @@ const App = () => {
                     action: () => selectLocalBusGrade(value)
                 }))
             };
-            if (!connectedUpperAccess.length) return React.createElement("div", {
+            if (!perLeg && !connectedUpperAccess.length) return React.createElement("div", {
                 className: `ybez-pair-v12-row ybez-stepH-row ${desktop ? "desktop" : "narrow"}`,
                 style: { gridTemplateColumns: "minmax(0,1fr)" },
                 "aria-label": "일반·우등 선택"
@@ -47036,7 +47769,18 @@ const App = () => {
                 headerTitle:trunk.route, choices});
         }
         const otherGrades = gradeItems.filter(({seg, idx}) => gradeRowVisible[idx] && !mergedLeg(seg.segmentIndex) && !trunkForLeg(seg.segmentIndex));
-        if (gradeAvailable && otherGrades.length) {
+        if (perLeg && gradeAvailable) {
+            for (const {seg,idx} of otherGrades) {
+                const selected = gradeChoiceForUiSegment(seg,idx);
+                slots.push({key:"grade-"+idx, type:"grade", indices:[idx], route:narrowGradeRouteLabel(seg,idx),
+                    choices:["gen","pre"].map(g => {
+                        const fare = effectiveGradeFare(seg,idx,g);
+                        return {label:nationwideGradeUi[idx]?.[g] || seg[g+"Label"] || (g==="gen"?"일반":"우등"),
+                            amountText:fmt(fare)+"원", disabled:!(fare>0), state:choiceState(selected===g),
+                            action:()=>setGradeSelectionsFromUi(prev=>({...prev,[gradeSegmentKey(seg,idx)]:g}))};
+                    })});
+            }
+        } else if (gradeAvailable && otherGrades.length) {
             representativeIndex = otherGrades.reduce((best, {seg, idx}) => {
                 if (best < 0) return idx;
                 const curDelta = Math.abs(effectiveGradeFare(seg, idx, "pre") - effectiveGradeFare(seg, idx, "gen"));
@@ -47239,7 +47983,7 @@ const App = () => {
         const savedSlot = originalMembers => {
             const members = originalMembers.filter(({idx}) => gradeRowVisible[idx]);
             if (!members.length) return null;
-            const exact = members.length === 1 && visibleSavedOffers(members[0].seg,members[0].idx).length <= 2;
+            const exact = members.length === 1 && (perLeg || visibleSavedOffers(members[0].seg,members[0].idx).length <= 2);
             const hasDetail = !exact || members[0].seg.savedOffers.length > 2 || originalMembers.length > 1;
             const indices = members.map(m => m.idx);
             const route = routeSummary(members.map(({seg,idx}) => narrowGradeRouteLabel(seg,idx)));
@@ -47304,7 +48048,7 @@ const App = () => {
                 return Math.max(...amounts) - Math.min(...amounts);
             };
             const first = candidates.reduce((best,item) => spread(item) > spread(best) ? item : best);
-            const groups = [[first], savedLegs.filter(item => item !== first)].filter(group => group.length);
+            const groups = perLeg ? savedLegs.map(leg=>[leg]) : [[first], savedLegs.filter(item => item !== first)].filter(group => group.length);
 
             const remaining = regionalGroups.length
                 ? groups.map(members => members.filter(({seg}) => !mergedLeg(seg.segmentIndex))).filter(members => members.length)
@@ -47324,7 +48068,7 @@ const App = () => {
         }
         const hadGradeSlot = savedLegs.length ? (!result.gradeChoiceRoute || journeyGradeChoices.length > 1)
             : hasLocalBusGradeChoice || (gradeAvailable && gradeItems.length > 0);
-        if (sameLivingChoiceForNarrow && result.__ybezConnectedDirect && (hadGradeSlot || slots.length)) {
+        if (sameLivingChoiceForNarrow && result.__ybezConnectedDirect && (perLeg || hadGradeSlot || slots.length)) {
             const zeroSelected = selSub === sameLivingChoiceForNarrow;
             slots.push({
                 key: "same-living", type: "access", amountOnly: true, route: "같은 생활권",
@@ -47334,6 +48078,29 @@ const App = () => {
                 ]
             });
         }
+        if (perLeg) {
+            const rows = [...exactSlots, ...slots].filter(row => row.type==="grade" ||
+                row.key==="same-living" || connectedUpperAccess.some(plan=>plan.key===row.key));
+            if (!connectedLocalAccess) {
+                for (const plan of selectableAccessPlans) {
+                    const active = accessChoiceForPlan(plan);
+                    rows.push({key:accessFareOverrideKey(plan),type:"access",route:plan.displayRoute,
+                        choices:["fare","zero"].map(value=>({amountText:value==="fare"?fmt(effectiveAccessFare(plan))+"원":"- 원",
+                            state:choiceState(active===value),action:()=>setSingleAccessChoice(plan,value)}))});
+                }
+            }
+            for (const row of rows) {
+                const plan = connectedUpperAccess.find(item=>item.key===row.key);
+                if (plan) {
+                    row.accessType = plan.type;
+                    row.route = connectedAccessRoute(plan," → ");
+                    row.leg = result.areaSegments.findIndex(seg=>seg===plan.connectedLeg || seg.leg_id===plan.connectedLeg.leg_id);
+                } else {
+                    row.leg = gradeSegmentsForUi[row.indices?.[0]]?.segmentIndex ?? (row.key==="same-living"?Infinity:0);
+                }
+            }
+            return rows.sort((a,b)=>a.leg-b.leg);
+        }
         if (!exactSlots.length && !slots.length && sameLivingChoiceForNarrow) return React.createElement(PairQuickChoiceRowLegacy, { desktop });
         if (!exactSlots.length && !slots.length) return null;
         return React.createElement("div", {
@@ -47342,6 +48109,7 @@ const App = () => {
             "aria-label":"Quick 구간별 교통 선택"
         }, [...exactSlots, ...slots].map(renderSlot));
     };
+    const PairQuickChoiceRow = props => pairChoiceContent(props);
     const MobileGradeChoice = () => null;
     const NarrowAccessBatchChoice = () => null;
     // D6-P6 DESKTOP CHOICE LAYOUT: Tablet의 검증된 선택 동작을 Desktop 전용 배치로 재사용한다.
@@ -48695,8 +49463,6 @@ const App = () => {
 
     // M6A-2: 실제 Mobile(또는 모바일 테스트 플래그)에서만 3면 Pager를 사용한다.
     // Mini/Compact/Tablet은 기존 별도 UI를 보호한다.
-    const mobilePagerEnabledM6A2 = typeof window !== "undefined" && window.innerWidth <= 699 &&
-        !isDesktopMini && !isDesktopCompact && !isDesktopTablet;
 
     const desktopFarePanel = desktopRouteHeaderD431 && !mobilePagerEnabledM6A2;
 
@@ -49952,6 +50718,230 @@ const App = () => {
             React.createElement("p", { style: { fontWeight: 900, fontSize: 16 } }, "\uB370\uC774\uD130 \uB85C\uB529 \uC2E4\uD328"),
             React.createElement("p", { style: { fontSize: 12, color: "#6E6E73", fontWeight: 600, textAlign: "center" } }, dataErr),
             React.createElement("code", { style: { fontSize: 11, color: "#AEAEB2" } }, "python -m http.server 8080")));
+            const transportPopupMoneyInput = (rawValue, onChange, ariaLabel, placeholder = "", fieldProps) => React.createElement("div", { className: "transport-expense-money-wrap" },
+                React.createElement("input", {
+                    type: "tel", inputMode: "numeric", enterKeyHint: "done", pattern: "[0-9]*",
+                    className: "transport-expense-money-input",
+                    value: rawValue === "" ? "" : fmt(Number(onlyDigits(rawValue) || 0)),
+                    placeholder, onFocus: e => e.target.select(), onKeyDown: mobileNumericDoneKey,
+                    onChange: e => onChange(onlyDigits(e.target.value)), "aria-label": ariaLabel, ...fieldProps
+                }),
+                React.createElement("span", { className: "transport-expense-money-unit" }, "원"));
+/* D3 view begin */
+    if (d3Mobile) {
+        const pickD3 = (side,name) => {
+            const from = side==="origin" ? name : origin;
+            const to = side==="destination" ? name : dest;
+            if (from===origin && to===dest) return;
+            if (side==="origin") setOrigin(name);
+            else setDest(name);
+            if (!from || !to) return;
+            // Both picker values are already confirmed, including any island sub-selection.
+            markPopupResolved("origin",from);
+            markPopupResolved("destination",to);
+            performCalc(from,to,"");
+        };
+        let fare = null;
+        const local=!!(origin && dest && result && ybezIsEndpointIntraTrip(origin,dest));
+        if (origin && dest && result && !local) {
+            const direct = !!result.__ybezConnectedDirect;
+            const one = direct ? connectedCardPrice : result.needsManualFare && !hasRuralMainFare ? null : displayOneWayFare;
+            const index=Math.max(0,savedRouteIndex);
+            // Shared ports may occur on two options. Keep independent map snapshots with each PC draft.
+            const group=hasSavedChoices ? savedRouteGroup.current : null;
+            const select=i=>{
+                if(!group || index===i || !group.choices[i]) return;
+                selectConnectedAxis(i);
+                const current=group.drafts.get(index);
+                const amounts=group.drafts.get(i)?.mobileCosts;
+                if(!current) return;
+                current.mobileCosts={ruralManualInputByLeg,ruralManualFareByLeg,shipFareInputByLeg,shipFareByLeg};
+                setRuralManualInputByLeg(amounts?.ruralManualInputByLeg || {});
+                setRuralManualFareByLeg(amounts?.ruralManualFareByLeg || {});
+                setShipFareInputByLeg(amounts?.shipFareInputByLeg || {});
+                setShipFareByLeg(amounts?.shipFareByLeg || {});
+            };
+            const byLeg=new Map(connectedManualRows.map(row=>[row.leg.legId,row]));
+            const choiceRows=pairChoiceContent({perLeg:true});
+            const rows=Array.isArray(choiceRows)?choiceRows:[];
+            const typeOf=leg=>({RAIL:"rail",AIR:"air",FERRY:"ship",RURAL:"rural",LOCAL_LONG:"access",
+                EXTERNAL_ACCESS:"access",UNCLASSIFIED_ACCESS:"link",TRANSFER:"link"})[leg.edge_type] || "bus";
+            const short=point=>point?.raw ? facilityDisplayName(point.raw,facilityNames) : "";
+            const namesOf=steps=>steps.flatMap(step=>[step.from,step.to]).filter(Boolean).map(short);
+            const primaryNames=primaryEndpoints ? primaryEndpoints.map(raw=>short({raw}))
+                : namesOf(facilityDisplaySteps(primaryView,facilityNames,primaryBusRuns));
+            const alternatives=[];
+            if (hasSavedChoices) routeChoices.forEach((view,i)=>{
+                if (i===index) return;
+                if (!i) {
+                    alternatives.push({index:0,names:primaryNames,price:primaryDraft?.mobileCosts?primaryDraft.price:primaryPrice});
+                    return;
+                }
+                const {steps,total}=savedAlternative(view,i,false,group.drafts.get(i)?.mobileCosts?.ruralManualFareByLeg || {});
+                const kind=view.areaSegments.map(typeOf).find(t=>["rail","air","ship","rural"].includes(t));
+                alternatives.push({index:i,names:namesOf(steps),price:total,kind:kind==="rural"?"bus":kind});
+            });
+
+            // Keep the desktop facility boundaries. Only combine legs hidden inside an existing through fare.
+            const segments=result.areaSegments || [];
+            const steps=facilityDisplaySteps(result,facilityNames,titleBusRuns(result));
+            const combined=!index && primaryEndpoints && segments.every(isIntercityLeg);
+            const legs=[];
+            // Use the same Jeju access group as the fare toggle, in the current direction.
+            const jejuGroup=connectedUpperAccess.find(plan=>plan.type==="jeju" && plan.legs?.length>1)?.legs;
+            // Legacy island results keep the receipt rows and the priced port links outside areaSegments.
+            // Build a display-only sequence. The calculator still owns each price, choice and receipt.
+            const wholeTrip = !direct && result.manualTransportOnly && !segments.length && !connectedManualRows.length;
+            const legacyTrip = !direct && segments.every(l=>["bus","access","ferry","hub_transfer"].includes(l.kind) || l.edge_type==="BUS") &&
+                connectedManualRows.some(r=>r.kind==="ferry" && r.leg.legId==null);
+            if (wholeTrip) {
+                legs.push({start:0,from:origin,to:dest,type:"bus",label:"왕복 교통비",rows:[],
+                    manual:true,detail:origin+" → "+dest,raw:onlyDigits(manualTransportInput),
+                    commit:value=>{setManualTransportInput(value);setManualTransport(value===""?null:Number(value));}});
+            } else if (legacyTrip) {
+                const ends = {origin:[],destination:[]};
+                const names = route=>String(route||"").split(/\s*→\s*/).filter(Boolean);
+                const label = value=>short({raw:value});
+                const sideFor = (entry,points)=>{
+                    const role=entry.leg.role;
+                    if(role==="origin" || role==="destination" || role==="dest")
+                        return role==="origin" ? "origin" : "destination";
+                    const raw=names(entry.leg.route);
+                    if (raw.includes(origin)) return "origin";
+                    if (raw.includes(dest)) return "destination";
+                    const pos=segments.findIndex(s=>s.from===raw[0] && s.to===raw.at(-1));
+                    if(pos>=0) return segments.slice(0,pos).some(s=>s.kind==="bus"||s.edge_type==="BUS")?"destination":"origin";
+                    return points[0]===origin ? "origin":"destination";
+                };
+                for (const [i,entry] of connectedManualRows.entries()){
+                    const points=names(entry.terminalRoute);
+                    const side=sideFor(entry,points);
+                    const rural=entry.kind==="rural", air=["air","airport"].includes(entry.leg.kind);
+                    // Some return services have a single stored direction. Keep their ticket key intact.
+                    if (points.at(-1)===origin || points[0]===dest ||
+                        (side==="origin" && !entry.leg.displayRoute && points.at(-1)?.startsWith(origin))) points.reverse();
+                    const type=rural?"rural":air?"air":"ship";
+                    const item={start:"receipt-"+i,from:label(points[0]),to:label(points.at(-1)),type,
+                        label:(rural?"농어촌버스":air?"항공":"선박")+" · 왕복",manual:true,rows:[],
+                        detail:points.join(" → "),adult:entry.referenceAmounts.find(([name])=>name==="성인일반")?.[1],
+                        raw:onlyDigits(r108p6eLegRaw(entry.kind,entry.leg)),
+                        commit:value=>r108p6eSetLegRaw(entry.kind,entry.leg,value)};
+                    if ((side==="origin")!==rural) ends[side].unshift(item);
+                    else ends[side].push(item);
+                }
+                for(const entry of pairExtraSegments){
+                    if(!["port_access","living_zone"].includes(entry.recommendationKind) || !(entry.amount>0)) continue;
+                    const side=entry.raw.side || (entry.key.includes(":origin:")?"origin":"destination");
+                    const points=names(entry.route);
+                    // A port can have both a registered name and a shorter ferry label.
+                    const port=side==="origin"?0:points.length-1;
+                    if (entry.recommendationKind==="port_access" && connectedManualRows.some(r=>
+                        r.kind==="ferry" && r.leg.displayRoute && names(r.leg.route).includes(points[port]))) {
+                        const adjacent=side==="origin"?ends.origin.at(-1):ends.destination[0];
+                        if(adjacent?.type==="ship") points[port]=side==="origin"?adjacent.to:adjacent.from;
+                    }
+                    const row={key:entry.key,type:"access",route:entry.route,choices:["fare","zero"].map((choice,i)=>({
+                        amountText:i?"- 원":fmt(entry.amount)+"원",state:entry.selected===!i?"selected":"unselected",
+                        action:()=>setPairExtraChoice(entry,choice)}))};
+                    const item={start:entry.key,from:label(points[0]),to:label(points.at(-1)),type:"access",
+                        label:entry.recommendationKind==="port_access"?"항구 이동":"관외접근",
+                        amount:fmt(entry.amount),rows:[row]};
+                    if(side==="origin") ends.origin.push(item); else ends.destination.unshift(item);
+                }
+                legs.push(...ends.origin);
+                const buses=segments.map((seg,i)=>({seg,i})).filter(({seg})=>seg.kind==="bus" || seg.edge_type==="BUS");
+                const busName=(seg,start)=>label(start?seg.terminalFrom||seg.from:seg.terminalTo||seg.to);
+                const gradeRows=rows.filter(row=>row.type==="grade").map(row=>{
+                    const matches=buses.filter(({seg})=>row.route===busName(seg,true)+" → "+busName(seg,false));
+                    return matches.length===1 ? {...row,leg:matches[0].i} : row;
+                });
+                // A saved regional combination can be priced as one fare even if individual snapshots differ.
+                if (buses.length>1 && !gradeRows.length && buses.every(({seg})=>seg.edge_type==="BUS")){
+                    legs.push({start:buses[0].i,type:"bus",label:"시외버스",rows:[],amount:fmt(selectedFare),
+                        from:busName(buses[0].seg,true),to:busName(buses.at(-1).seg,false)});
+                } else for(const {seg,i} of buses){
+                    const controls=gradeRows.filter(row=>row.leg===i);
+                    const choice=controls[0]?.choices.find(c=>c.state==="selected");
+                    const price=choice?.amountText?.replace(/원$/,"") ||
+                        fmt(buses.length===1?selectedFare:(seg.fare??(grade==="pre"&&seg.pre>0?seg.pre:seg.gen)));
+                    legs.push({start:i,type:"bus",from:busName(seg,true),to:busName(seg,false),amount:price,rows:controls,
+                        label:(choice?.label||seg.fareClass||"").startsWith("고속")?"고속버스":"시외버스"});
+                }
+                legs.push(...ends.destination);
+            }
+ else for (let start=0,end;start<segments.length;start=end) {
+                const first=segments[start];
+                end=start+1;
+                const groupedAccess=jejuGroup && jejuGroup.every((leg,i)=>leg===segments[start+i]);
+                if (groupedAccess) end=start+jejuGroup.length;
+                else if (combined) end=segments.length;
+                else while (end<segments.length && !steps[end-1].to && !steps[end].from) end++;
+                const span=segments.slice(start,end);
+                const from=combined?primaryNames[0]:short(steps[start].from)||legs.at(-1)?.to||origin;
+                const to=combined?primaryNames.at(-1):short(steps[end-1].to)||dest;
+                const controls=rows.filter(row=>row.key==="same-living" ? start===0 : row.leg>=start && row.leg<end);
+                const gradeRow=controls.find(row=>row.type==="grade");
+                const access=controls.find(row=>row.type==="access");
+                const selected=gradeRow?.choices.find(c=>c.state==="selected");
+                const type=access && access.key!=="same-living" ? "access" : typeOf(first);
+                const entry=first.leg_id!=null ? byLeg.get(first.leg_id) : null;
+                const manual=type==="rail" || type==="ship" || type==="air" || (type==="rural" && !!entry && !first.freeWandoRural);
+                const input={};
+                if (groupedAccess) input.via=span.slice(0,-1).map(leg=>leg.terminalTo||leg.to).join(" → ");
+                if(manual) {
+                    input.detail=[from,to].join(" → ");
+                    if(entry){
+                        input.raw=onlyDigits(r108p6eLegRaw(entry.kind,entry.leg));
+                        input.commit=value=>r108p6eSetLegRaw(entry.kind,entry.leg,value);
+                        input.adult=entry.referenceAmounts.find(([name])=>name==="성인일반")?.[1];
+                        if(type==="rural"){
+                            const stops=String(entry.leg.displayRoute||"").split(/\s*→\s*/).map(raw=>short({raw}));
+                            if(stops.length>2){
+                                input.via=stops.slice(1,-1).join(" → ");
+                                input.detail=stops.join(" → ");
+                            }
+                        }
+                    }
+                }
+                const counted=span.filter(s=>s.fare_counted && Number.isFinite(s.fare) && !s.sharedAccessFare);
+                let label=first.fareType || first.edgeLabel;
+                let amount=counted.length ? fmt(counted.reduce((sum,s)=>sum+s.fare,0)) : "";
+                if (type==="bus") {
+                    const current=selected?.label || label || "";
+                    if (gradeRow?.choices.length>2) label="등급별 요금";
+                    else if (gradeRow || span.length>1) label=current.includes("·")?"고속·시외버스":current.startsWith("고속")?"고속버스":"시외버스";
+                    if (gradeRow) amount=selected?.amountText?.replace(/원$/,"") || "";
+                    else if (span.length===segments.length && one!=null) amount=fmt(one);
+                } else if (type==="access") {
+                    label=access?.accessType==="external"?"관외접근":"관내이동";
+                    if (access) amount=access.choices[0].amountText.replace(/원$/,"");
+                } else if (type==="link") {
+                    label=first.edge_type==="TRANSFER"?"환승":/항|선착장/.test(from+to)?"항구 이동":first.edgeLabel;
+                } else {
+                    label=({rail:"철도",air:"항공",ship:"선박",rural:"농어촌버스"})[type]+(manual?" · 왕복":"");
+                }
+                if (access?.key==="same-living") {
+                    label="같은 생활권";
+                    amount=access.choices[0].amountText.replace(/원$/,"");
+                }
+                legs.push({...input,start,from,to,type,label,amount,manual,rows:controls,
+                    unpriced:type==="link" && !amount,km:type==="access"?formatEdgeDistance(first.distanceKm):""});
+            }
+            fare={one,round:one==null?null:direct?one*2:displayRoundTripFare,
+                notice:wholeTrip?result.specialTransportNotice:null,rows,legs,index,alternatives,select,id:result.__ybezCalcGeneration??(origin+"|"+dest)};
+        }
+        return React.createElement(MobileD3, {
+            cityList, jgSearchList, originSearchList, destSearchList, regionLabel:inputRegionLabelForName,
+            mascotMap, origin, dest, choose:pickD3, fare, local, renderInput:transportPopupMoneyInput,
+      noRoute:!!(origin && dest && !result && calcSt==="error_no_route"),
+            crossing:!result && calcSt==="idle" && jejuAxisState?.open &&
+                jejuAxisState.calcGeneration===calcGenerationRef.current ? {
+                title:jejuAxisState.jejuAtOrigin?"제주 출발 이동수단 선택":"제주 도착 이동수단 선택",
+                options:jejuAxisState.options, select:selectJejuAxis
+            }:null
+        });
+    }
+/* D3 view end */
     const dockDesktopMenu = desktopRouteHeaderD431 && window.innerWidth >= 1100;
     async function openSettlementForm(event) {
         event.stopPropagation();
@@ -49974,6 +50964,9 @@ const App = () => {
             const selectedGrade = grades.length ? [...new Set(grades.map(k => k === "pre" ? "우등" : "일반"))].join("·") :
                 source?.pre > 0 ? (grade === "pre" ? "우등" : "일반") : "";
             // Use the selected route (including ALT) for both directions of a return trip.
+            const eligibleForReference = (a,b)=>!dockDesktopMenu || (
+                a!==b && cityList.includes(a) && cityList.includes(b) &&
+                (jgSearchList.includes(a) || jgSearchList.includes(b)));
             const legEdges = new Map();
             const edgeKey = (a,b)=>JSON.stringify([a,b]);
             function transportEdges(legs) {
@@ -50036,7 +51029,7 @@ const App = () => {
                 return routeFareGroups(view,pair || view.gradeSegmentOverride,rural,adjustment);
             }
             if (entry) await entry.white;
-            openSettlement({desktop:dockDesktopMenu, CityInput:AcInput, regionLabelForName:inputRegionLabelForName, cityList, mascotMap, history, from, to, readBusFares, edgeModes, via:showVia ? nz(via) : "",
+            openSettlement({eligibleForReference,desktop:dockDesktopMenu, brandMark:ybMark, CityInput:AcInput, regionLabelForName:inputRegionLabelForName, cityList, mascotMap, history, from, to, readBusFares, edgeModes, via:showVia ? nz(via) : "",
                 training:tripType === "training", passengerUnits:transportReasonUnitsById.transport_passenger,
                 setPassengerUnits:units=>setTransportReasonUnits("transport_passenger", units),
                 claimClass:travelExpenseClass, meals:ded.meal_provided_count, modes:govVehicleFullyCoversTrip ? ["관용차"] :
@@ -50176,6 +51169,7 @@ const App = () => {
             },
                 React.createElement("div", { style: mobilePagerEnabledM6A2 ? { marginLeft: 0, display: "flex", alignItems: "center" } : { marginLeft: 9 } },
                     React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 7 } },
+        dockDesktopMenu && ybMark(),
                         React.createElement("span", { style: { fontSize: mobilePagerEnabledM6A2 ? 16 : 23, lineHeight: 1 } },
                             React.createElement("span", { className: "ybez-winter-wordmark" }, "yeobi·easy")))),
                 React.createElement("div", { className: `ybez-mobile-pip-tools ${mobilePagerEnabledM6A2 ? "ybez-mobile-home-meta" : ""}`.trim(), style: mobilePagerEnabledM6A2 ? { height: "42px", display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "center", gap: "5px" } : undefined },
@@ -51106,15 +52100,7 @@ const App = () => {
             // PORTFIX: 중심지→출항항 편도 접근비는 새 팝업을 만들지 않고 기존 교통비 Quick 종합편집에 함께 둔다.
             const transportPopupPortAccessRows = pairExtraSegments.filter(x => x && x.segmentType === "PORT_ACCESS" && x.raw && x.raw.quick_eligible !== false);
             const transportPopupTag = (type) => React.createElement("span", { className: `transport-expense-tag ${type === "oneway" ? "oneway" : "round"}` }, type === "oneway" ? "편도" : "왕복");
-            const transportPopupMoneyInput = (rawValue, onChange, ariaLabel, placeholder = "") => React.createElement("div", { className: "transport-expense-money-wrap" },
-                React.createElement("input", {
-                    type: "tel", inputMode: "numeric", enterKeyHint: "done", pattern: "[0-9]*",
-                    className: "transport-expense-money-input",
-                    value: rawValue === "" ? "" : fmt(Number(onlyDigits(rawValue) || 0)),
-                    placeholder, onFocus: e => e.target.select(), onKeyDown: mobileNumericDoneKey,
-                    onChange: e => onChange(onlyDigits(e.target.value)), "aria-label": ariaLabel
-                }),
-                React.createElement("span", { className: "transport-expense-money-unit" }, "원"));
+
             const DedInfoIcon = (type) => {
                 const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" };
                 let body = null;
