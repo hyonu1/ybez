@@ -8,7 +8,7 @@
         UNCLASSIFIED_ACCESS: "접근(미분류)"
     };
     const modeForEdge = {
-        BUS: "BUS", RAIL: "RAIL",
+        BUS: "BUS", RAIL: "RAIL", UNCLASSIFIED_ACCESS: "UNCLASSIFIED_ACCESS",
         "직행": "BUS", "시외버스": "BUS", "고속버스": "BUS", "농어촌": "RURAL", "농어촌/항구": "RURAL",
         "선박": "FERRY", "항구": "FERRY", "항공": "AIR", "철도": "RAIL",
         "관외접근": "EXTERNAL_ACCESS", "관내원거리": "LOCAL_LONG"
@@ -200,6 +200,34 @@
         return pendingData;
     }
 
+    // Exact references from the saved semantic leg ID to the site EDGE ID.
+    const indexedEdgeIds = Object.freeze({
+        "30aa82385f63b9ec": "EDGE_2217A64FF10C8C3C50",
+        "1b409dda20a99a7d": "EDGE_2217A64FF10C8C3C50",
+        "65c6fa2ead1cbd98": "EDGE_2217A64FF10C8C3C50",
+        "8e64890eb822971c": "EDGE_2217A64FF10C8C3C50",
+        "4210041464e0d183": "EDGE_2217A64FF10C8C3C50",
+        "e4d4e1dcebc40973": "EDGE_2217A64FF10C8C3C50",
+        "342b15e5279ef226": "EDGE_20444C505902875312",
+        "18d0bffe4a6aa3dd": "EDGE_8514DF823DAED3B058",
+        "cfce9145c6bbdf8d": "EDGE_529BF60482EE95F557",
+        "19a3efabfaa18c64": "EDGE_23CE1B684690A43B11",
+        "3ac30f12f61e7cd0": "EDGE_94E72578530D694DE7",
+        "4e62d080172d252f": "EDGE_5704819EDD5B5D7671",
+        "3aee72ac8e372302": "EDGE_DB7AC1B7F2CFE2B828",
+        "4c7c35e1d4c9e747": "EDGE_DB7AC1B7F2CFE2B828",
+        "2fadd5df546a300e": "EDGE_DB7AC1B7F2CFE2B828",
+        "d5d064e121207138": "EDGE_CEF9739AAA60B27466",
+        "d1de61808f86a197": "EDGE_6B9A4374BB2E45547F",
+        "4dee52a93d2eea79": "EDGE_37D50964E3C18ABAD9",
+        "c4d049793411aaa0": "EDGE_37D50964E3C18ABAD9",
+        "9170c525c5393d7d": "EDGE_37D50964E3C18ABAD9",
+        "de1b990b5bf20d91": "EDGE_37D50964E3C18ABAD9",
+        "b05346dcb6a82e4f": "EDGE_37D50964E3C18ABAD9",
+        "d30e9d24aa8e3a17": "EDGE_37D50964E3C18ABAD9",
+        "d076a7b95d6bd685": "EDGE_37D50964E3C18ABAD9"
+    });
+
     function edgeReferences(db, leg) {
         const candidates = db.edges.get(key(leg.from_node_id, leg.to_node_id)) || [];
         const evidence = leg.fare_provenance?.source_evidence_ids || leg.source_context?.source_evidence_ids || [];
@@ -207,6 +235,10 @@
             leg.route_ref === edge.edge_id || evidence.includes(edge.evidence_id));
         if (matched.length) return matched.map(edge => edge.edge_id);
         const byMode = candidates.filter(edge => modeForEdge[edge.type] === leg.edge_type);
+        const indexed = indexedEdgeIds[leg.leg_id];
+        if (indexed && byMode.some(edge => edge.edge_id === indexed &&
+            edge.grade === leg.fare_class && edge.fare === leg.amount &&
+            leg.fare_provenance?.providers?.includes(edge.provider?.toLowerCase()))) return [indexed];
         return byMode.length === 1 ? [byMode[0].edge_id] : [];
     }
 
@@ -452,7 +484,7 @@
         for (let start = 0; start < legs.length;) {
             if (!isBus(legs[start])) { start++; continue; }
             let end = start + 1;
-            while (end < legs.length && isBus(legs[end])) end++;
+            while (end < legs.length && !legs[end].visitStart && isBus(legs[end])) end++;
             if (end - start >= 2) groups.push({ start, end, from:legs[start].terminalFrom, to:legs[end - 1].terminalTo });
             start = end;
         }
@@ -670,7 +702,18 @@
         "NODE_0166__NODE_0171", "NODE_0171__NODE_0197", "NODE_0177__NODE_0181",
         "NODE_0178__NODE_0187", "NODE_0178__NODE_0188", "NODE_0166__NODE_0197"
     ]);
-    function referenceLeg(leg) {
+    function referenceLeg(db, leg) {
+        // L0214 is the approved fare in either orientation of this facility pair.
+        const obs = db.regionalFares?.observations?.L0214;
+        if (obs && leg.edge_type === obs.edge_type && leg.canonical_grade === obs.canonical_grade
+            && leg.fare_class === obs.fare_class && leg.amount !== obs.amount
+            && ((leg.from_node_id === obs.from_node_id && leg.to_node_id === obs.to_node_id)
+                || (leg.from_node_id === obs.to_node_id && leg.to_node_id === obs.from_node_id))) {
+            const { amount, source, route_ref, fare_provenance } = obs;
+            const option = { ...fare_provenance, amount, label: obs.fare_class };
+            return { ...leg, amount, source, route_ref, fare_provenance, source_context: fare_provenance,
+                fare_options: [option, ...(leg.fare_options || []).filter(o => o.label !== option.label)] };
+        }
         if (leg.edge_type !== "BUS" || !leg.fare_options?.length || leg.selection_required) return leg;
         const pair = [leg.from_node_id, leg.to_node_id].sort().join("__");
         if (!reconciledBusPairs.has(pair)) return leg;
@@ -711,7 +754,7 @@
         const seen = new Set();
         const gradeChoiceSegments = [];
         const areaSegments = ordered.map(({ original, backward }, index) => {
-            original = referenceLeg(original);
+            original = referenceLeg(db, original);
             const leg = backward ? reverseLeg(original) : original;
             const counted = countedLeg(leg, seen);
             const pair = counted || leg.selection_required ? gradeChoice(leg, index) : null;
@@ -1256,6 +1299,22 @@
     }
 
     // Reverse the already resolved journey, including office/port access, manual fares and ALT.
+    // Keep the existing service boundary for unsaved Geumdang pairs.
+    // Island pairs and separately handled endpoints keep their own resolver.
+    const geumdangRoadPeers = new Set(["R033", "R034", "R035", "R036", "R037", "R038", "R039", "R040", "R060", "R062"]);
+    function canComposeGeumdang(db, from, to) {
+        const peer = from === "R069" ? to : to === "R069" ? from : null;
+        if (!peer || !db.islandParents.has("R069")) return false;
+        if (db.islandParents.has(peer)) {
+            if ((peer === "R033" || peer === "R035") && from === peer) return false;
+            return geumdangRoadPeers.has(peer);
+        }
+        const region = db.master.search_entities[peer];
+        // Goseong (Gyeongnam) and Paju already use independent access handling.
+        return peer !== "R247" && peer !== "R124" && region?.geo_macro !== "전남광주"
+            && (region?.entity_type === "LV4" || region?.entity_type === "LV5");
+    }
+
     // Existing saved choices take priority over a generated reverse island composition.
     async function resolve(input) {
         const decision = await resolveForward(input);
@@ -1270,13 +1329,28 @@
             // R032 (신안/신안교육청) extends 목포 with the office access leg.
             const parent = to === "R032" ? db.master.search_entities[to].parent_role_id : to;
             const saved = db.connected.routes[key(parent, from)];
-            const useSavedPort = (["ISLAND_JN_10", "ISLAND_JN_12"].includes(from) &&
-                ["R002", "R022"].includes(parent)) || (from === "R045" && to === "R084");
-            if (!useSavedPort || saved?.status !== "APPROVED" || !saved.primary) return decision;
+            if (saved?.status !== "APPROVED" || !saved.primary) return decision;
+            // Avoid resolving the same route twice, including a paired route sourced from this direction.
+            if (db.pairedPrimary?.[key(parent, from)] === key(from, parent)) return decision;
+            const legs = saved.primary.semantic_legs;
+            const segments = decision.result.areaSegments;
+            if (legs?.length === segments.length && segments.every((segment, i) => {
+                const leg = legs[legs.length - 1 - i];
+                return segment.connected_from_node_id === leg.to_node_id
+                    && segment.connected_to_node_id === leg.from_node_id
+                    && segment.edge_type === leg.edge_type;
+            })) return decision;
         }
         const source = await resolveForward({ ...input, origin: input.destination, destination: input.origin,
             canonicalOrigin: input.canonicalDestination, canonicalDestination: input.canonicalOrigin });
-        if (!source.result) return decision;
+        if (!source.result) {
+            if (decision.status === "outside" && canComposeGeumdang(db, from, to)) {
+                const joined = composeIslandRoute(db, from, to, input.origin, input.destination,
+                    input.gradePreference === "gen" ? "gen" : "pre");
+                if (joined.result) return joined;
+            }
+            return decision;
+        }
         const id = key(from, to);
         const flip = (view, connectedAlternates = []) => {
             const out = reversePrimary(view, {connectedAlternates}, input.origin, input.destination);
@@ -1655,11 +1729,108 @@
         };
     }
 
+    // A stop is an actual visit. Only discard a second copy of the same
+    // directed access edge at the seam; an edge back from the stop is a new ride.
+    function repeatedAccess(a, b) {
+        if (!a || !b || !["LOCAL_LONG", "EXTERNAL_ACCESS", "UNCLASSIFIED_ACCESS"].includes(a.edge_type)
+            || a.edge_type !== b.edge_type || !a.connected_from_node_id || !a.connected_to_node_id
+            || a.connected_from_node_id !== b.connected_from_node_id
+            || a.connected_to_node_id !== b.connected_to_node_id) return false;
+        return (a.leg_id && a.leg_id === b.leg_id)
+            || a.edge_ids?.some(id => id && b.edge_ids?.includes(id));
+    }
+
+    function joinVisit(left, right, input, alternate) {
+        const {origin, via, destination, gradePreference} = input;
+        const views = [left, right];
+        const areaSegments = [], mapSegments = [], gradeChoiceSegments = [];
+        const path = [], places = [], labels = [];
+        const append = (target, rows) => {
+            for (const row of rows) if (row && target.at(-1) !== row) target.push(row);
+        };
+        let total = 0, priced = false;
+        for (const view of views) {
+            const legs = view.areaSegments;
+            const duplicate = repeatedAccess(areaSegments.at(-1), legs[0]);
+            const start = duplicate ? 1 : 0;
+            const offset = areaSegments.length - start;
+            const skipped = duplicate && legs[0].fare_counted ? Number(legs[0].fare || 0) : 0;
+            if (Number.isFinite(view.gen)) { total += view.gen - skipped; priced = true; }
+            for (const item of view.gradeSegmentOverride?.gradeChoiceSegments || []) {
+                if (item.segmentIndex >= start)
+                    gradeChoiceSegments.push({...item, segmentIndex:offset + item.segmentIndex});
+            }
+            const added = legs.slice(start);
+            if (view === right && added.length) added[0] = {...added[0], visitStart:true};
+            areaSegments.push(...added);
+            const map = view.mapSegments || legs;
+            mapSegments.push(...map.slice(duplicate && repeatedAccess(areaSegments[offset], map[0]) ? 1 : 0));
+            append(path, view.__connectedRuntime.nodePath);
+            append(places, view.placeNames || [view.origin, view.dest]);
+            append(labels, (view.terminalRouteLabel || view.routeLabel).split(/\s*→\s*/));
+        }
+        const key = JSON.stringify([origin, via, destination, ...views.map(x => x.__connectedRuntime.routeKey)]);
+        const cost = priced ? total : null;
+        const sumGrade = grade => total + gradeChoiceSegments.reduce((sum, item) =>
+            sum + item[grade] - areaSegments[item.segmentIndex].fare, 0);
+        const first = gradeChoiceSegments[0];
+        const gradeSegmentOverride = first ? {
+            ...first, gen:sumGrade("gen"), pre:sumGrade("pre"), segmentGen:first.gen, segmentPre:first.pre,
+            areaPairKey:key, fixedExtra:0, r5WholeRouteGradeTotal:true, gradeChoiceSegments
+        } : null;
+        const choice = alternate ? "ALT" : "PRIMARY";
+        const routeLabel = labels.join(" → ");
+        const main = areaSegments.filter(x => x.fare_counted).map(x => ({...x,
+            kind:"main", side:"main", included_in_main_fare:true, segment_key:x.leg_id || x.route_ref}));
+        return {
+            origin, via, dest:destination, userOrigin:origin, userDest:destination, areaRoute:true,
+            routeLabel, dr:routeLabel, mainRouteLabel:routeLabel, displayRouteLabel:routeLabel, terminalRouteLabel:routeLabel,
+            placeNames:places, placeRouteLabel:places.join("-"), mapSegments, areaSegments, combinedFare:false,
+            cost:gradeChoiceSegments.some(x => x.requiresOffer) ? null : cost, gen:cost, pre:null,
+            partialRoute:false, needsManualFare:cost === null,
+            manualFareLabel:cost === null ? left.manualFareLabel || right.manualFareLabel : null,
+            gradeSelectable:!!first, gradeSegmentOverride, runtimeFareOverride:null,
+            fareAuthority:[...new Set(views.map(x => x.fareAuthority))].join(" + "), fareExcludesFerry:true,
+            sources:[...new Set(views.flatMap(x => x.sources))],
+            fare_components:{main, transfer:[], access:[], port_access:[]},
+            ybezAccessPlan:null, ybezAccessPlans:[], islandLegs:[], connectedChoice:choice, connectedAlternates:[],
+            visitParts:views,
+            __ybezConnectedDirect:{key, reverse:false, missingMapNodes:[...new Set(views.flatMap(x =>
+                x.__ybezConnectedDirect.missingMapNodes || []))]},
+            __connectedRuntime:{version:"connected-direct-index-1", scopeId:7, origin, destination,
+                routeKey:key, nodePath:path, currentFare:cost, gradePreference, choice, alternateCount:0}
+        };
+    }
+
+    async function resolveVisit(input, verifiedOutside) {
+        const {origin, via, destination, canonicalOrigin, canonicalVia, canonicalDestination,
+            gradePreference, desktopRegionalFare} = input;
+        const lookup = (a,b,ca,cb) => resolve({origin:a,destination:b,canonicalOrigin:ca,canonicalDestination:cb,
+            gradePreference,desktopRegionalFare});
+        const [a,b] = await Promise.all([lookup(origin,via,canonicalOrigin,canonicalVia),
+            lookup(via,destination,canonicalVia,canonicalDestination)]);
+        const left = a.result || (a.status === "outside" && b.result && verifiedOutside(canonicalOrigin,canonicalVia,"origin"));
+        const right = b.result || (b.status === "outside" && a.result && verifiedOutside(canonicalVia,canonicalDestination,"destination"));
+        if (!left || !right) return {status:"held"};
+        const result = joinVisit(left,right,input,false);
+        // Change one half at a time. Preserve the saved order on each side.
+        const savedAlternates = [
+            ...(a.savedAlternates || []).map(x => joinVisit(x,right,input,true)),
+            ...(b.savedAlternates || []).map(x => joinVisit(left,x,input,true))
+        ];
+        result.__connectedRuntime.alternateCount = savedAlternates.length;
+        result.connectedAlternates = savedAlternates.map(x => ({choice:"ALT",routeKey:x.__connectedRuntime.routeKey,
+            nodePath:x.__connectedRuntime.nodePath,routeLabel:x.routeLabel,terminalRouteLabel:x.terminalRouteLabel,
+            fare:x.cost,areaSegments:x.areaSegments,sources:x.sources}));
+        return {status:"connected",key:result.__ybezConnectedDirect.key,result,savedAlternates};
+    }
+
+
     function manualFareDisplay(kind, route) {
         const type = kind === "rural" ? "RURAL" : ["ferry", "dosun"].includes(kind) ? "FERRY" : "";
         return displayAliases.get(type + "|" + routeTextKey(route)) || null;
     }
 
-    globalThis.YBEZConnectedDirect = Object.freeze({ resolve, manualFareDisplay, prepareStoredFares,
+    globalThis.YBEZConnectedDirect = Object.freeze({ resolve, manualFareDisplay, resolveVisit, prepareStoredFares,
         getFacilityCatalog:() => facilityCatalog });
 })();

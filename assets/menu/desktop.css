@@ -6,7 +6,7 @@
     font-display: swap;
 }
 @media (min-width: 1100px) {
-    html:not(.ybez-desktop-mini,.ybez-desktop-tablet,.ybez-desktop-compact) #settlement-desktop-menu {
+    html:root #settlement-desktop-menu {
         grid-template-columns: repeat(5, minmax(0, 62px)) !important;
         column-gap: clamp(6px, calc((100% - 310px) / 4), 24px) !important;
         padding-block: 5px !important;

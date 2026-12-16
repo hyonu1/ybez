@@ -85,7 +85,7 @@
 .st-evidence-options{margin:7px 0 0 4px;padding-left:12px;border-left:2px solid #d4e1ec;display:flex;gap:5px 13px;flex-wrap:wrap}
 .st-evidence-options:empty{display:none}
 @media (min-width:1100px) {
-    html:not(.ybez-desktop-mini,.ybez-desktop-tablet,.ybez-desktop-compact) .st-evidence-options:not(:empty) {
+    html:root .st-evidence-options:not(:empty) {
         margin: 8px 0 0;
         padding: 8px 12px;
         border: 1px solid #9bb8cc;
@@ -94,13 +94,13 @@
         background: #edf4f9;
         gap: 8px 16px;
     }
-    html:not(.ybez-desktop-mini,.ybez-desktop-tablet,.ybez-desktop-compact) .st-evidence-options > div > .st-check {
+    html:root .st-evidence-options > div > .st-check {
         min-height: 26px;
         color: #1d3f59;
         font-size: 15px;
         font-weight: 700;
     }
-    html:not(.ybez-desktop-mini,.ybez-desktop-tablet,.ybez-desktop-compact) .st-evidence-options > div > .st-check input {
+    html:root .st-evidence-options > div > .st-check input {
         width: 18px;
         height: 18px;
         accent-color: #204f70;
@@ -244,10 +244,8 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-dialog.st-desktop-form .st-evidence-options:not(:empty) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-    gap: 10px 16px;
     align-items: start;
     margin-top: 6px;
-    padding: 9px 12px;
 }
 .st-desktop-form .st-evidence-options > div {
     min-width: 0;
@@ -785,7 +783,7 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
     .st-jumps { display:flex; margin-left:auto; gap:5px; }
     .st-jumps button { color:#526878; font-size:14px; font-weight:700; border:none; background:none; padding:8px 12px; border-radius:7px; }
     .st-jumps button[aria-current],.st-jumps button:hover { background:#def3eb; color:#006856; }
-    .st-dialog.st-desktop-form .st-editor .st-check {cursor:pointer;color:#173849}
+    .st-dialog.st-desktop-form .st-editor .st-check {cursor:pointer;}
     .st-dialog.st-desktop-form .st-editor input[type=checkbox] {accent-color:#007b6d}
     html body .st-dialog.st-desktop-form .st-leg-places .input-line .input-region-tag {background:#e6f1f5!important;color:#28566d!important;border:0!important;box-shadow:none!important;font-size:12px!important}
     .st-dialog.st-desktop-form .st-editor footer .st-output {display:flex;align-items:center;gap:9px}
@@ -797,13 +795,13 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-dialog.st-desktop-form .st-segment[aria-label="여비 지급등급"] button{padding:0;min-height:22px;height:22px;font-size:13px;line-height:22px}
 .st-dialog.st-desktop-form .st-row:has([aria-label="식사 제공"]){display:grid;grid-template-columns:max-content 78px auto;gap:9px;min-height:28px}
 .st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"]{display:flex;gap:7px}
-.st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"] button,.st-dialog.st-desktop-form .st-lodging-buttons .st-quick-button{height:28px;min-height:28px;min-width:66px;font-size:13px;font-weight:700;border:1px solid #a7bbc9;color:#1e445e;padding:0 10px;background:#f9fbfd;box-shadow:0 1px 2px #18354d0c;border-radius:6px}
+.st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"] button,.st-dialog.st-desktop-form .st-lodging-buttons .st-quick-button{height:28px;min-height:28px;min-width:66px;font-weight:700;border:1px solid #a7bbc9;color:#1e445e;padding:0 10px;background:#f9fbfd;box-shadow:0 1px 2px #18354d0c;border-radius:6px}
 .st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"] button[aria-pressed=true],.st-dialog.st-desktop-form .st-lodging-buttons .st-quick-button[data-active]{color:white;background:#1d4367;border-color:#1d4367;box-shadow:none}
 .st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"] button:hover,.st-dialog.st-desktop-form .st-lodging-buttons .st-quick-button:hover{border-color:#235e8c;outline:1px solid #235e8c}
 .st-dialog.st-desktop-form .st-row:has([aria-label="식사 제공"])>label,.st-dialog.st-desktop-form .st-overtime-meal label{display:inline-flex;align-items:center;gap:5px;font-size:14px}
 .st-dialog.st-desktop-form .st-overtime-meal{grid-column:3;gap:10px;height:28px}
 .st-dialog.st-desktop-form .st-editor .st-row input[type=number]{height:28px;min-height:28px;padding:2px 4px;width:56px;text-align:center;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
-.st-dialog.st-desktop-form .st-evidence-options>div>small{font-size:12px;line-height:1.42;margin-top:3px;word-break:keep-all;overflow-wrap:anywhere;color:#40596a}
+.st-dialog.st-desktop-form .st-evidence-options>div>small{line-height:1.42;margin-top:3px;word-break:keep-all;overflow-wrap:anywhere;color:#40596a}
 .st-dialog.st-desktop-form .st-evidence-options .st-check{font-size:14px}
 .st-dialog.st-desktop-form .st-field:has(.st-sponsor-row){align-items:center}
 .st-dialog.st-desktop-form .st-sponsor-row,.st-dialog.st-desktop-form .st-sponsor-items{align-items:center}
@@ -815,7 +813,7 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-dialog.st-desktop-form .st-segment[aria-label="식사 제공"] button[aria-pressed=true],.st-dialog.st-desktop-form .st-lodging-buttons .st-quick-button[data-active]{background:#173f52;border-color:#173f52}
 .st-dialog.st-desktop-form .st-segment[aria-label="여비 지급등급"]::before{background:#007866}
 .st-dialog.st-desktop-form .st-evidence-options:not(:empty){padding:0;border:none;background:none;gap:7px;margin-top:8px}
-.st-dialog.st-desktop-form .st-evidence-options>div{border:1px solid #d8e3e9;background:#f7f9fb;border-radius:9px;padding:10px}
+.st-dialog.st-desktop-form .st-evidence-options>div{border:1px solid #d8e3e9;background:#f7f9fb;border-radius:9px;}
 .st-dialog.st-desktop-form .st-evidence-options>div:has(input:checked){background:#edf9f4;border-color:#60b49f}
 .st-dialog.st-desktop-form .st-rental-hint{font-size:13px;margin:7px 0;color:#526674}
 .st-dialog.st-desktop-form .st-editor footer .st-output{background:#007964;border:1px solid #007964;box-shadow:none;color:white;height:42px;border-radius:8px;font-size:15px}
