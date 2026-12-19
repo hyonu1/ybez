@@ -1,3 +1,4 @@
+import {applicant,readProfile,persistProfile,rememberApplicant,useApplicantSync,NewForm} from "./applicant.js";
 import {bindOutputFares} from "./output-seed.js";
 import {createDraft,syncTrip,details,withDate,updateLeg,finishPlace,addStop,insertWaypoint,removeStop,resetRoute,changeModes,validation,proofOptions,
     modes,hasMode,toggleLegMode,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,passengerUnits,
@@ -118,6 +119,11 @@ function Numeric({value,onChange,label,...props}) {
     return input(value,onChange,label,{type:"number",min:0,step:1,inputMode:"numeric",...props});
 }
 const times=Array.from({length:20},(_,i)=>String(Math.floor((i+17)/2)).padStart(2,"0")+":"+((i+17)%2?"30":"00"));
+// Only currency fields use text input. Counts retain their native stepper.
+function Amount({value,onChange,label,...props}){
+    return input(value,t=>onChange(t.replace(/[^0-9]/g,"")),label,
+        {inputMode:"numeric",autoComplete:"off",...props});
+}
 function ReceiptTotal({value,change,label="숙박 영수증 총액을 입력",placeholder}) {
     const digits=String(value??"").replace(/\D/g,"");
     const display=digits.replace(/\B(?=(\d{3})+(?!\d))/g,",");
@@ -383,7 +389,7 @@ function StayPopup({stay,v,apply,close}) {
             h(Numeric,{label:name+" "+unit+"수",value:count,max:limit,onFocus:e=>e.target.select(),onChange:setCount}),
             button("+",()=>setCount(count+1),{"aria-label":name+" 1"+unit+" 늘리기",disabled:count>=limit}))),
         receipt&&(!v.dailyCommute || kind==="travel")&&h("label",{className:"st-stay-popup-row"},h("span",null,"영수증 금액"),h("span",{className:"st-popup-money"},
-            h(Numeric,{value:kind==="local"?v.localReceipt:v.travelReceipt,label:name+" 영수증 금액",
+            h(Amount,{value:kind==="local"?v.localReceipt:v.travelReceipt,label:name+" 영수증 금액",
                 onChange:t=>apply(s=>setStayReceipt(s,receipt,t))}),"원")));
 }
 function Lodging({d,v,apply}) {
@@ -392,11 +398,11 @@ function Lodging({d,v,apply}) {
         h(Segments,{aria:"숙박",labels:["현지 "+v.nights+"박","숙박제공(합숙 "+v.nights+"박)"],
             selected:d.hotelProvided?1:0,choose:i=>patch("hotelProvided",!!i)}),
         !d.hotelProvided&&h("div",{className:"st-stay"},
-            h("label",null,"실제 결제액 ",h(Numeric,{value:d.hotelPaid,onChange:val=>apply(s=>patchPaid(s,val)),label:"숙박비 실제 결제액",placeholder:"0"})," 원"),
+            h("label",null,"실제 결제액 ",h(Amount,{value:d.hotelPaid,onChange:val=>apply(s=>patchPaid(s,val)),label:"숙박비 실제 결제액",placeholder:"0"})," 원"),
             h("span",{className:"st-recognized"},(v.info?.officialName||v.destination)+" 인정금액 ",h("strong",null,v.recognized==null?"—":money(v.recognized)))),
         v.hasHotel&&h(Check,{label:hotelSlip+"(영수증)",on:d.hotelProof,change:()=>patch("hotelProof",!d.hotelProof)}),
         v.hasHotel&&v.cap!=null&&v.paid>v.cap&&h("details",{className:"st-details"},h("summary",null,"상한 초과 신청"),
-            h(Numeric,{value:d.extraClaim,onChange:t=>patch("extraClaim",t),label:"초과 신청액",placeholder:"초과 신청액"}),
+            h(Amount,{value:d.extraClaim,onChange:t=>patch("extraClaim",t),label:"초과 신청액",placeholder:"초과 신청액"}),
             input(d.overReason,t=>patch("overReason",t),"초과지출 사유",{placeholder:"초과지출 사유"})),
         !d.hotelProvided&&v.nights>1&&h("details",{className:"st-details"},h("summary",null,"일부 숙박 제공"+(d.providedNights?" · "+v.provided+"박":"")),h("label",null,h(Numeric,{value:v.provided,onChange:t=>patch("providedNights",Math.min(v.nights,Math.max(0,Number(t)||0))),max:v.nights,label:"제공 숙박 박수"})," 박")),
         !d.hotelProvided&&h("details",{className:"st-details"},h("summary",null,"친지 숙박"),
@@ -532,7 +538,7 @@ function InlineEditor({field:f,d,v,seed,apply,patch,onClose}) {
         else if(f.key==="grade")control=h(ClaimClass,{value:d.claimClass,choose:i=>patch("claimClass",i)});
         else {
             const fixed=["관용차","동승"].includes(l.mode);
-            const amount=h(Numeric,{value:(fareDate?l.dailyFares?.[fareDate]:l.fare)??"",label:"구간 운임",onChange:t=>change(seed.desktop && t===""?null:t),disabled:fixed,
+            const amount=h(Amount,{value:(fareDate?l.dailyFares?.[fareDate]:l.fare)??"",label:"구간 운임",onChange:t=>change(seed.desktop && t===""?null:t),disabled:fixed,
                 placeholder:seed.desktop?undefined:"금액"});
             control=seed.desktop?amount:h("div",null,amount,!fixed&&button("기본값",()=>change(null),{className:"st-link"}));
         }
@@ -546,9 +552,9 @@ function InlineEditor({field:f,d,v,seed,apply,patch,onClose}) {
         h("textarea",{value:d.extras,"aria-label":"추가 첨부",placeholder:seed.desktop?undefined:"추가 첨부 (한 줄에 하나)",onChange:e=>patch("extras",e.target.value)}));
     else if(f.id==="signed")control=input(d.signed,t=>patch("signed",t),"신청일",{type:"date"});
     else if(f.id==="hotelPaid")control=seed.desktop||v.hasHotel
-        ? h(Numeric,{label:f.label,value:seed.desktop?v.actualPaid:d.hotelPaid,onChange:t=>apply(s=>seed.desktop?setActualPaid(s,v,t):patchPaid(s,t))})
+        ? h(Amount,{label:f.label,value:seed.desktop?v.actualPaid:d.hotelPaid,onChange:t=>apply(s=>seed.desktop?setActualPaid(s,v,t):patchPaid(s,t))})
         : h("span",null,"숙박하는 날짜와 현지 숙박을 선택하면 입력할 수 있어요.");
-    else if(["advance","mealAdvance","mealSpent"].includes(f.id))control=h(Numeric,{label:f.label,value:d[f.id],onChange:t=>patch(f.id,t),placeholder:seed.desktop?undefined:(f.text||"금액")});
+    else if(["advance","mealAdvance","mealSpent"].includes(f.id))control=h(Amount,{label:f.label,value:d[f.id],onChange:t=>patch(f.id,t),placeholder:seed.desktop?undefined:(f.text||"금액")});
     else{const k=f.id==="signature"?"name":f.id;control=input(d[k],t=>patch(k,t),f.label,k==="rank"?{autoComplete:"off"}:{});}
     if(seed.desktop){
         function closeOnKey(e){
@@ -567,23 +573,6 @@ function InlineEditor({field:f,d,v,seed,apply,patch,onClose}) {
     return h("div",{className:"st-inline",ref:box,onKeyDown:e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();onClose();}}},
         h("div",{className:"st-inline-head"},h("strong",null,f.label),button("닫기",onClose)),control);
 }
-const profileKey = "ybez.settlement.applicant";
-function readProfile() {
-    try {
-        const saved=JSON.parse(localStorage.getItem(profileKey)) || {};
-        return {org:typeof saved.org==="string"?saved.org:"",rank:typeof saved.rank==="string"?saved.rank:"",
-            name:typeof saved.name==="string"?saved.name:"",
-            ranks:Array.isArray(saved.ranks)?saved.ranks.filter(v=>typeof v==="string" && v.trim()):[],
-            driverChoices:saved.driverChoices && typeof saved.driverChoices==="object" && !Array.isArray(saved.driverChoices)?saved.driverChoices:{}};
-    } catch { return {org:"",rank:"",name:"",ranks:[],driverChoices:{}}; }
-}
-function persistProfile(profile) {
-    try { localStorage.setItem(profileKey,JSON.stringify(profile)); } catch { /* Storage is optional. */ }
-}
-function rememberApplicant(key,value) {
-    const text=value.trim(), profile=readProfile();
-    if (text!==profile[key]) persistProfile({...profile,[key]:text});
-}
 function rememberDriver(d,choices) {
     const key=driverApplicantKey(d);
     if(!key || typeof d.driverChecked!=="boolean")return;
@@ -600,10 +589,12 @@ function normalizeNoticeInputs(d,previous,choices) {
     return syncDriverChoice(d,previous,choices);
 }
 
-function Editor({initial,seed,remember,close,launchElement,progress}) {
+function Editor({initial,seed,remember,close,launchElement,progress,restart}) {
     const choices=seed.profile.driverChoices;
     const [d,apply]=window.React.useReducer((current,update)=>normalizeNoticeInputs(syncTrip(update(current),current,seed),current,choices),
         initial,value=>normalizeNoticeInputs(value,null,choices));
+    useApplicantSync(person=>apply(current=>({...current,...person,
+        claimClass:current.rank===person.rank?current.claimClass:applicantClass(person.rank)})));
     const rankId=window.React.useId(), driverHintId=rankId+"-driver";
     const [activePage,setPage]=useState({kind:"form",index:0}),[editId,edit]=useState(""),
         [busy,setBusy]=useState(false),[error,setError]=useState("");
@@ -693,7 +684,7 @@ function Editor({initial,seed,remember,close,launchElement,progress}) {
     },[fareRoutes,seed]);
     const field=page.kind==="form"?page.fields.find(f=>f.id===editId):typeof editId==="object"&&v.legs.some(l=>l.id===editId.legId)?editId:null;
     const patch=(key,value)=>{
-        if(key==="org" || (seed.desktop && (key==="rank" || key==="name")))rememberApplicant(key,value);
+        if(["org","rank","name"].includes(key))rememberApplicant(key,value);
         apply(current=>{
             if(seed.desktop && key==="rank" && current.rank!==value){
                 return {...current,rank:value,claimClass:applicantClass(value)};
@@ -777,7 +768,7 @@ function Editor({initial,seed,remember,close,launchElement,progress}) {
             document.body.append(a);a.click();a.remove();
             setTimeout(()=>URL.revokeObjectURL(url),60000);
             // A download link cannot report whether the user saved or cancelled.
-            if(!withReceipts)close("exported",d);
+            if(!seed.desktop&&!withReceipts)close("exported",d);
         }catch(e){setError((printOnly?"인쇄를 준비하지 못했어요. ":"HWPX를 만들지 못했어요. ")+e.message);}
         finally{running.current=false;setClearing(false);setBusy(false);}
     }
@@ -799,7 +790,7 @@ function Editor({initial,seed,remember,close,launchElement,progress}) {
                 fields:page.fields,passengers:page.passengers,sheet:page.sheet,name:d.name,edit,changeOrg,desktop:seed.desktop,patch,cellEditor,passengerCell
             }):h(BackSheet,{page,edit,cellEditor,passengerCell,receipts:seed.desktop&&page===firstEvidence?receipts:null,busy})),
             !seed.desktop&&editor),
-        h("section",{className:"st-editor"},stayEditor&&h(StayPopup,{stay:stayEditor,v,apply,close:closeStay}),h("h2",null,seed.desktop?h(SectionLinks,{scrollBox,d,v,progress}):"정산서 작성"),h("div",{className:"st-editor-scroll",ref:scrollBox},
+        h("section",{className:"st-editor"},stayEditor&&h(StayPopup,{stay:stayEditor,v,apply,close:closeStay}),h("h2",null,seed.desktop?h(window.React.Fragment,null,h(SectionLinks,{scrollBox,d,v,progress}),h(NewForm,{disabled:busy||receipts.editing,reset:()=>restart(applicant(d))})):"정산서 작성"),h("div",{className:"st-editor-scroll",ref:scrollBox},
             h(Field,{groupStart:seed.desktop,title:"신청인",action:seed.desktop&&addPassenger},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급(직위)","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>{
                 const caption=seed.desktop?h("span",null,label,h(RequiredTag)):label;
                 const control=input(d[k],t=>patch(k,t),label,{
@@ -855,6 +846,21 @@ function Editor({initial,seed,remember,close,launchElement,progress}) {
             h("footer",null,h("span",{ref:hint,className:"st-scroll-hint",hidden:true},"★ 식비·숙박비·주최기관·전달사항 ↓↓↓↓"),error&&h("div",{role:"alert"},error),button(seed.desktop?h(window.React.Fragment,null,studioIcon("download"),"HWPX로 저장"):"HWPX로 저장",()=>output(),{className:"st-output",disabled:busy||receipts.editing||noTravelDays}),button(seed.desktop?h(window.React.Fragment,null,studioIcon("print"),"인쇄"):"인쇄",()=>output(true),{className:"st-output st-print",disabled:busy||receipts.editing||noTravelDays})))));
 }
 let active=null,lastDraft=null;
+// Start an independent form without reusing the calculator's trip or deductions.
+function cleanSeed(seed,person){
+    const clean={...seed,from:"",to:"",via:"",claimClass:applicantClass(person.rank),
+        profile:{...seed.profile,...person},modes:["자가용"],passengerUnits:0,
+        meals:0,sponsor:false,training:false,hotelProvided:false,groupNights:0,
+        lodging:{days:1,friendRate:seed.lodging?.friendRate},hotelPaid:0,friends:0,
+        selectedFare:null,selectedGrade:null};
+    bindOutputFares(clean);
+    return clean;
+}
+function cleanDraft(seed){
+    const d=createDraft(seed);
+    return syncTrip({...d,...applicant(seed.profile),start:d.signed,end:d.signed,firstStartDate:d.signed},null,seed,true);
+}
+
 export function openSettlement(seed) {
     if(active?.open)return;
     if(!document.querySelector('link[data-settlement]')){
@@ -865,8 +871,10 @@ export function openSettlement(seed) {
     bindOutputFares(seed);
     const tripKey=JSON.stringify([seed.from,seed.via,seed.to]);
     // UI state belongs to the current draft only, never to the stored applicant.
-    const progress=seed.desktop ? ((lastDraft?.key===tripKey && lastDraft.progress) || {seen:[true,false,false,false]}) : undefined;
-    const initial=createDraft(seed);
+    let fresh=seed.desktop&&lastDraft?.key===tripKey&&lastDraft.fresh;
+    if(fresh)seed=cleanSeed(seed,applicant(seed.profile));
+    let progress=seed.desktop ? ((lastDraft?.key===tripKey && lastDraft.progress) || {seen:[true,false,false,false]}) : undefined;
+    let initial=fresh?cleanDraft(seed):createDraft(seed);
     if(seed.desktop){
         initial.name=seed.profile.name;
         initial.rank=seed.profile.rank;
@@ -893,7 +901,10 @@ export function openSettlement(seed) {
             }
         }
     }
+    if(fresh)draft=lastDraft.value;
     if(seed.desktop && draft!==initial){
+        const person=applicant(seed.profile);
+        draft={...draft,...person,claimClass:person.rank!==draft.rank?applicantClass(person.rank):draft.claimClass};
         const before=details(lastDraft.value,seed), after=details(draft,seed);
         if((after.paidNights>0 && !before.paidNights)||(after.travelNights>0 && !before.travelNights)){
             draft={...draft,hotelProof:true};
@@ -902,10 +913,10 @@ export function openSettlement(seed) {
     if(seed.desktop && Object.keys(draft.proofLegs || {}).length)draft={...draft,proofLegs:{}};
     // A half trip in the calculator has no direction. Preserve a direction chosen in this draft.
     const storedUnits=passengerUnits(details(draft,seed).legs);
-    if(seed.passengerUnits>=1 && storedUnits!==1){
+    if(!fresh && seed.passengerUnits>=1 && storedUnits!==1){
         const retained=draft.autoModes || [];
         draft=changeModes({...draft,modes:retained,legs:draft.legs.map(l=>({...l,mode:"",picks:undefined,edgePath:null,fare:null}))},"동승",seed.desktop);
-    }else if(seed.passengerUnits===0 && storedUnits>0){
+    }else if(!fresh && seed.passengerUnits===0 && storedUnits>0){
         draft=changeModes(draft,"동승");
         if(draft.modes.every(m=>draft.autoModes?.includes(m)))for(const mode of seed.modes)draft=changeModes(draft,mode,seed.desktop);
     }else if(seed.passengerUnits===0.5 && storedUnits!==0.5){
@@ -932,12 +943,26 @@ export function openSettlement(seed) {
                     value=finishPlace(finishPlace(value,leg.id,"from"),leg.id,"to");
                 }
             }
-            lastDraft={key:tripKey,initial,value,...(progress?{progress}:{})};
+            lastDraft={key:tripKey,initial,value,fresh,...(progress?{progress}:{})};
             seed.applySettlement(value.claimClass,value.mealProvided ? Number(value.meals) : 0);
         }
         dialog.close();
     };
     dialog.addEventListener("close",()=>{root.unmount();dialog.remove();active=null;trigger?.focus();},{once:true});
     dialog.showModal();
-    root.render(h(Editor,{initial:draft,seed,progress,launchElement:dialog,close,remember:value=>{current=value;}}));
+    let revision=0;
+    function restart(person){
+        fresh=true;
+        lastDraft=null;
+        seed=cleanSeed(seed,person);
+        current=initial=cleanDraft(seed);
+        progress={seen:[true,false,false,false]};
+        revision++;
+        render();
+    }
+    function render(){
+        root.render(h(Editor,{key:revision,initial:current,seed,progress,launchElement:dialog,
+            close,restart,remember:value=>{current=value;}}));
+    }
+    render();
 }

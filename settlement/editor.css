@@ -881,3 +881,48 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-desktop-form .st-jumps button:focus-visible{outline-offset:-4px}
 
 }
+
+/* Editing affordances are scoped to the on-screen preview, not the print document. */
+@media screen {
+ .st-desktop-form .st-editor>h2{display:flex;align-items:center;gap:8px;padding-inline:15px}
+ .st-desktop-form .st-editor>h2 .st-jumps{min-width:0;flex:1;gap:3px}
+ .st-desktop-form .st-jumps button{padding-inline:3px}
+ .st-desktop-form .st-page-scroll :is(.st-front-paper,.st-back-paper) td:not(.st-signature):has(button[data-st-cell],input.st-cell-input,.st-in-cell){
+    position:relative;cursor:text;padding:0;isolation:isolate;
+ }
+ .st-desktop-form .st-page-scroll td:not(.st-signature) button[data-st-cell]{
+    position:static;cursor:text;box-shadow:none;
+ }
+ .st-desktop-form .st-page-scroll td:not(.st-signature) button[data-st-cell]::after{
+    content:"";position:absolute;inset:0;cursor:text;
+ }
+ .st-desktop-form .st-page-scroll td:not(.st-signature) input.st-cell-input{
+    position:absolute;inset:0;width:100%;height:100%;min-height:0;border-radius:0;
+ }
+ .st-desktop-form .st-page-scroll td:not(.st-signature):has(button[data-st-cell]:is(:focus-visible,:hover),input.st-cell-input:is(:focus,:hover),.st-in-cell)::before{
+    content:"";position:absolute;z-index:-1;inset:5%;border-radius:2px;pointer-events:none;
+    background:#eff7ff;box-shadow:inset 0 0 0 1px #4a90c7,inset 0 2px 4px #1546781a;
+ }
+ .st-desktop-form .st-page-scroll td:not(.st-signature) :is(button[data-st-cell],input.st-cell-input):is(:hover,:focus,:focus-visible),
+ .st-desktop-form .st-page-scroll td:not(.st-signature) .st-in-cell>input{
+    outline:none;background:transparent;border:none;box-shadow:none;
+ }
+ .st-desktop-form .st-page-scroll td:not(.st-signature) .st-in-cell>input{
+    min-width:0;width:100%;padding-inline:5px;font:inherit;color:inherit;text-align:center;
+ }
+ .st-desktop-form .st-page-scroll td:not(.st-signature) .st-in-cell:has(>input[inputmode=numeric]:only-child){
+    position:static;
+ }
+ .st-desktop-form .st-page-scroll td:not(.st-signature) .st-in-cell>input[inputmode=numeric]:only-child{
+    position:absolute;inset:0;width:100%;height:100%;border-radius:0;min-height:0;
+ }
+ .st-desktop-form .st-page-scroll td:not(.st-signature) span.st-sheet-cell[data-st-cell]:hover{
+    outline:none;background:transparent;
+ }
+ .st-desktop-form .st-page-scroll .st-in-cell>input[inputmode=numeric]{
+    text-align:right;font-variant-numeric:tabular-nums;
+ }
+ .st-desktop-form .st-page-scroll :is(.st-sign-grid input.st-cell-input,.st-signature button.st-sheet-cell):is(:hover,:focus){
+    outline:none;background:#eff7ff;box-shadow:inset 0 0 0 1px #4a90c7,inset 0 2px 4px #1546781a;
+ }
+}

@@ -1,4 +1,4 @@
-import {initialCorners,validCorners,rectify} from "./perspective.js";
+import {validCorners,rectify} from "./perspective.js";
 const {createElement:h,useState,useRef,useLayoutEffect}=window.React;
 const pct=n=>100*n+"%";
 
@@ -83,7 +83,7 @@ function detect(source,signal){
             clearTimeout(limit);
             signal.removeEventListener("abort",abort);
             worker?.terminate();
-            resolve(validCorners(result)?result:initialCorners());
+            resolve(validCorners(result)?result:whole());
         }
         const abort=()=>finish(null);
         const limit=setTimeout(abort,3500);
@@ -200,7 +200,7 @@ export function ScanDialog({file,position,total,next,cancel,openPdf}){
         const sweep=reduced?null:line.animate([{transform:"translateY(0)"},{transform:"translateY(100%)"}],
             {duration:800,easing:"ease-in-out",iterations:1,fill:"forwards"});
         const end=sweep?sweep.finished.catch(()=>{}):Promise.resolve();
-        Promise.all([end,Promise.resolve().then(()=>detect(canvas,signal)).catch(()=>initialCorners())])
+        Promise.all([end,Promise.resolve().then(()=>detect(canvas,signal)).catch(whole)])
             .then(([,q])=>{if(live&&!signal.aborted)change(q);});
         return ()=>{live=false;sweep?.cancel();observer.disconnect();};
     },[ready]);
