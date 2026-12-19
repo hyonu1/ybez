@@ -1,6 +1,16 @@
 import layout,{applicationSheets,applicationRows,formWidths,pageMargins} from "./form-layout.js";
 import {dateLabel, money, documentLegs, officeNotes, trainingEvidence,selectedModes,modes} from "./model.js";
 
+// Some Windows fonts are available via local() but not by CSS family name alone.
+const myeongjo = ["휴먼명조","HumanMyeongJo","HY신명조","한양신명조","HYSinMyeongJo-Medium"];
+// Let the system font draw U+00A0. Some versions of HY신명조 show a box in empty cells.
+export const documentFontCss = `@font-face{
+    font-family:"정산서 명조";
+    src:${myeongjo.map(name=>'local("'+name+'")').join(",")};
+    unicode-range:U+0000-009F,U+00A1-10FFFF;
+}`;
+export const documentFont = '"정산서 명조","함초롬바탕","HCR Batang","바탕",Batang,serif';
+
 // Logical row/column addresses come from form6.hwpx; rectangles are on its 724×1024 preview.
 export function isFareAmount(value) { return /^[\d,]+원$/.test(value); }
 export function fareCell(leg) {
@@ -176,10 +186,12 @@ export function documentPages(d,v,seed,editPassengers=false) {
     return pages;
 }
 export async function thumbnail({fields,name,passengers,sheet}) {
+    // Canvas paints only once. Allow missing local fonts to fall through to the system serif.
+    await document.fonts.load('16px "정산서 명조"').catch(()=>[]);
     if(sheet)return applicationThumbnail({fields,name,passengers,sheet});
     const image=new Image();
     image.src=new URL("form6.png",import.meta.url).href;
-    await Promise.all([image.decode(),document.fonts.load('16px "휴먼명조"').catch(()=>[])]);
+    await image.decode();
     const c=document.createElement("canvas");
     c.width=image.naturalWidth;c.height=image.naturalHeight;
     const ctx=c.getContext("2d");
@@ -191,11 +203,11 @@ export async function thumbnail({fields,name,passengers,sheet}) {
         if(!f.text && !f.reference) continue;
         ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
         ctx.fillStyle=f.muted?"#808080":"#000000";
-        ctx.font=(12*c.width/595.28)+'px "휴먼명조","HCR Batang","바탕",serif';
+        ctx.font=(12*c.width/595.28)+'px '+documentFont;
         ctx.textAlign=f.left?"left":"center";ctx.textBaseline="middle";
         if(f.entries?.length){
             const step=Math.min(16,h/f.entries.length);
-            if(step<16)ctx.font=(step*0.9)+'px "휴먼명조","HCR Batang","바탕",serif';
+            if(step<16)ctx.font=(step*0.9)+'px '+documentFont;
             const prefix="첨부  ", indent=ctx.measureText(prefix).width;
             const firstY=y+h/2-(f.entries.length-1)*step/2;
             ctx.fillText(prefix,x+2,firstY);
@@ -206,7 +218,7 @@ export async function thumbnail({fields,name,passengers,sheet}) {
         const lines=f.reference?f.reference.split("\n"):(f.amountCell || f.combined)?[f.text]:wrapLines(f.text,Math.max(5,Math.floor(w/14)));
         lines.forEach((line,i)=>{
             if(f.reference){
-                ctx.font=(9*c.width/595.28)+'px "휴먼명조","HCR Batang","바탕",serif';
+                ctx.font=(9*c.width/595.28)+'px '+documentFont;
                 ctx.fillStyle="#808080";
             }
             ctx.fillText(line,f.left?x+2:x+w/2,y+h/2+(i-(lines.length-1)/2)*16,w-3);
@@ -216,7 +228,7 @@ export async function thumbnail({fields,name,passengers,sheet}) {
     if(passengers.length){
         ctx.fillStyle="#fff";ctx.fillRect(120,782,485,67);
         ctx.fillStyle="#000";ctx.textAlign="center";ctx.textBaseline="middle";
-        ctx.font='14px "휴먼명조","HCR Batang","바탕",serif';
+        ctx.font='14px '+documentFont;
         const {widths,rows}=signatureLayout(name,passengers);
         const total=widths.reduce((sum,w)=>sum+w,0);
         rows.forEach((cells,r)=>{
@@ -235,12 +247,11 @@ export async function thumbnail({fields,name,passengers,sheet}) {
 async function applicationThumbnail({fields,name,passengers,sheet}){
     const c=document.createElement("canvas");
     c.width=840;c.height=1188;
-    await document.fonts.load('16px "휴먼명조"').catch(()=>[]);
     const ctx=c.getContext("2d");
     ctx.scale(4,4);ctx.fillStyle="#fff";ctx.fillRect(0,0,210,297);
     ctx.strokeStyle="#666";ctx.textBaseline="middle";
     function write(value,x,y,w,size=12,align="center",muted=false,bold=false){
-        ctx.font=(bold?"bold ":"")+size*25.4/72+'px "휴먼명조","HCR Batang","바탕",serif';
+        ctx.font=(bold?"bold ":"")+size*25.4/72+'px '+documentFont;
         ctx.fillStyle=muted?"#808080":"#111";
         ctx.textAlign=align;
         ctx.fillText(value,x+(align==="center"?w/2:0),y,w);

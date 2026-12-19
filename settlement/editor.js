@@ -1,8 +1,9 @@
+import {bindOutputFares} from "./output-seed.js";
 import {createDraft,syncTrip,details,withDate,updateLeg,finishPlace,addStop,insertWaypoint,removeStop,resetRoute,changeModes,validation,proofOptions,
-    modes,hasMode,toggleLegMode,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,chosenFareLookup,majority,passengerUnits,
+    modes,hasMode,toggleLegMode,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,passengerUnits,
     sponsorDefaults,stayFields,beginStay,setStayNights,setStayReceipt,setActualPaid,restoreTripDays,overlapDates,needsRoadFare,
     overtimeMealEligible,driverApplicantKey,syncDriverChoice} from "./model.js";
-import {documentPages,isFareAmount,fareCell,numberedChecks,frontPassengerLimit,signatureLayout} from "./form.js";
+import {documentFont,documentFontCss,documentPages,isFareAmount,fareCell,numberedChecks,frontPassengerLimit,signatureLayout} from "./form.js";
 import {ReceiptArea,useReceipts,renderReceipts} from "./receipt-editor.js";
 import layout, {paper,pageMargins,formWidths,applicationRows,receiptHeading,officerHeading,glueIcon} from "./form-layout.js";
 
@@ -22,19 +23,20 @@ function studioIcon(name) {
     return h("svg",{className:"st-studio-icon",width:18,height:18,viewBox:"0 0 24 24",fill:"none",
         stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true},h("path",{d:paths[name]}));
 }
-function SectionLinks({scrollBox}) {
+function SectionLinks({scrollBox,d,v,progress}) {
     const [active,setActive]=useState(0);
     function targets(box){
-        const limit=box.scrollHeight-box.clientHeight;
-        const middle=box.querySelectorAll(".st-group-start")[1];
-        const start=middle.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-14;
-        return [0,Math.min(start,limit/2),limit];
+        const max=Math.max(0,box.scrollHeight-box.clientHeight);
+        const top=box.getBoundingClientRect().top;
+        const groups=[...box.querySelectorAll(".st-group-start")];
+        return groups.map((g,i)=>i===0?0:Math.min(max,(g.getBoundingClientRect().top-top+box.scrollTop-14),max*i/(groups.length-1)));
     }
     useEffect(()=>{
         const box=scrollBox.current;
         function track(){
-            const [,middle,end]=targets(box);
-            setActive(end<2?0:box.scrollTop>=(middle+end)/2?2:box.scrollTop>=middle/2?1:0);
+            const stops=targets(box);
+            const index=stops.reduce((best,v,i)=>Math.abs(v-box.scrollTop)<Math.abs(stops[best]-box.scrollTop)?i:best,0);
+            setActive(index);
         }
         const observer=new ResizeObserver(track);
         observer.observe(box);
@@ -43,13 +45,51 @@ function SectionLinks({scrollBox}) {
         track();
         return ()=>{observer.disconnect();box.removeEventListener("scroll",track);};
     },[scrollBox]);
+    const [seen,visit]=useState(()=>progress.seen);
+    function enter(i){
+        setActive(i);
+        if(!progress.seen[i]){
+            progress.seen=progress.seen.map((value,j)=>value||j===i)
+            visit(progress.seen)
+        }
+    }
+    useEffect(()=>{
+        const box=scrollBox.current
+        function interact(e){
+            if(!e.target.closest("input,button,select,textarea,label,[role=button],[contenteditable=true]"))return
+            if(e.type==="keydown" && !["Enter"," "].includes(e.key))return
+            const row=e.target.closest(".st-field")
+            if(!row||row.parentElement!==box)return
+            let i=-1
+            for(const child of box.children){
+                if(child.classList.contains("st-group-start"))i++
+                if(child===row){if(i>=0)enter(i);break}
+            }
+        }
+        const events=["input","change","click","keydown"]
+        events.forEach(t=>box.addEventListener(t,interact,true))
+        return ()=>events.forEach(t=>box.removeEventListener(t,interact,true))
+    },[scrollBox,progress])
+    const filled=x=>String(x??"").trim().length>0
+    const done=[
+       [d.org,d.rank,d.name,d.tripPlace||v.visitCities,d.purpose,d.reference].every(filled),
+       [d.start,d.startTime,d.end,d.endTime].every(filled)&&v.legs.length>0&&v.legs.every(l=>filled(l.from)&&filled(l.to)),
+       d.modes.length>0&&d.modes.every(m=>!proofOptions[m]?.length||proofOptions[m].some(t=>d.proofs.includes(t))),
+       (!d.mealProvided||d.meals>0)&&(!v.nights||v.selectedStays.length>0)&&(!d.sponsor||d.support.length>0)
+    ]
     return h("span",{className:"st-jumps",role:"group","aria-label":"정산서 작성 바로가기"},
-        ["기본 정보","출장 일정","여비 내역"].map((title,i)=>button(title,()=>{
-            const box=scrollBox.current;
-            box.scrollTop=targets(box)[i];
-            setActive(i);
-        },{key:title,"aria-current":active===i?"location":undefined})));
+        ["신청인","출장일정","운임","지급확인"].map((title,i)=>{
+            const status=!seen[i]?"미확인":done[i]?"완료":"미완료"
+            const icon=status==="완료"?h("svg",{width:18,height:18,viewBox:"0 0 18 18","aria-hidden":true},h("path",{d:"M3 9l4 4 8-9",fill:"none",stroke:"#00835f",strokeWidth:2.6,strokeLinecap:"round",strokeLinejoin:"round"})):status==="미확인"?h("i",{"aria-hidden":true}):null
+            return h(window.React.Fragment,{key:title},i>0&&h("svg",{width:22,height:16,viewBox:"0 0 22 16","aria-hidden":true},h("path",{d:"M2 8h17m-6-6 6 6-6 6",stroke:"#91a9ad",strokeWidth:1.6,strokeLinecap:"round",strokeLinejoin:"round",fill:"none"})),
+                button(h(window.React.Fragment,null,title,icon),()=>{
+                    const box=scrollBox.current
+                    box.scrollTop=targets(box)[i]
+                    enter(i)
+                },{"aria-label":title+" "+status,"aria-current":active===i?"location":undefined}))
+        }))
 }
+
 function ResetGlyph() {
     return h("svg",{width:"18",height:"18",viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",
         strokeWidth:"2.2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},
@@ -560,12 +600,11 @@ function normalizeNoticeInputs(d,previous,choices) {
     return syncDriverChoice(d,previous,choices);
 }
 
-function Editor({initial,seed,remember,close,launchElement}) {
+function Editor({initial,seed,remember,close,launchElement,progress}) {
     const choices=seed.profile.driverChoices;
     const [d,apply]=window.React.useReducer((current,update)=>normalizeNoticeInputs(syncTrip(update(current),current,seed),current,choices),
         initial,value=>normalizeNoticeInputs(value,null,choices));
     const rankId=window.React.useId(), driverHintId=rankId+"-driver";
-    const rentalHintId=window.React.useId();
     const [activePage,setPage]=useState({kind:"form",index:0}),[editId,edit]=useState(""),
         [busy,setBusy]=useState(false),[error,setError]=useState("");
     const receipts=useReceipts();
@@ -749,8 +788,10 @@ function Editor({initial,seed,remember,close,launchElement}) {
     return h("div",{className:"st-shell"},receipts.dialog,clearing&&h("div",{className:"st-cache-status",role:"status"},"임시 메모리에서 증빙 캐시 삭제 중..."),h("header",{className:"st-header"},h("span",null,seed.desktop&&(seed.brandMark ? seed.brandMark(true) : studioIcon("brand")),"여비이지"),h("h1",null,"여비정산서"),
             button("돌아가기",()=>close(),{disabled:busy})),
         h("div",{className:"st-columns"},h("section",{className:"st-preview"},
-            h("nav",{"aria-label":"출력 미리보기"},seed.desktop&&h("strong",{className:"st-preview-title"},"미리보기"),pages.map((p,i)=>button(seed.desktop?h(window.React.Fragment,null,studioIcon(p.kind==="form"?"form":"evidence"),p.title):p.title,()=>{setPage({kind:p.kind,index:pages.slice(0,i).filter(q=>q.kind===p.kind).length});edit("");},{key:i,"aria-pressed":pageIndex===i}))),
+            h("style",null,documentFontCss),
+            h("nav",{"aria-label":"출력 미리보기"},pages.map((p,i)=>button(seed.desktop?h(window.React.Fragment,null,studioIcon(p.kind==="form"?"form":"evidence"),p.title):p.title,()=>{setPage({kind:p.kind,index:pages.slice(0,i).filter(q=>q.kind===p.kind).length});edit("");},{key:i,"aria-pressed":pageIndex===i}))),
             h("div",{className:"st-page-scroll",style:{
+                "--st-document-font":documentFont,
                 "--st-page-top":(pageMargins(pageIndex).top/paper.width*100)+"%",
                 "--st-page-bottom":(pageMargins(pageIndex).bottom/paper.width*100)+"%",
                 "--st-page-side":(paper.side/paper.width*100)+"%"
@@ -758,8 +799,8 @@ function Editor({initial,seed,remember,close,launchElement}) {
                 fields:page.fields,passengers:page.passengers,sheet:page.sheet,name:d.name,edit,changeOrg,desktop:seed.desktop,patch,cellEditor,passengerCell
             }):h(BackSheet,{page,edit,cellEditor,passengerCell,receipts:seed.desktop&&page===firstEvidence?receipts:null,busy})),
             !seed.desktop&&editor),
-        h("section",{className:"st-editor"},stayEditor&&h(StayPopup,{stay:stayEditor,v,apply,close:closeStay}),h("h2",null,seed.desktop&&studioIcon("edit"),"정산서 작성",seed.desktop&&h(SectionLinks,{scrollBox})),h("div",{className:"st-editor-scroll",ref:scrollBox},
-            h(Field,{groupStart:seed.desktop,title:"신청인",action:seed.desktop&&addPassenger},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급/직위","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>{
+        h("section",{className:"st-editor"},stayEditor&&h(StayPopup,{stay:stayEditor,v,apply,close:closeStay}),h("h2",null,seed.desktop?h(SectionLinks,{scrollBox,d,v,progress}):"정산서 작성"),h("div",{className:"st-editor-scroll",ref:scrollBox},
+            h(Field,{groupStart:seed.desktop,title:"신청인",action:seed.desktop&&addPassenger},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급(직위)","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>{
                 const caption=seed.desktop?h("span",null,label,h(RequiredTag)):label;
                 const control=input(d[k],t=>patch(k,t),label,{
                     placeholder,required:seed.desktop || undefined,id:k==="rank"?rankId:undefined,autoComplete:k==="rank"?"off":undefined});
@@ -773,9 +814,9 @@ function Editor({initial,seed,remember,close,launchElement}) {
                     input(person,val=>changePassenger(i,val),"동승인 "+(i+1)+" 성명",{placeholder:"성명"}),"(인)",
                     button("−",()=>apply(s=>({...s,passengers:s.passengers.filter((_,j)=>j!==i)})),{className:"st-link","aria-label":"동승인 "+(i+1)+" 삭제"}))),
                     !seed.desktop&&addPassenger))),
+            seed.desktop&&h(Field,{title:"출장장소"},h(TripPlace,{value:d.tripPlace,city:v.visitCities,
+                change:t=>patch("tripPlace",t),label:"출장장소",placeholder:"전남광주통합특별시교육청"})),
             h(Field,{title:"출장목적"},input(d.purpose,t=>patch("purpose",t),"출장목적",{placeholder:seed.desktop?"제○회 전남광주통합특별시 ☆☆☆ 참석":undefined})),
-            seed.desktop&&h(Field,{title:"출장(부임)지"},h(TripPlace,{value:d.tripPlace,city:v.visitCities,
-                change:t=>patch("tripPlace",t),label:"출장(부임)지",placeholder:"전남광주통합특별시교육청"})),
             h(Field,{title:"근거공문"},input(d.reference,t=>patch("reference",t),"근거공문",{placeholder:"예: 총무과-1207(2026. 12. 7.)"})),
             h(Field,{groupStart:seed.desktop,title:"출장일시",required:true,desktop:seed.desktop},h(Period,{d,apply,desktop:seed.desktop}),
                 seed.desktop?h(OverlapDays,{d,apply,tripDates:v.tripDates}):h(Check,{label:"같은 날 관내출장",on:d.sameDay,change:()=>patch("sameDay",!d.sameDay)}),
@@ -785,12 +826,11 @@ function Editor({initial,seed,remember,close,launchElement}) {
             h(Field,{groupStart:seed.desktop,title:"여비 지급등급"},h(ClaimClass,{value:d.claimClass,choose:i=>patch("claimClass",i)})),
             h(Field,{title:"교통수단"},h("div",{className:"st-modes",role:seed.desktop?"group":undefined,"aria-label":seed.desktop?"교통수단":undefined},modes.map(m=>{
                 const title=m==="관용차"?"기관이 임차료를 부담한 전세버스 포함":m;
-                const hint=m==="공동임차" ? rentalHintId : undefined;
-                return seed.desktop ? h(Check,{key:m,label:m,on:d.modes.includes(m),change:()=>chooseMode(m),title,describedBy:hint})
-                    : button(m,()=>chooseMode(m),{key:m,"aria-pressed":d.modes.includes(m),title,"aria-describedby":hint});
-            })),h("small",{className:"st-rental-hint",id:rentalHintId},"공동임차 · 출장자들이 함께 버스를 빌리고 각자 이용료를 부담"),
+                return seed.desktop ? h(Check,{key:m,label:m,on:d.modes.includes(m),change:()=>chooseMode(m),title})
+                    : button(m,()=>chooseMode(m),{key:m,"aria-pressed":d.modes.includes(m),title});
+            })),
                 h(Evidence,{d,v,apply,desktop:seed.desktop})),
-            h(Field,{title:"식사"},h("div",{className:"st-row"},h(Segments,{aria:"식사 제공",labels:["미제공","제공"],selected:d.mealProvided?1:0,choose:i=>apply(s=>({...s,mealProvided:!!i,meals:i?(s.meals||1):0}))}),
+            h(Field,{groupStart:seed.desktop,title:"식사"},h("div",{className:"st-row"},h(Segments,{aria:"식사 제공",labels:["미제공","제공"],selected:d.mealProvided?1:0,choose:i=>apply(s=>({...s,mealProvided:!!i,meals:i?(s.meals||1):0}))}),
                 d.mealProvided&&h("label",null,h(Numeric,{value:d.meals,min:1,onChange:t=>patch("meals",t),label:"제공받은 식사 횟수"})," 식"),
                 overtimeMealEligible(d)&&h("span",{className:"st-overtime-meal"},
                     h(Check,{label:"특근매식비 제공",boxLast:true,on:!!d.overtimeProvided,
@@ -822,31 +862,10 @@ export function openSettlement(seed) {
         css.dataset.settlement="";document.head.append(css);
     }
     seed.profile=readProfile();
-    seed.fareFor=chosenFareLookup(seed,seed.storedFare);
-    const referenceCache=new Map(), knownCities=new Set(seed.cityList);
-    const keyFor=(from,to)=>JSON.stringify([from,to]);
-    seed.fareReferences=(from,to)=>referenceCache.get(keyFor(from,to))?.value;
-    seed.prepareFares=legs=>{
-        const pending=[];
-        for(const leg of legs){
-            const {from,to}=leg;
-            if(seed.eligibleForReference?.(from,to)===false || (!seed.desktop && !needsRoadFare(leg)) || from===to || !knownCities.has(from) || !knownCities.has(to)) continue;
-            const key=keyFor(from,to);
-            let entry=referenceCache.get(key);
-            if(!entry){
-                entry={value:[]};
-                referenceCache.set(key,entry);
-                entry.pending=Promise.resolve().then(()=>seed.readBusFares(from,to)).then(value=>{
-                    entry.value=value || [];
-                    entry.pending=null;
-                }).catch(()=>referenceCache.delete(key));
-            }
-            if(entry.pending)pending.push(entry.pending);
-        }
-        return pending.length?Promise.all(pending):null;
-    };
-    seed.frequent=majority(seed.history);
+    bindOutputFares(seed);
     const tripKey=JSON.stringify([seed.from,seed.via,seed.to]);
+    // UI state belongs to the current draft only, never to the stored applicant.
+    const progress=seed.desktop ? ((lastDraft?.key===tripKey && lastDraft.progress) || {seen:[true,false,false,false]}) : undefined;
     const initial=createDraft(seed);
     if(seed.desktop){
         initial.name=seed.profile.name;
@@ -913,12 +932,12 @@ export function openSettlement(seed) {
                     value=finishPlace(finishPlace(value,leg.id,"from"),leg.id,"to");
                 }
             }
-            lastDraft={key:tripKey,initial,value};
+            lastDraft={key:tripKey,initial,value,...(progress?{progress}:{})};
             seed.applySettlement(value.claimClass,value.mealProvided ? Number(value.meals) : 0);
         }
         dialog.close();
     };
     dialog.addEventListener("close",()=>{root.unmount();dialog.remove();active=null;trigger?.focus();},{once:true});
     dialog.showModal();
-    root.render(h(Editor,{initial:draft,seed,launchElement:dialog,close,remember:value=>{current=value;}}));
+    root.render(h(Editor,{initial:draft,seed,progress,launchElement:dialog,close,remember:value=>{current=value;}}));
 }

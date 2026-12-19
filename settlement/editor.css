@@ -13,7 +13,6 @@
 .st-preview nav button{border:0;border-bottom:3px solid transparent;background:transparent;white-space:nowrap;color:#597083;padding:0 12px;font-size:14px}
 .st-preview nav button[aria-pressed=true]{border-color:#254d74;color:#163d61;font-weight:700}
 .st-page-scroll,.st-editor-scroll{overflow:auto;min-height:0;overscroll-behavior:contain}
-@font-face{font-family:"휴먼명조";src:local("휴먼명조"),url("./fonts/HMKMM.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 .st-page-scroll{flex:1 1 0;overflow-y:auto;scrollbar-gutter:stable;padding:12px}
 .st-page-scroll::-webkit-scrollbar{width:12px;height:12px;background:#e2e9ee}
 .st-page-scroll::-webkit-scrollbar-thumb{min-height:32px;border:2px solid #e2e9ee;border-radius:8px;background:#8899a5}
@@ -116,7 +115,8 @@
 .st-inline-head{justify-content:space-between;margin-bottom:8px}.st-inline-head button{min-height:24px;padding:2px 7px;font-size:12px}
 @media(max-width:960px){.st-header{min-height:48px}.st-field{grid-template-columns:64px 1fr;gap:5px}.st-editor-scroll{padding:5px 12px 12px}.st-page-scroll{padding:10px}.st-period{gap:3px}.st-dialog{border-radius:0}}
 @media(max-width:700px){.st-columns{display:flex;flex-direction:column;overflow:auto}.st-preview{height:48dvh;flex-shrink:0}.st-editor{min-height:65dvh;overflow:visible;flex-shrink:0}.st-editor-scroll{overflow:visible}.st-preview nav{min-height:34px}.st-header h1{font-size:15px}}
-.st-dialog{--st-document-font:"정산서 Pretendard",Pretendard,sans-serif}
+.st-dialog{--st-ui-font:"정산서 Pretendard",Pretendard,sans-serif;--st-document-font:var(--st-ui-font)}
+.st-dialog :is(.st-receipt-area,.st-receipt-open){--st-document-font:var(--st-ui-font);font-family:var(--st-ui-font)}
 .st-dialog :is(button,input,select,textarea,summary){font-family:var(--st-document-font)!important}
 .st-dialog .st-front-paper input.st-cell-input,.st-desktop-form .st-back-paper input.st-cell-input{font:12pt/1.32 var(--st-document-font);width:100%;padding:2px;min-height:28px;border-color:transparent;background:transparent;text-align:center;color:#111}
 .st-dialog .st-front-paper input.st-cell-input:focus{background:#f0f7fe}
@@ -859,3 +859,25 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-desktop-form .st-flow .st-sign-block{margin-top:var(--st-gap-3)}
 .st-desktop-form .st-flow .st-sign-grid{min-height:0;line-height:inherit}
 .st-desktop-form .st-flow .st-form-footnote{margin:0;line-height:var(--st-note);font-size:1.54cqi}
+
+.st-desktop-form .st-editor-scroll>.st-field:has(.st-applicant){border-bottom:1px solid #d9e5e8}
+.st-desktop-form .st-jumps button{white-space:nowrap;padding-inline:clamp(4px,.65vw,12px)}
+.st-desktop-form .st-jumps{gap:2px}
+
+/* M07-1: desktop settlement navigation */
+@media screen {
+.st-desktop-form .st-preview nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#eaf1f2;align-items:end;gap:6px;padding:0 18px;height:54px;overflow-x:auto;overflow-y:hidden}
+.st-desktop-form .st-preview nav button,.st-desktop-form .st-preview nav button[aria-pressed=true]{display:flex;align-items:center;justify-content:center;gap:9px;margin:0;width:100%;height:43px;font-size:17px;letter-spacing:-.03em;border:1px solid #bad5d2;border-bottom:0;border-radius:12px 12px 0 0;background:#dbece9;color:#315e60;transition:background .15s}
+.st-desktop-form .st-preview nav button[aria-pressed=true]{background:white;color:#006958;height:47px;box-shadow:inset 0 3px #00816b}
+.st-desktop-form .st-preview nav button:hover{background:#f7fffd}
+.st-desktop-form .st-preview nav button svg{width:20px;height:20px}
+.st-desktop-form .st-editor>h2{padding:0 20px;height:54px}
+.st-desktop-form .st-jumps{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr 22px 1fr;align-items:center;width:100%;height:100%;gap:5px}
+.st-desktop-form .st-jumps button,.st-desktop-form .st-jumps button[aria-current]{display:flex;align-items:center;justify-content:center;gap:6px;height:100%;font-size:17px;letter-spacing:-.03em;position:relative;padding:0;color:#435865;background:white}
+.st-desktop-form .st-jumps button:hover{background:#eff8f5}
+.st-desktop-form .st-jumps button[aria-current]{color:#006d59}
+.st-desktop-form .st-jumps button[aria-current]:after{content:"";position:absolute;bottom:0;left:12%;right:12%;height:3px;background:#007760;border-radius:3px}
+.st-desktop-form .st-jumps button i{width:8px;height:8px;background:#ed891e;border-radius:50%}
+.st-desktop-form .st-jumps button:focus-visible{outline-offset:-4px}
+
+}

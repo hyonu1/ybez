@@ -9,10 +9,21 @@ export function bounds(item,place=item.place){
     return {x:place.x,y:place.y,w:width*scale,h:height*scale,scale};
 }
 export function initialPlace(item,existing,remaining){
-    const count=existing.length+remaining,cols=count>1?2:1,rows=Math.ceil(count/cols);
+    const count=existing.length+remaining,cols=2,rows=Math.ceil(count/cols);
     const cellW=boardWidth/cols,cellH=boardHeight/rows;
     const scale=Math.min(cellW*.96/item.w,cellH*.96/item.h);
     const occupied=existing.map(other=>bounds(other));
+    // Prefer the first available half-width slot. Include the free edges of
+    // previously moved receipts, without changing their position or scale.
+    const gapX=boardWidth*.01,gapY=boardHeight*.02;
+    const xs=[gapX,cellW+gapX,...occupied.map(r=>r.x+r.w+2*gapX)].sort((a,b)=>a-b);
+    const ys=[gapY,...occupied.map(r=>r.y+r.h+gapY)].sort((a,b)=>a-b);
+    for(const y of ys)for(const x of xs){
+        const right=x+item.w*scale,bottom=y+item.h*scale;
+        if(right>boardWidth-gapX+.001||bottom>boardHeight-gapY+.001)continue;
+        if(occupied.every(r=>right<=r.x||x>=r.x+r.w||bottom<=r.y||y>=r.y+r.h))
+            return {x,y,scale,turn:0};
+    }
     let best,bestOverlap=Infinity;
     for(let i=0;i<rows*cols;i++){
         const x=cellW*((i%cols)+.02),y=cellH*(Math.floor(i/cols)+.02);

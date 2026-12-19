@@ -1,9 +1,10 @@
+import {ReceiptGuides,useNewReceipt} from "./receipt-guides.js";
+import {ScanDialog} from "./scan-dialog.js";
+const isPdf=file=>file.type==="application/pdf" || /\.pdf$/i.test(file.name);
 import {glueIcon} from "./form-layout.js";
 import {boardWidth,boardHeight,initialPlace,bounds,move,resize,rotate} from "./receipt-layout.js";
 const {createElement:h,useEffect,useLayoutEffect,useRef,useState}=window.React;
 const btn=(name,action,props={})=>h("button",{type:"button",onClick:action,...props},name);
-const full={x:0,y:0,w:1,h:1};
-const clamp=n=>Math.max(0,Math.min(1,n));
 const pdfAssets=new URL("./pdfjs/",import.meta.url).href;
 const makeCanvas=(w,h)=>{
     const canvas=document.createElement("canvas");
@@ -25,121 +26,26 @@ async function decodeImage(file){
     finally{URL.revokeObjectURL(url);}
 }
 function releaseImage(image){if(image.close)image.close();else image.removeAttribute("src");}
-async function loadSource(file){
-    if(file.type==="application/pdf" || /\.pdf$/i.test(file.name)){
-        const pdf=await import("./pdfjs/pdf.min.mjs");
-        pdf.GlobalWorkerOptions.workerSrc=pdfAssets+"pdf.worker.min.mjs";
-        const task=pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,
-            cMapUrl:pdfAssets+"cmaps/",cMapPacked:true,standardFontDataUrl:pdfAssets+"standard_fonts/",
-            wasmUrl:pdfAssets+"wasm/",iccUrl:pdfAssets+"iccs/",useSystemFonts:true});
-        try{
-            const doc=await task.promise;
-            return {pages:doc.numPages,dispose:()=>task.destroy(),async draw(number,canvas){
-                const page=await doc.getPage(number),base=page.getViewport({scale:1});
-                const viewport=page.getViewport({scale:Math.min(3,2600/Math.max(base.width,base.height))});
-                canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-                await page.render({canvas,viewport}).promise;
-            }};
-        }catch(error){await task.destroy();throw error;}
-    }
-    const image=await decodeImage(file);
-    const width=image.naturalWidth||image.width,height=image.naturalHeight||image.height;
-    return {pages:1,dispose:()=>releaseImage(image),async draw(_,canvas){
-        const scale=Math.min(1,3000/Math.max(width,height));
-        canvas.width=Math.max(1,Math.round(width*scale));
-        canvas.height=Math.max(1,Math.round(height*scale));
-        canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
-    }};
-}
-
-function CropDialog({file,position,total,next,cancel}){
-    const dialog=useRef(null),preview=useRef(null),anchor=useRef(null),lock=useRef(false),alive=useRef(true);
-    const shade=useRef(null);
-    const [source,setSource]=useState(null),[page,setPage]=useState(1),[ready,setReady]=useState(false);
-    // Until the user selects a region, only the preview is shaded. Confirm still takes the full page.
-    const [selection,setSelection]=useState(null),[error,setError]=useState(""),[saving,setSaving]=useState(false);
-    const rect=selection??full;
-    useLayoutEffect(()=>{
-        const el=dialog.current;el.showModal();alive.current=true;
-        return ()=>{alive.current=false;el.close();};
-    },[]);
-    useEffect(()=>{
-        let active=true,resource;
-        loadSource(file).then(value=>{
-            resource=value;if(active)setSource(value);else value.dispose();
-        }).catch(()=>{if(active)setError("파일을 열 수 없습니다. 잠금 여부와 파일 형식을 확인해 주세요.");});
-        return ()=>{active=false;resource?.dispose();};
-    },[file]);
-    useEffect(()=>{
-        if(!source)return;
-        let active=true;
-        const frame=makeCanvas(1,1);
-        anchor.current=null;setReady(false);setSelection(null);
-        source.draw(page,frame).then(()=>{
-            if(!active)return;
-            const c=preview.current;c.width=frame.width;c.height=frame.height;c.getContext("2d").drawImage(frame,0,0);setReady(true);
-        }).catch(()=>{if(active)setError("이 페이지를 읽을 수 없습니다.");}).finally(()=>clear(frame));
-        return ()=>{active=false;};
-    },[source,page]);
-    function point(e){
-        const b=e.currentTarget.getBoundingClientRect();
-        return {x:clamp((e.clientX-b.left)/b.width),y:clamp((e.clientY-b.top)/b.height)};
-    }
-    function begin(e){
-        if(!ready||lock.current||e.button!==0||anchor.current)return;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        anchor.current={...point(e),id:e.pointerId,previous:selection};
-    }
-    function track(e){
-        const start=anchor.current;
-        if(!start){
-            if(shade.current && e.pointerType!=="touch"){
-                const {x,y}=point(e);
-                shade.current.style.setProperty("--st-spot",x*100+"% "+y*100+"%");
-            }
-            return;
-        }
-        if(start.id!==e.pointerId)return;
-        const end=point(e);
-        const w=Math.abs(end.x-start.x),h=Math.abs(end.y-start.y);
-        if(e.type==="pointerup"){
-            anchor.current=null;
-            if(w<0.005||h<0.005){setSelection(full);return;}
-        }
-        setSelection({x:Math.min(start.x,end.x),y:Math.min(start.y,end.y),w,h});
-    }
-    function abortDrag(e){
-        if(anchor.current?.id!==e.pointerId)return;
-        setSelection(anchor.current.previous);
-        anchor.current=null;
-    }
-    async function apply(){
-        if(lock.current||anchor.current||!ready||!rect.w||!rect.h)return;
-        lock.current=true;setSaving(true);
-        const c=preview.current,cut=makeCanvas(c.width*rect.w,c.height*rect.h);
-        try{
-            cut.getContext("2d").drawImage(c,c.width*rect.x,c.height*rect.y,c.width*rect.w,c.height*rect.h,0,0,cut.width,cut.height);
-            const blob=await png(cut);
-            if(alive.current)next({blob,w:cut.width,h:cut.height,name:file.name});
-        }catch{if(alive.current)setError("그림을 자르지 못했습니다.");}
-        finally{clear(cut);lock.current=false;if(alive.current)setSaving(false);}
-    }
-    return h("dialog",{ref:dialog,className:"st-crop-dialog","aria-label":"증빙 자르기",onCancel:e=>{e.preventDefault();if(!lock.current)cancel();}},
-        h("header",null,h("strong",{tabIndex:-1},file.name),h("span",null,position+" / "+total)),
-        h("main",null,error?h("p",{role:"alert"},error):null,
-            !ready&&!error&&h("p",{role:"status"},"미리보기 준비 중…"),
-            h("div",{className:"st-crop-frame",style:{visibility:ready?"visible":"hidden"},
-                onPointerDown:begin,onPointerMove:track,onPointerUp:track,
-                onPointerEnter:track,onPointerLeave:()=>shade.current?.style.removeProperty("--st-spot"),
-                onPointerCancel:abortDrag,onLostPointerCapture:abortDrag},
-                h("canvas",{ref:preview,"aria-label":"자를 영역을 드래그하세요"}),
-                ready&&!selection&&h("span",{ref:shade,className:"st-crop-shade","aria-hidden":true}),
-                ready&&selection&&h("i",{"aria-hidden":true,style:{left:rect.x*100+"%",top:rect.y*100+"%",width:rect.w*100+"%",height:rect.h*100+"%"}}))),
-        h("footer",null,source?.pages>1&&h("label",null,"PDF 쪽 ",h("select",{value:page,disabled:saving,onChange:e=>{setReady(false);setError("");setPage(Number(e.target.value));}},
-            Array.from({length:source.pages},(_,i)=>h("option",{key:i,value:i+1},(i+1)+" / "+source.pages)))),
-            h("span",{className:"st-crop-help"},"증빙에 넣을 부분만 드래그하세요."),
-            btn("전체선택",()=>setSelection(full),{disabled:!ready||saving}),btn("모두 취소",cancel,{disabled:saving}),
-            btn("확인",apply,{className:"st-receipt-primary",disabled:!ready||saving||!rect.w||!rect.h})));
+async function openPdf(file){
+    const pdf=await import("./pdfjs/pdf.min.mjs");
+    pdf.GlobalWorkerOptions.workerSrc=pdfAssets+"pdf.worker.min.mjs";
+    const task=pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,
+        cMapUrl:pdfAssets+"cmaps/",cMapPacked:true,standardFontDataUrl:pdfAssets+"standard_fonts/",
+        wasmUrl:pdfAssets+"wasm/",iccUrl:pdfAssets+"iccs/",useSystemFonts:true});
+    try{
+        const doc=await task.promise;
+        return {pages:doc.numPages,dispose:()=>task.destroy(),async draw(number,canvas,signal){
+            const page=await doc.getPage(number),base=page.getViewport({scale:1});
+            const viewport=page.getViewport({scale:Math.min(3,2600/Math.max(base.width,base.height))});
+            if(signal.aborted)return;
+            canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+            const render=page.render({canvas,viewport});
+            const stop=()=>render.cancel();
+            signal.addEventListener("abort",stop,{once:true});
+            try{await render.promise;}
+            finally{signal.removeEventListener("abort",stop);page.cleanup();}
+        }};
+    }catch(error){await task.destroy();throw error;}
 }
 
 // Keep only cropped blobs in the live editor. Browser storage is never used for receipts.
@@ -170,7 +76,8 @@ export function useReceipts(){
         setItems(prev=>prev.filter(item=>item.url!==url));
         URL.revokeObjectURL(url);
     }
-    return {items,open,place,remove,editing:!!batch,dialog:batch&&h(CropDialog,{key:batch.index,file:batch.files[0],
+    return {items,open,place,remove,editing:!!batch,dialog:batch&&h(ScanDialog,{key:batch.index,file:batch.files[0],
+        openPdf:isPdf(batch.files[0])?openPdf:null,
         position:batch.index+1,total:batch.total,next,cancel})};
 }
 
@@ -217,6 +124,7 @@ function ReceiptActions({item,receipts,onDelete,board}){
 function ReceiptBoard({receipts,busy}){
     const board=useRef(null),gesture=useRef(null);
     const [selected,select]=useState(null);
+    useNewReceipt(receipts,select);
     function discard(item){
         if(busy||receipts.editing||gesture.current||selected!==item.url)return;
         select(null);
@@ -250,6 +158,7 @@ function ReceiptBoard({receipts,busy}){
     const pct=n=>n*100+"%";
     return h("div",{className:"st-receipt-board",ref:board,"aria-label":"증빙 배치",
         onPointerDown:()=>select(null),onPointerMove:update,onPointerUp:finish,onPointerCancel:finish,onLostPointerCapture:finish},
+        !busy&&h(ReceiptGuides,{item:receipts.items.find(i=>i.url===selected)}),
         receipts.items.map(item=>{
             const r=bounds(item),active=selected===item.url;
             return h("div",{key:item.url,className:"st-receipt-piece"+(active?" is-selected":""),tabIndex:0,
@@ -276,7 +185,7 @@ function ReceiptBoard({receipts,busy}){
 }
 
 function isEvidence(file){
-    return file.type.startsWith("image/") || file.type==="application/pdf" || /\.pdf$/i.test(file.name);
+    return file.type.startsWith("image/") || isPdf(file);
 }
 
 export function ReceiptArea({receipts,busy,title,hint}){

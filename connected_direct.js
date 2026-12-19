@@ -158,7 +158,60 @@
             .filter(([, entity]) => entity?.parent_role_id && entity.geo_macro === "전남광주")
             .map(([id, entity]) => [id, entity.parent_role_id]));
         // Display uses the same registry and resolved facility IDs as the loaded route.
-        facilityCatalog = Object.freeze({facilities:db.facilities.facilities, nodes:db.nodes.nodes,
+        // Display only. Inspect both directions of the already loaded facility index.
+        // A missing or contradictory link must never become a free transfer by default.
+        const captionLegs = new Map();
+        for (const record of Object.values(db.componentRoutes)) {
+            for (const choice of [record.primary,...(record.alternates || [])]) {
+                for (const raw of choice?.semantic_legs || []) {
+                    if (raw.leg_id && ["EXTERNAL_ACCESS","LOCAL_LONG","UNCLASSIFIED_ACCESS","TRANSFER"].includes(raw.edge_type))
+                        captionLegs.set(raw.leg_id,raw);
+                }
+            }
+        }
+        function routeCaption(leg) {
+            const type = leg.edge_type;
+            if (!["LOCAL_LONG","UNCLASSIFIED_ACCESS","TRANSFER","EXTERNAL_ACCESS"].includes(type)) return null;
+            const raw = captionLegs.get(leg.leg_id);
+            if (raw?.actual_expense_input_required || leg.freeWandoRural || leg.jejuLocalAccess) return null;
+            const target = raw?.policy_distance_target_node || db.coordinates.external_access_targets?.[raw?.to_search_id];
+            const a = leg.connected_from_node_id || leg.from_node_id || target;
+            const b = leg.connected_to_node_id || leg.to_node_id || target;
+            const area = id => {
+                const n = db.nodes.nodes[db.facilities.facilities[id]?.node_id];
+                return countyKey(n?.province,n?.municipality) || countyKey(db.master.nodes[id]?.admin_area);
+            };
+            const left = area(a), right = area(b);
+            if (!left || !right) return "unknown";
+            const pair = [key(a,b),key(b,a)];
+            const rows = pair.flatMap(k => edges.get(k) || []);
+            const fares = rows.flatMap(e => [e,...(e.fare_options || [])]);
+            const registered = pair.map(k => db.display.registered_local_fares?.[k]).find(r => r?.evidence);
+            const paid = fares.some(r => r.fare > 0);
+            const observed = raw?.amount_role === "OBSERVED_BUS_FARE" ||
+                raw?.source_context?.source_evidence_ids?.some(id => /^(bustago|tmoney|kobus)_/i.test(id));
+            if (type === "EXTERNAL_ACCESS") {
+                if (!leg.externalReview) return observed ? "observed" : null;
+                return left !== right && !observed && !registered && !paid && !leg.savedReferenceFare
+                    ? "external" : "unknown";
+            }
+            if (left !== right || leg.sharedAccessFare) return "unknown";
+            if (type === "LOCAL_LONG") {
+                return observed && leg.savedReferenceFare > 0 &&
+                    fares.some(r => r.fare === leg.savedReferenceFare) ? "local" : "unknown";
+            }
+            if (registered || paid || observed || leg.savedReferenceFare > 0 || leg.localAccessControl?.mode === "box") {
+                return registered && leg.localAccessControl?.fare === registered.fare &&
+                    rows.some(r => r.type === type) ? "local" : "unknown";
+            }
+            const hub = type === "TRANSFER" && leg.fare_rule === "FREE";
+            const link = type === "UNCLASSIFIED_ACCESS" && raw?.actual_expense_input_required === false &&
+                raw.amount_role === "LEGACY_ACCESS_UNCLASSIFIED" && leg.fare_rule === "USER_INPUT";
+            // USER_INPUT also marks legacy links. A real expense entry takes precedence in both views.
+            if (!(hub || link) || !rows.some(r => r.type === type && r.fare_policy === leg.fare_rule)) return "unknown";
+            return "transfer";
+        }
+        facilityCatalog = Object.freeze({facilities:db.facilities.facilities, nodes:db.nodes.nodes, routeCaption,
             regionalBusRuns:legs => regionalBusRuns(db, legs),
             regionalBusGrades:(legs, rows) => regionalBusGrades(db, legs, rows),
             routes:db.componentRoutes, display:db.display, islandRoutes:db.islands.routes, masterNodes:db.master.nodes, searchNames:names.keys.bind(names), resolveId:(id,type) => displayId(db,id,type)});

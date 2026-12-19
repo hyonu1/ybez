@@ -1,3 +1,4 @@
+import {documentFont,documentFontCss} from "./form.js";
 import {prepareDocument} from "./hwpx.js?printLayout=2";
 import layout,{paper,pageMargins,formTracks,receiptHeading,glueIcon} from "./form-layout.js";
 import {evidenceWidth,evidenceHeight} from "./evidence-image.js";
@@ -117,7 +118,7 @@ function printSheets(doc,prepared,evidenceUrl){
     return sheets;
 }
 
-export async function printPages(pages){
+async function layoutPages(pages,consume){
     const prepared=await prepareDocument(pages);
     const frame=document.createElement("iframe");
     frame.title="정산서 인쇄";
@@ -133,9 +134,10 @@ export async function printPages(pages){
         doc.documentElement.lang="ko";
         const css=doc.createElement("style");
         css.textContent=`
+        ${documentFontCss}
         @page{size:A4 portrait;margin:0}
         *{box-sizing:border-box}
-        html,body{margin:0;padding:0;background:white;color:#000;font-family:"휴먼명조","HCR Batang","함초롬바탕","바탕",Batang,serif}
+        html,body{margin:0;padding:0;background:white;color:#000;font-family:${documentFont}}
         section{position:relative;width:${paper.width}mm;height:calc(${paper.height}mm - .04mm);break-inside:avoid}
         section+section{break-before:page}
         article{position:absolute;transform-origin:top left}
@@ -174,7 +176,17 @@ export async function printPages(pages){
             paper.style.left=(left+(width-size.width*scale)/2)+"px";
             paper.style.top=top+"px";
         }
+        if(consume){
+            try{return await consume(sheets);}
+            finally{remove();}
+        }
         win.addEventListener("afterprint",()=>setTimeout(remove,0),{once:true});
         win.focus();win.print();
     }catch(err){remove();throw err;}
+}
+
+export function printPages(pages){return layoutPages(pages);}
+export async function exportPdf(pages){
+    const {pdfFromSheets}=await import("./pdf-output.js");
+    return layoutPages(pages,pdfFromSheets);
 }
