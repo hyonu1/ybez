@@ -161,6 +161,7 @@ if (window === window.top && matchMedia("(min-width:700px)").matches
 <script src="./vendor/tailwind.js"></script>
 <script crossorigin src="./vendor/react.js"></script>
 <script crossorigin src="./vendor/react-dom.js"></script>
+    <script type="module" src="./settlement/applicant.js"></script>
 <style>
 /* 동일한 규칙이 겹칠 때 기존 PC·휴대폰 화면의 우선순위를 유지하기 위해 html에 :root를 반복한다. */
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -20597,7 +20598,16 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
 .intro .label small{color:var(--accent);background:none;padding:0;font-size:clamp(13px,3.33cqw,16px);line-height:1.24}
 .intro .label b{font-size:clamp(18px,5.38cqw,25px)}
 .intro .blank .label b{color:var(--accent);font-size:clamp(18px,5.13cqw,24px)}
-.intro .coast{width:100%;height:clamp(0px,49cqw,calc(100cqh - 87cqw - 50px));margin:auto 0;pointer-events:none}
+  #phone[data-picking=""] #board:has(.coast),#phone[data-picking=""] #board .intro:has(.coast){padding-bottom:0}
+  .intro .coast{--scene-gap:12px;position:relative;container:winter / size;flex:1 0 0px;min-height:0;margin:12px var(--scene-gap) var(--scene-gap);border-radius:0 0 16px 16px;overflow:hidden;pointer-events:none;user-select:none}
+  .coast .winter-map{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 44%;mask-image:linear-gradient(transparent,#000 11%);-webkit-mask-image:linear-gradient(transparent,#000 11%)}
+  /* Scale the original size once, before accounting for the new side and bottom margins. */
+  .coast .winter-pair{position:absolute;transform:translate(-50%,-68%);isolation:isolate;
+    width:min(calc((100cqw + 2 * var(--scene-gap)) * .165),calc((100cqh + var(--scene-gap)) * .285),91.5px)}
+  .winter-pair::before,.winter-pair::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+  .winter-pair::before{inset:-30% -33% -42%;background:radial-gradient(ellipse,#eff5ff 8%,#edf5ffb8 41%,transparent 72%)}
+  .winter-pair::after{left:-3%;right:-3%;bottom:-10%;height:30%;background:radial-gradient(ellipse,#45618888,transparent 69%)}
+  .winter-pair img{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 1px #38537338)}
 @container phone (max-height:420px){.intro .coast{display:none}}
 
 .nothing{display:grid;text-align:center;justify-items:center;gap:9px;margin:auto 24px;padding:34px 0}
@@ -21051,12 +21061,30 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
         stop && stop!==name ? h("em",{title:stop},stop) : null),
       h("span",{className:"lens"},icon("search")));
   }
+  // Pick once per mobile document so opening the form or a route keeps the same scene.
+  function pickCoast(now = Date.now(), random = Math.random) {
+    const month = Number(new Intl.DateTimeFormat("en-US", {timeZone:"Asia/Seoul",month:"numeric"}).format(now));
+    const season = ["winter","spring","summer","autumn"][Math.floor((month % 12) / 3)];
+    const region = random() < 0.5 ? "west" : "east";
+    const pair = 1 + Math.floor(random() * 10);
+    return {
+      map: season === "winter" && region === "west"
+        ? "./assets/winter/coast.webp"
+        : "./assets/season/" + season + "-" + region + ".webp",
+      cats: "./assets/" + (season === "winter" ? "winter" : "season") + "/pair-" + pair + ".webp",
+      spot: {left:(59 + random()*9)+"%", top:(42 + random()*6)+"%"}
+    };
+  }
+  let coastalScene;
   function coast() {
-    return h("svg",{className:"coast",viewBox:"0 420 390 210",fill:"none",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true},
-        h("path",{d:"M0 590 Q50 566 90 588 T180 585 T274 582 T390 593 M0 605 Q50 581 90 603 T180 600 T274 597 T390 608",stroke:"#d2e3fc"}),
-        h("path",{d:"M0 560 L64 504 Q74 494 84 505 L110 531 L169 469 Q181 458 193 470 L264 542 L303 503 Q313 493 323 502 L390 551",stroke:"#d3e4fb"}),
-        h("circle",{cx:258,cy:456,r:23,fill:"#ffedc7"}),
-        h("path",{d:"M139 559h97l-15 15h-66z M188 555V497l38 54h-38 M181 515l-28 36h28z",stroke:"#9ab8ec"}));
+    if(!coastalScene){
+      const {map,cats,spot} = pickCoast();
+      coastalScene=h("div",{className:"coast","aria-hidden":true},
+        h("img",{className:"winter-map",alt:"",src:map,draggable:false}),
+        h("div",{className:"winter-pair",style:spot},
+          h("img",{alt:"",src:cats,draggable:false})));
+    }
+    return coastalScene;
   }
   const provinces=["전남광주","서울","경기","인천","강원","충북","충남","대전","세종","전북","경북","경남","부산","울산","대구","제주"];
   function keysFor(options,byName,groups) {
@@ -21621,7 +21649,7 @@ function Draft({active,leave,directory,options,origin,dest,via,lookup,initialTra
    const p=fresh?.person||api.applicant(api.readProfile())
    return {...api.initialPayment(),...p,grade:!fresh&&initialTransport?.claimClass?initialTransport.claimClass+"호":classOf(p.rank),start:day(),end:day(),begin:"08:30",finish:"16:30"}
  })
- api.useApplicantSync(person=>set(x=>({...x,...person,grade:x.rank===person.rank?x.grade:classOf(person.rank)})))
+ const saveOption=api.useApplicantSync(person=>set(x=>({...x,...person,grade:x.rank===person.rank?x.grade:classOf(person.rank)})))
  function classOf(v){return /교육감|교육장|교장|장학관/.test(v)?"1호":"2호"}
  const patch=v=>set(x=>({...x,...v}))
  const [step,showStep]=useState(0),[tab,T]=useState(0),[sheet,S]=useState(""),[edit,E]=useState(null)
@@ -21774,7 +21802,7 @@ function Draft({active,leave,directory,options,origin,dest,via,lookup,initialTra
  const rows=route.map((r,i)=>h("div",{className:"legrow",key:i},...r.flatMap((name,j)=>[j?ic("arrow"):null,B(name||(j?"도착지":"출발지"),e=>{prior.current=e.currentTarget;E({i,j})},"place"+(name?" filled":""),{key:j,"aria-label":(i+1)+"구간 "+(j?"도착지":"출발지")+" "+name})]),i===0?B(ic("undo"),()=>R(pair(),{reset:true}),"action",{title:"초기화","aria-label":"경로 초기화"}):i===route.length-1?B(ic("plus"),add,"action",{title:"구간 추가","aria-label":"구간 추가"}):B(ic("close"),()=>remove(i),"action",{"aria-label":"구간 삭제"})))
  const block=(t,...content)=>h("div",{className:"part"},h("h3",null,t,t==="출장경로"&&mark),...content)
  const sections=[
-  [field("org","소속","학교·기관명"),field("rank","직급(직위)"),field("name","성명"),h("div",{className:"app-divider","aria-hidden":true}),field("where","출장장소"),field("purpose","출장목적"),field("doc","근거공문")],
+  [field("org","소속","학교·기관명"),field("rank","직급(직위)"),field("name","성명"),saveOption(d),h("div",{className:"app-divider","aria-hidden":true}),field("where","출장장소"),field("purpose","출장목적"),field("doc","근거공문")],
   [dateRow("start","begin","출발"),dateRow("end","finish","복귀"),checks(["관내·관외 혼합","주말 포함"]),block("출장경로",...rows)],
   [toggle("grade","여비 지급등급",["2호","1호"]),block("교통수단",checks(modes,3)),
    chosen.length>1&&block("구간별 교통수단",h("div",{className:"transportList"},route.map(transportLine))),
@@ -21808,7 +21836,9 @@ function Draft({active,leave,directory,options,origin,dest,via,lookup,initialTra
    const live=i===(tab===0?step:main.length)
    return h("div",{key:i,className:"dscroll"+(i===main.length?" m9-scroll":"")+(live?" live":""),inert:live?undefined:"","aria-hidden":!live},view)
   })),
- h("footer",{className:"dfoot",inert:edit||sheet?"":undefined},B([ic("save"),"저장"],e=>askOutput(e,"저장"),"primary",{disabled:!ready}),B([ic("print"),"인쇄"],e=>askOutput(e,"인쇄"),"",{disabled:!ready})),
+ active&&h(api.PrivacyNotice),
+    h(api.Author),
+    h("footer",{className:"dfoot",inert:edit||sheet?"":undefined},B([ic("save"),"저장"],e=>askOutput(e,"저장"),"primary",{disabled:!ready}),B([ic("print"),"인쇄"],e=>askOutput(e,"인쇄"),"",{disabled:!ready})),
  h("div",{ref:holder,className:"dchooser",hidden:!edit,onClick:e=>{if(e.target===holder.current||e.target.className==="pickRoom")E(null)}},edit&&h("div",{className:"pickRoom"},h("div",{className:"searchbox","data-side":"destination"},h(Search,{side:edit.j?"destination":"origin",phone:holder.current,choose:select,options,directory,name:route[edit.i][edit.j],close:()=>E(null)}),B("닫기",()=>E(null),"exitpick",{"aria-label":"선택 닫기"})))),
  payment.sheet,
  notice&&active&&h(api.OutputNotice,{message:notice,clear:()=>showNotice("")}),
@@ -21821,7 +21851,7 @@ function Draft({active,leave,directory,options,origin,dest,via,lookup,initialTra
        h("small",null,"시안 · "+sheet+" 미실행"),B("닫기",()=>S(""),"primary"))))
 }
   function Shell({cityList,jgSearchList,originSearchList,destSearchList,regionLabel,mascotMap,origin,dest,via,choose,fare:source,local,noRoute,renderInput,crossing,lookup,initialTransport,outputSeed}) {
-const [draft,showDraft]=useState(true);
+const [draft,showDraft]=useState(false);
     const [side,setSide]=useState("");
     const trigger=useRef(null);
     const directory=useMemo(()=>{
@@ -21930,6 +21960,28 @@ const [draft,showDraft]=useState(true);
   #phone :is(.brand,.dfoot,.outputActions,.m9-bar,.m10-dialog footer) button:enabled{transition:none!important}
   #phone :is(.brand,.dfoot,.outputActions,.m9-bar,.m10-dialog footer) button:enabled:active{transform:none!important}
 }
+
+#phone .draft .st-opt-row{text-align:right;margin:-4px 1px -5px}
+#phone .draft .st-opt{display:inline-flex;align-items:center;justify-content:flex-end;gap:7px;min-height:32px;font-size:13px;font-weight:600;color:#3d526c;cursor:pointer}
+#phone .draft .st-opt input{appearance:auto;width:17px;height:17px;accent-color:#1756df;margin:0;padding:0;cursor:pointer}
+#phone .draft .st-opt-row small{display:block;color:#983334}
+#phone .draft .st-author{display:block;text-align:right;color:#65748a;font-size:11.5px;line-height:1.45;padding:4px 4cqw;background:#eff4fc;font-weight:600}
+#phone .st-author span{color:#99a8ba}
+#phone dialog.st-privacy:not([open]){display:none}
+#phone dialog.st-privacy{box-sizing:border-box;container-type:inline-size;width:min(380px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;inset:0;border:0;border-radius:22px;padding:22px 20px 18px;box-shadow:0 16px 44px #05173642;background:#fff;color:#182f49;overflow:auto;overscroll-behavior:contain;font-size:16px;line-height:1.55;letter-spacing:-.025em;word-break:keep-all}
+#phone .st-privacy[open],#phone .st-privacy[open]::backdrop{animation:st-in .16s ease-out,st-out .15s 4.85s ease-in forwards}
+#phone .st-privacy::backdrop{background:rgba(8,29,66,.57)}
+#phone .st-privacy p{margin:0;font-size:clamp(13px,5.72cqi,16px);letter-spacing:-.025em}
+#phone .st-privacy p+p{margin-top:10px}
+#phone .st-privacy .public-device{color:#994837;font-weight:400}
+#phone .st-privacy button{width:100%;display:block;min-height:47px;margin:17px 0 11px;color:white;background:linear-gradient(#196afa,#0946c7);border:0;border-radius:12px;font-size:17px;font-weight:700}
+#phone .st-privacy .timer{height:4px;border-radius:4px;background:#d9e9ff;overflow:hidden}
+#phone .st-privacy[open] .timer div{height:100%;background:#1763ed;transform-origin:left;animation:st-time 5s linear forwards}
+@keyframes st-in{from{opacity:0}to{opacity:1}}
+@keyframes st-out{to{opacity:0}}
+@keyframes st-time{to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){#phone .st-privacy[open],#phone .st-privacy[open]::backdrop,#phone .st-privacy[open] .timer div{animation:none}}
+@media print{#phone .st-author,#phone .st-opt-row,#phone .st-privacy{display:none!important}}
 
 `),
       h("main",{id:"phone","data-picking":side,"aria-label":"여비이지 모바일",
@@ -37182,7 +37234,7 @@ const App = () => {
     }, [endpointIntraMode, origin, dest, getCityCoord, compactPlaceName, canonicalEndpointName, routeRegionDisplayName, inputRegionLabelForName]);
 
     const DesktopRouteFooter = () => React.createElement("div", { className: "ybez-left-source-legend-fixed" },
-        React.createElement("span", { className: "ybez-left-source-legend-item ybez-fare-updated-label" }, "전현우@우수영초등학교 제작 · " + YBEZ_FARE_MONTH + " 업데이트"));
+        React.createElement("span", { className: "ybez-left-source-legend-item ybez-fare-updated-label" }, "전현우 ", React.createElement("span", {style:{opacity:0.62}}, "|"), " 우수영초등학교 · " + YBEZ_FARE_MONTH + " 업데이트"));
 
     const pickerPlaces = useMemo(() => selectionPlaces35(nodesMap), [nodesMap]);
     const clearSelectedOrigin = () => {
@@ -37830,8 +37882,8 @@ const App = () => {
             React.createElement(OverlayCloseR108P2, { onClose: () => setShowFeedbackD31(false), label: "피드백 닫기" }),
             React.createElement("div", { className: "d443-feedback-modal d443-feedback-simple", role: "dialog", "aria-modal": "true", "aria-label": "피드백 연락처", onClick: e => e.stopPropagation() },
                 React.createElement("div", { className: "d443-feedback-list" },
-                    React.createElement("div", null, React.createElement("b", null, "전남메신저 쪽지"), React.createElement("span", null, "전현우@우수영초등학교")),
-                    React.createElement("div", null, React.createElement("b", null, "업무메일"), React.createElement("span", null, "전현우@우수영초등학교")),
+                    React.createElement("div", null, React.createElement("b", null, "전남메신저 쪽지"), React.createElement("span", null, "전현우 ", React.createElement("span", {style:{opacity:0.62}}, "|"), " 우수영초등학교")),
+                    React.createElement("div", null, React.createElement("b", null, "업무메일"), React.createElement("span", null, "전현우 ", React.createElement("span", {style:{opacity:0.62}}, "|"), " 우수영초등학교")),
                     React.createElement("div", null, React.createElement("b", null, "공직자메일"), React.createElement("span", null, "jbyhee@korea.kr")),
                     React.createElement("div", null, React.createElement("b", null, "안심번호"), React.createElement("span", null, "050-6966-6696"))),
                 null));

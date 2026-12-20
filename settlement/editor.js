@@ -1,4 +1,4 @@
-import {applicant,readProfile,persistProfile,rememberApplicant,useApplicantSync,NewForm} from "./applicant.js";
+import {applicant,readProfile,loadDriver,storeDriver,Author,privacyCopy,rememberApplicant,useApplicantSync,NewForm} from "./applicant.js";
 import {bindOutputFares} from "./output-seed.js";
 import {createDraft,syncTrip,details,withDate,updateLeg,finishPlace,addStop,insertWaypoint,removeStop,resetRoute,changeModes,validation,proofOptions,
     modes,hasMode,toggleLegMode,reconcileLegs,hotelSlip,money,dateLabel,receiptHint,fuelExclusion,passengerUnits,
@@ -577,9 +577,7 @@ function rememberDriver(d,choices) {
     const key=driverApplicantKey(d);
     if(!key || typeof d.driverChecked!=="boolean")return;
     choices[key]=d.driverChecked;
-    const profile=readProfile();
-    if(profile.driverChoices[key]!==d.driverChecked)
-        persistProfile({...profile,driverChoices:{...profile.driverChoices,[key]:d.driverChecked}});
+    storeDriver(key,d.driverChecked).catch(()=>{ /* Keep using this draft's choice. */ });
 }
 const applicantClass = rank => /교육감|교육장|교장|장학관/.test(rank) ? 1 : 2;
 
@@ -593,24 +591,25 @@ function Editor({initial,seed,remember,close,launchElement,progress,restart}) {
     const choices=seed.profile.driverChoices;
     const [d,apply]=window.React.useReducer((current,update)=>normalizeNoticeInputs(syncTrip(update(current),current,seed),current,choices),
         initial,value=>normalizeNoticeInputs(value,null,choices));
-    useApplicantSync(person=>apply(current=>({...current,...person,
+    const driverKey=driverApplicantKey(d);
+    useEffect(()=>{
+        if(!driverKey || driverKey in choices)return;
+        let live=true;
+        loadDriver(driverKey).then(value=>{
+            if(!live || typeof value!=="boolean" || driverKey in choices)return;
+            choices[driverKey]=value;
+            apply(current=>driverApplicantKey(current)===driverKey
+                ? {...current,driverChecked:value,driverHint:false}:current);
+        }).catch(()=>{ /* Storage not available. */ });
+        return ()=>{live=false;};
+    },[driverKey,choices]);
+    const saveOption=useApplicantSync(person=>apply(current=>({...current,...person,
         claimClass:current.rank===person.rank?current.claimClass:applicantClass(person.rank)})));
     const rankId=window.React.useId(), driverHintId=rankId+"-driver";
     const [activePage,setPage]=useState({kind:"form",index:0}),[editId,edit]=useState(""),
         [busy,setBusy]=useState(false),[error,setError]=useState("");
     const receipts=useReceipts();
-    const scrollBox=useRef(null), hint=useRef(null);
-    window.React.useLayoutEffect(()=>{
-        const box=scrollBox.current, label=hint.current;
-        if(!box||!label)return;
-        function update(){label.hidden=box.scrollHeight-box.clientHeight-box.scrollTop<=2;}
-        const observer=new ResizeObserver(update);
-        observer.observe(box);
-        for(const card of box.children)observer.observe(card);
-        box.addEventListener("scroll",update,{passive:true});
-        update();
-        return ()=>{observer.disconnect();box.removeEventListener("scroll",update);};
-    },[]);
+    const scrollBox=useRef(null);
     const [clearing,setClearing]=useState(false);
     const running=useRef(false);
     const [stayEditor,setStayEditor]=useState(null);
@@ -776,7 +775,7 @@ function Editor({initial,seed,remember,close,launchElement,progress,restart}) {
                         className:seed.desktop?"st-quick-button st-add-passenger":"st-link",
                         disabled:(d.passengers||[]).length>=frontPassengerLimit,
                         "aria-label":"동승인 추가",title:"동승인 최대 "+frontPassengerLimit+"명"});
-    return h("div",{className:"st-shell"},receipts.dialog,clearing&&h("div",{className:"st-cache-status",role:"status"},"임시 메모리에서 증빙 캐시 삭제 중..."),h("header",{className:"st-header"},h("span",null,seed.desktop&&(seed.brandMark ? seed.brandMark(true) : studioIcon("brand")),"여비이지"),h("h1",null,"여비정산서"),
+    return h("div",{className:"st-shell"},receipts.dialog,clearing&&h("div",{className:"st-cache-status",role:"status"},"임시 메모리에서 증빙 캐시 삭제 중..."),h("header",{className:"st-header"},h("span",null,seed.desktop&&(seed.brandMark ? seed.brandMark(true) : studioIcon("brand")),"여비이지"),h("h1",null,"여비정산서"),h(Author),
             button("돌아가기",()=>close(),{disabled:busy})),
         h("div",{className:"st-columns"},h("section",{className:"st-preview"},
             h("style",null,documentFontCss),
@@ -794,13 +793,13 @@ function Editor({initial,seed,remember,close,launchElement,progress,restart}) {
             h(Field,{groupStart:seed.desktop,title:"신청인",action:seed.desktop&&addPassenger},h(window.React.Fragment,null,h("div",{className:"st-applicant"},[["org","소속","학교·기관명"],["rank","직급(직위)","주무관, 교사, 행정실장, 교감, 교장 등"],["name","성명","이름"]].map(([k,label,placeholder])=>{
                 const caption=seed.desktop?h("span",null,label,h(RequiredTag)):label;
                 const control=input(d[k],t=>patch(k,t),label,{
-                    placeholder,required:seed.desktop || undefined,id:k==="rank"?rankId:undefined,autoComplete:k==="rank"?"off":undefined});
+                    placeholder,required:seed.desktop || undefined,id:k==="rank"?rankId:undefined,autoComplete:"off"});
                 if(k!=="rank")return h("label",{key:k},caption,control);
                 return h("div",{key:k,className:"st-rank-field"},
                     h("div",{className:"st-rank-heading"},h("label",{htmlFor:rankId},caption),
                         d.driverChecked!=null && h(Check,{label:"운전직",boxLast:true,on:d.driverChecked,change:changeDriver,
                             describedBy:d.driverHint?driverHintId:undefined})),control);
-            }),d.driverHint && h("small",{className:"st-driver-hint",id:driverHintId},"운전직이 아니면 체크를 해제하세요.")),
+            }),d.driverHint && h("small",{className:"st-driver-hint",id:driverHintId},"운전직이 아니면 체크를 해제하세요."),saveOption(d)),
                 h("div",{className:"st-passengers"},(d.passengers || []).map((person,i)=>h("label",{key:i},"동승인",
                     input(person,val=>changePassenger(i,val),"동승인 "+(i+1)+" 성명",{placeholder:"성명"}),"(인)",
                     button("−",()=>apply(s=>({...s,passengers:s.passengers.filter((_,j)=>j!==i)})),{className:"st-link","aria-label":"동승인 "+(i+1)+" 삭제"}))),
@@ -843,7 +842,9 @@ function Editor({initial,seed,remember,close,launchElement,progress,restart}) {
                             h(Check,{key:a,label:a==="숙박비"?"숙박비(합숙 포함)":a,on:d.support.includes(a),
                                 change:()=>apply(s=>({...s,support:s.support.includes(a)?s.support.filter(x=>x!==a):[...s.support,a]}))})),h("span",{className:"st-sponsor-ending"},"를 지급받음.")))),
                 h(Field,{title:"전달사항"},h("textarea",{value:d.memo,rows:1,placeholder:"행정실에 전달할 내용을 입력하세요.","aria-label":"출장자 전달사항",onChange:e=>patch("memo",e.target.value)})))),
-            h("footer",null,h("span",{ref:hint,className:"st-scroll-hint",hidden:true},"★ 식비·숙박비·주최기관·전달사항 ↓↓↓↓"),error&&h("div",{role:"alert"},error),button(seed.desktop?h(window.React.Fragment,null,studioIcon("download"),"HWPX로 저장"):"HWPX로 저장",()=>output(),{className:"st-output",disabled:busy||receipts.editing||noTravelDays}),button(seed.desktop?h(window.React.Fragment,null,studioIcon("print"),"인쇄"):"인쇄",()=>output(true),{className:"st-output st-print",disabled:busy||receipts.editing||noTravelDays})))));
+            h("footer",null,h("div",{className:"st-privacy-text"},
+                h("div",null,privacyCopy.processing," ",privacyCopy.access,h("br"),privacyCopy.personal,
+                    h("span",null,"공용 기기에서는 ",privacyCopy.setting,"."))),error&&h("div",{role:"alert"},error),button(seed.desktop?h(window.React.Fragment,null,studioIcon("download"),"HWPX로 저장"):"HWPX로 저장",()=>output(),{className:"st-output",disabled:busy||receipts.editing||noTravelDays}),button(seed.desktop?h(window.React.Fragment,null,studioIcon("print"),"인쇄"):"인쇄",()=>output(true),{className:"st-output st-print",disabled:busy||receipts.editing||noTravelDays})))));
 }
 let active=null,lastDraft=null;
 // Start an independent form without reusing the calculator's trip or deductions.
@@ -933,7 +934,6 @@ export function openSettlement(seed) {
         if (!dialog.open) return;
         rememberDriver(value,seed.profile.driverChoices);
         if(value.driverHint)value={...value,driverHint:false};
-        if(!seed.desktop)rememberApplicant("org",value.org);
         if (reason==="exported") {
             lastDraft=null;
             seed.afterDownload(value.legs[0]?.from?.trim() || seed.from, value.legs.filter(l=>l.part==="out").at(-1)?.to);

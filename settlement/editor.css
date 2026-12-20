@@ -713,10 +713,8 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
 .st-sponsor-ending { margin-inline-start:.35em; }
 .st-desktop-form .st-receipt-total :is(.st-check,.st-popup-money,.st-popup-money input){font-size:12px;line-height:1.45;font-weight:400}
 .st-dialog textarea[aria-label="출장자 전달사항"]{min-height:32px;height:32px;resize:vertical}
-.st-scroll-hint{margin-right:auto;font-size:12px;color:#536b77;align-self:center}
 .st-dialog .st-editor footer{display:flex;justify-content:flex-end;gap:8px}
 .st-dialog .st-editor footer .st-print{background:white;border-color:#aebfc8;color:#1d4262}
-@media print{.st-scroll-hint{display:none}}
 .st-desktop-form .st-label > .st-add-passenger.st-quick-button {
     width: max-content;
     min-width: 0;
@@ -926,3 +924,18 @@ dialog.st-dialog.st-desktop-form button.d2-route-action.st-search-symbol {
     outline:none;background:#eff7ff;box-shadow:inset 0 0 0 1px #4a90c7,inset 0 2px 4px #1546781a;
  }
 }
+
+.st-dialog .st-editor .st-opt-row{grid-column:1/-1;text-align:right;margin-top:-4px}
+.st-dialog .st-editor .st-opt{display:inline-flex;align-items:center;gap:6px;min-height:24px;cursor:pointer;color:#48616b;font-size:13px;font-weight:500}
+.st-dialog .st-editor .st-opt input[type=checkbox]{margin:0;padding:0;width:15px;height:15px;accent-color:#007966;cursor:pointer}
+.st-dialog .st-editor .st-opt-row small{display:block;color:#983334}
+.st-dialog .st-header .st-author{font-size:12px;font-weight:400;color:#d3dfe1;margin-left:auto;white-space:nowrap}
+.st-dialog .st-header .st-author span{color:#90a8ad}
+.st-dialog .st-header .st-author+button{margin-left:0}
+.st-dialog .st-editor>footer{flex-wrap:wrap}
+.st-dialog .st-editor .st-privacy-text{container-type:inline-size;margin-right:auto;flex:1 1 340px;min-width:0;align-self:center;font-size:12px;line-height:1.5;letter-spacing:-.35px;color:#465d69;word-break:keep-all}
+.st-dialog .st-editor .st-privacy-text>div{font-size:clamp(10px,2.94cqi,13px)}
+.st-dialog .st-editor .st-privacy-text span{color:#994837;font-weight:400}
+.st-dialog .st-editor>footer [role=alert]{flex-basis:100%;order:-1}
+@media(max-width:600px){.st-dialog .st-header{gap:8px;padding-inline:8px;flex-wrap:wrap}.st-dialog .st-header .st-author{font-size:11px}}
+@media print{.st-privacy-text,.st-author,.st-opt-row{display:none!important}}
