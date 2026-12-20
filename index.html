@@ -17493,6 +17493,18 @@ console.info("[YBEZ BUILD] STAY-V1-20260915");
 #pcPlacePicker.green .sqgrid button{height:var(--row);border-radius:8px;letter-spacing:-.05em}
 @media print { #pcPlacePicker { display:none } }
 </style>
+<style id="panorama-style">
+/* Keep the horizon clear of the bottom bar, including the fixed 1920 desktop. */
+.home-panorama{position:absolute;top:0;left:0;width:0;aspect-ratio:4.5;overflow:hidden;pointer-events:none;user-select:none;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(transparent,black 8%,black 91%,transparent);mask-image:linear-gradient(transparent,black 8%,black 91%,transparent)}
+.home-panorama:not([data-fit]){width:0!important;top:0!important;left:0!important}
+.home-panorama[data-idle=yes][data-fit][data-painted]{opacity:1;visibility:visible;transition-delay:0s}
+.home-panorama .home-paint{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 53%;opacity:.9;filter:saturate(.84);-webkit-mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent);mask-image:linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent)}
+.home-panorama .home-kittens{position:absolute;bottom:16%;width:min(7.54%,60px);transform:translateX(-50%);line-height:0}
+.home-panorama .home-kittens::before{content:"";position:absolute;left:-8%;right:-8%;bottom:-9%;height:28%;background:radial-gradient(ellipse,#24365459,transparent 69%)}
+.home-panorama .home-kittens img{position:relative;width:100%;height:auto;opacity:0;transition:opacity .3s ease;filter:drop-shadow(0 1px 1px #3e49623b)}
+@media(prefers-reduced-motion:reduce){.home-panorama,.home-panorama .home-kittens img{transition:none}}
+@media print{.home-panorama{display:none!important}}
+</style>
 </head>
 <body>
 <!-- R10.2 20260822: deduction modal unit UX; transport proof/passenger/institution half-unit counters; gov daily remains integer -->
@@ -20599,11 +20611,13 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
 .intro .label b{font-size:clamp(18px,5.38cqw,25px)}
 .intro .blank .label b{color:var(--accent);font-size:clamp(18px,5.13cqw,24px)}
   #phone[data-picking=""] #board:has(.coast),#phone[data-picking=""] #board .intro:has(.coast){padding-bottom:0}
-  .intro .coast{--scene-gap:12px;position:relative;container:winter / size;flex:1 0 0px;min-height:0;margin:12px var(--scene-gap) var(--scene-gap);border-radius:0 0 16px 16px;overflow:hidden;pointer-events:none;user-select:none}
-  .coast .winter-map{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 44%;mask-image:linear-gradient(transparent,#000 11%);-webkit-mask-image:linear-gradient(transparent,#000 11%)}
-  /* Scale the original size once, before accounting for the new side and bottom margins. */
+  .intro .coast{position:relative;container:winter / size;flex:1 0 0px;min-height:0;width:90.77%;margin:12px auto 4.615%;overflow:hidden;pointer-events:none;user-select:none;animation:coastAppear .3s ease both}
+  .coast .winter-map{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 44%;-webkit-mask:url("./assets/panorama/brush.webp") center/100% 100% no-repeat;mask:url("./assets/panorama/brush.webp") center/100% 100% no-repeat;filter:saturate(.94)}
+  @keyframes coastAppear{from{opacity:0}to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){.intro .coast{animation:none}}
+  /* 90.77% is the same inline width as the two .spot cards. */
   .coast .winter-pair{position:absolute;transform:translate(-50%,-68%);isolation:isolate;
-    width:min(calc((100cqw + 2 * var(--scene-gap)) * .165),calc((100cqh + var(--scene-gap)) * .285),91.5px)}
+    width:min(18.1778cqw,calc((100cqh + 5.0843cqw) * .285),91.5px)}
   .winter-pair::before,.winter-pair::after{content:"";position:absolute;z-index:-1;pointer-events:none}
   .winter-pair::before{inset:-30% -33% -42%;background:radial-gradient(ellipse,#eff5ff 8%,#edf5ffb8 41%,transparent 72%)}
   .winter-pair::after{left:-3%;right:-3%;bottom:-10%;height:30%;background:radial-gradient(ellipse,#45618888,transparent 69%)}
@@ -22673,6 +22687,55 @@ function lodgingCapForDestination(dest) {
     const perNight = seoul ? 100000 : metro ? 80000 : 70000;
     return { officialName, target: target || nz(dest) || "도착지", perNight, label: seoul ? "서울" : metro ? "광역시" : "기타지역" };
 }
+
+// Desktop illustration follows the measured space between the guidance and the dock.
+// Keep this component mounted through searches to keep the pair and season stable.
+const DesktopPanorama = React.memo(function DesktopPanorama({idle}) {
+    const ref = React.useRef(null);
+    const [art] = React.useState(() => {
+        const month = Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric'}).format(Date.now()));
+        const season = ['winter','spring','summer','autumn'][Math.floor(month%12/3)];
+        const pair = 1+Math.floor(Math.random()*10);
+        return {
+            map:'./assets/panorama/'+season+'.webp',
+            cats:'./assets/'+(season==='winter'?'winter':'season')+'/pair-'+pair+'.webp',
+            field:(43+Math.random()*6)+'%'
+        };
+    });
+    React.useLayoutEffect(() => {
+        const stage=ref.current, column=stage.closest('.col-center');
+        const card=column.querySelector('.pc-choice-mascot-grid');
+        const status=column.querySelector('.status-bar');
+        const dock=column.parentElement.querySelector('.bottom-action-bar');
+        if(!card || !status || !dock) return;
+        const fit=()=>{
+            const parent=stage.offsetParent;
+            if(!parent) return;
+            const box=parent.getBoundingClientRect(), guide=card.getBoundingClientRect();
+            const bottom=dock.getBoundingClientRect().top-10;
+            const room=bottom-status.getBoundingClientRect().bottom-18;
+            const width=Math.min(guide.width, Math.floor(room*4.5));
+            if(width<390 || !guide.height || !dock.offsetHeight){
+                stage.removeAttribute('data-fit');
+                return;
+            }
+            stage.style.width=width+'px';
+            stage.style.left=(guide.left-box.left+(guide.width-width)/2)+'px';
+            stage.style.top=(bottom-box.top-width/4.5)+'px';
+            stage.setAttribute('data-fit','');
+        };
+        fit();
+        const ro=new ResizeObserver(fit);
+        for(const el of [card,status,dock,column,card.parentElement]) ro.observe(el);
+        window.addEventListener('resize',fit);
+        return ()=>{ro.disconnect();window.removeEventListener('resize',fit)};
+    },[]);
+    return React.createElement("div",{ref,className:"home-panorama","aria-hidden":true,"data-idle":idle?"yes":"no"},
+        React.createElement("img",{alt:"",className:"home-paint",src:art.map,draggable:false,
+            onLoad:e=>e.currentTarget.parentElement.setAttribute('data-painted','')}),
+        React.createElement("span",{className:"home-kittens",style:{left:art.field}},
+            React.createElement("img",{alt:"",src:art.cats,draggable:false,onLoad:e=>e.currentTarget.style.opacity="1"})));
+});
 
 const App = () => {
     var _a, _b;
@@ -38991,6 +39054,7 @@ const App = () => {
                 ? React.createElement(IntraMainFareCardC6DR, null)
                 : React.createElement(MobileResultCard, null),
             React.createElement(MobileInlineRoute4I, null),
+            desktopFarePanel && dockDesktopMenu && React.createElement(DesktopPanorama, {idle: !result && (!nz(origin) || !nz(dest)) && calcSt !== "error_no_route" && calcSt !== "error_scope"}),
             !mobilePagerEnabledM6A2 && React.createElement(MobileHomeBottomNavW3, null)),
         dockDesktopMenu && desktopMenu,
         React.createElement("div", { className: `col-right ${endpointIntraMode ? "ybez-intra-right-active" : ""}`.trim() },
