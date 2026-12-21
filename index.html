@@ -20687,7 +20687,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
   .controls button[aria-pressed=true]{background:var(--blue);color:white;box-shadow:0 1px 4px #17368320}
   .controls button:disabled{opacity:.6}
   @container phone (max-width:365px){.controls button{font-size:13px;padding-inline:8px}}
-  @container phone (max-height:510px){.cash small{display:inline;margin-right:6px}.cash div strong,.cash div:last-child strong{display:inline;font-size:min(5.7cqw,24px)}}
+  @container phone (max-height:510px){.cash:where(:not([data-trip-input] *)) small{display:inline;margin-right:6px}.cash:where(:not([data-trip-input] *)) div strong,.cash:where(:not([data-trip-input] *)) div:last-child strong{display:inline;font-size:min(5.7cqw,24px)}}
   .heading,.slot,.nextstop,.entry,.bottom .more,.alt,.aLine,.num,.rowhead{display:flex;align-items:center}
   .icon,.circle{display:grid;place-items:center;flex:none}
   .route{--axis:var(--ax);--pad:calc(var(--axis) + 32px)}
@@ -20949,14 +20949,14 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
   #phone:has(.regionPad) .status{font-size:11px;padding:3px 10px;margin-block:1px}
   #phone:has(.regionPad) #board{min-height:97px}
   .regionPad{min-height:0;flex-shrink:1}
-  .duo:has(.editing) .pick{padding-block:3px;flex-direction:row;align-items:center;min-height:42px}
-  .duo:has(.editing) .pick small{white-space:nowrap}
-  .duo:has(.editing) .pick b{font-size:16px}
-  .intro .spot.editing,.route .spot.editing,.pick.editing{min-height:42px;padding-block:3px}
-  .editing .label{flex-direction:row;align-items:center;gap:8px}
-  .editing .label small{white-space:nowrap}
-  .editing .label input{font-size:17px}
-  .editing :is(.stop-icon,.portrait,.lens){max-width:34px;max-height:34px}
+  .duo:where(:not([data-trip-input] *)):has(.editing) .pick{padding-block:3px;flex-direction:row;align-items:center;min-height:42px}
+  .duo:where(:not([data-trip-input] *)):has(.editing) .pick small{white-space:nowrap}
+  .duo:where(:not([data-trip-input] *)):has(.editing) .pick b{font-size:16px}
+  .intro .spot.editing:where(:not([data-trip-input] *)),.route .spot.editing:where(:not([data-trip-input] *)),.pick.editing:where(:not([data-trip-input] *)){min-height:42px;padding-block:3px}
+  .editing:where(:not([data-trip-input] *)) .label{flex-direction:row;align-items:center;gap:8px}
+  .editing:where(:not([data-trip-input] *)) .label small{white-space:nowrap}
+  .editing:where(:not([data-trip-input] *)) .label input{font-size:17px}
+  .editing:where(:not([data-trip-input] *)) :is(.stop-icon,.portrait,.lens){max-width:34px;max-height:34px}
 }
 /* Reserve the same heading footprint across route and input states. The inner
    .cash keeps the existing short-screen sizing and label layout. */
@@ -21001,7 +21001,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
 @container phone (max-height:760px){.intra .local{gap:4px;padding-block:20px 12px}.intra .local .portrait{width:min(54cqw,30cqh,max(100px,calc(100cqh - 85cqw - 230px)));height:auto;aspect-ratio:1;margin:4px 0 12px}}
 @container phone (max-height:610px){.intra .local{padding:14px 0 2px;gap:1px}.intra .local .portrait{width:clamp(60px,calc(100cqh - 464px),146px);margin:2px 0 6px}.intra .local b{font-size:18px}.intra .local strong{font-size:25px}}
 #phone:has(.regionPad) .intro{padding-bottom:18px}
-@container phone (max-height:480px){#phone:has(.regionPad) #hero .cash,#phone:has(.regionPad) #hero .welcome{height:31px}#board .intro .spot{height:60px}#board .intro{--av:38px}#board .spot .label em{display:none}}
+@container phone (max-height:480px){#phone:has(.regionPad) #hero .cash,#phone:has(.regionPad) #hero .welcome{height:31px}#board:where(:not([data-trip-input] *)) .intro .spot{height:60px}#board:where(:not([data-trip-input] *)) .intro{--av:38px}#board:where(:not([data-trip-input] *)) .spot .label em{display:none}}
 @container phone (max-height:440px){
   #phone:has(.regionPad) #hero .welcome:empty{display:none}
   #phone:has(.regionPad) #board .intro .spot.editing{height:44px;padding-block:2px}
@@ -21023,21 +21023,36 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
   .intro.route .timeline{transition:opacity .18s ease}
 }
 /* Keep the fare visible while leaving full tap rows below the destination. */
-#phone:has(#hero :is(.cash,.welcome:not(:empty))) .padHits :is(button,span){min-height:clamp(36px,5.5cqh,54px)}
+#phone:where(:not([data-trip-input])):has(#hero :is(.cash,.welcome:not(:empty))) .padHits :is(button,span){min-height:clamp(36px,5.5cqh,54px)}
 @container phone (max-height:700px){
-  #phone:not([data-picking=""]) #hero :is(.cash,.welcome:not(:empty)){height:40px;align-items:center}
-  #phone:not([data-picking=""]) .cash small{display:inline;margin-right:4px;font-size:12px}
-  #phone:not([data-picking=""]) .cash div strong{display:inline;font-size:min(5.4cqw,23px)}
+  #phone:where(:not([data-trip-input])):not([data-picking=""]) #hero :is(.cash,.welcome:not(:empty)){height:40px;align-items:center}
+  #phone:where(:not([data-trip-input])):not([data-picking=""]) .cash small{display:inline;margin-right:4px;font-size:12px}
+  #phone:where(:not([data-trip-input])):not([data-picking=""]) .cash div strong{display:inline;font-size:min(5.4cqw,23px)}
 }
 @container phone (max-height:610px){
-  #phone:not([data-picking=""]) #hero :is(.cash,.welcome:not(:empty)){height:28px;padding-bottom:0}
-  #phone:not([data-picking=""]) .intro:is(.route,.intra) .between{padding-block:4px}
-  #phone:has(#hero :is(.cash,.welcome:not(:empty))) .padHits :is(button,span){min-height:32px;padding-block:4px;font-size:15px}
+  #phone:where(:not([data-trip-input])):not([data-picking=""]) #hero :is(.cash,.welcome:not(:empty)){height:28px;padding-bottom:0}
+  #phone:where(:not([data-trip-input])):not([data-picking=""]) .intro:is(.route,.intra) .between{padding-block:4px}
+  #phone:where(:not([data-trip-input])):has(#hero :is(.cash,.welcome:not(:empty))) .padHits :is(button,span){min-height:32px;padding-block:4px;font-size:15px}
 }
 @container phone (max-height:440px){
-  #phone:not([data-picking=""]) #board .intro .spot{height:44px;padding-block:2px}
-  #phone:not([data-picking=""]) #board .intro .spot :is(.portrait,.stop-icon,.lens){width:34px;height:34px}
+  #phone:where(:not([data-trip-input])):not([data-picking=""]) #board .intro .spot{height:44px;padding-block:2px}
+  #phone:where(:not([data-trip-input])):not([data-picking=""]) #board .intro .spot :is(.portrait,.stop-icon,.lens){width:34px;height:34px}
 }
+/* Native trip search. Keep the two endpoints in flow and scroll only excess matches. */
+#phone[data-trip-input] #board{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+#phone[data-trip-input] #board .intro{min-height:0;padding-bottom:0;animation:none}
+#phone[data-trip-input] #board .intro > .finish ~ *,
+#phone[data-trip-input] #board > :is(.nothing,.content){display:none}
+#phone[data-trip-input] #board > .duo{padding-bottom:0}
+#phone[data-trip-input] #board > .matchDock{order:2;width:90.77%;height:auto;margin:12px auto 0}
+#phone[data-trip-input] .matchDock[data-meter]::after{right:-7px}
+#phone[data-trip-input] #board .padHits{position:relative;inset:auto;grid-auto-rows:48px;gap:5px;
+  padding:0 0 4px;scroll-padding-top:0;border-radius:10px;background:transparent;box-shadow:none;
+  touch-action:pan-y;animation:none}
+#phone[data-trip-input] #board .padHits :is(button,span){height:48px;min-height:48px;
+  padding:0;font-size:clamp(13px,3.94cqw,16px);touch-action:pan-y}
+#phone[data-trip-input] #board .padHits button:not(.chosen){box-shadow:inset 0 0 0 1px #d5e1f3,0 2px #d5e1f3}
+#phone[data-trip-input] #board .padHits small{font-size:clamp(10px,2.94cqw,12px)}
   `;
   function comparePlaces(a,b) {
     const root = n => n.name.replace(/\([^)]*\)$/, "");
@@ -21052,7 +21067,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
       loading:large?"eager":"lazy",src:entry.url,onError:()=>setFailed(entry.url)});
   }
   const Editing=React.createContext(null);
-  // The field stays in its card. Search mounts the candidates and keypad at the viewport bottom.
+  // Native trip matches follow both cards. The keypad and other choosers keep their own dock.
   function PlaceCard({children,name,...props}) {
     const editor=React.useContext(Editing);
     if(!editor||editor.side!==props["data-side"])return h("button",props,children);
@@ -21233,7 +21248,15 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
     const field=useRef(null),grid=useRef(null),strip=useRef(null),ime=useRef(false);
     const input=base+composeKeys(presses.map(k=>k.value).join(""),presses[0]?.device||"cj");
     const query=input.trim();
-    const matches=useMemo(()=>placeMatches(options,query),[options,query]);
+    const nativeTrip=direct&&!pcPicker&&phone.id==="phone";
+    const drill=nativeTrip&&!!sub&&!query;
+    const showHits=!!query||drill;
+    const matches=useMemo(()=>drill?children.get(sub):placeMatches(options,query),[options,query,drill,children,sub]);
+    React.useLayoutEffect(()=>{
+      if(!nativeTrip)return;
+      phone.setAttribute("data-trip-input","");
+      return ()=>phone.removeAttribute("data-trip-input");
+    },[phone,nativeTrip]);
     const title=side==="origin"?"출발지":"도착지";
     const instruction=direct&&!query?"출발지와 도착지를 입력하세요.":sub||query?"지역을 선택하세요.":area?"시·군을 선택하세요.":"시·도를 선택하세요.";
     const names=sub?children.get(sub):area?areas.get(area):provinces.filter(k=>areas.has(k));
@@ -21248,9 +21271,10 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
     React.useLayoutEffect(()=>{
       const list=strip.current;
       if(!list)return;
-      const board=phone.querySelector(".pickRoom,#board"),end=board.querySelector('[data-side="destination"]');
+      const board=phone.querySelector(nativeTrip?"#board":".pickRoom,#board"),end=board.querySelector('[data-side="destination"]');
       const row=list.firstElementChild;
       const dock=list.parentElement;
+      const zone=nativeTrip&&phone.querySelector("#hero .fareZone");
       function meter(){
         const h=list.clientHeight, range=list.scrollHeight-h;
         if(range<=1 || h<20){delete dock.dataset.meter;return;}
@@ -21263,25 +21287,44 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
       list.addEventListener("scroll",meter,{passive:true});
       function fit(){
         const edge=end?.getBoundingClientRect().bottom??field.current.getBoundingClientRect().bottom;
-        const space=board.getBoundingClientRect().bottom-edge;
+        let space=board.getBoundingClientRect().bottom-(nativeTrip
+          ?dock.getBoundingClientRect().top+board.scrollTop:edge);
         const style=getComputedStyle(list),gap=parseFloat(style.rowGap);
         const inset=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
         const pitch=row.getBoundingClientRect().height+gap;
         if(!pitch)return;
+        // Reclaim only blank space below the fare before scrolling an endpoint off screen.
+        if(zone){
+          const b=board.getBoundingClientRect(),z=zone.getBoundingClientRect();
+          const labels=zone.closest('.initial')?zone.querySelectorAll('.cash small'):[];
+          const min=labels.length?Math.max(...Array.from(labels,n=>n.getBoundingClientRect().bottom))-z.top+4:
+            zone.querySelector(".cash,.welcome").getBoundingClientRect().height;
+          const needed=dock.getBoundingClientRect().top+board.scrollTop-b.top+pitch-gap+inset;
+          const limit=Math.max(min,b.bottom-z.top-needed);
+          zone.style.maxHeight=limit+"px";
+          space=board.getBoundingClientRect().bottom-dock.getBoundingClientRect().top-board.scrollTop;
+        }
         const capacity=Math.floor((space-inset+gap+.01)/pitch);
         const visible=Math.max(1,Math.min(3,Math.ceil(list.childElementCount/5),capacity));
-        list.style.setProperty("--room",(inset+visible*pitch-gap)+"px");
+        const room=inset+visible*pitch-gap;
+        list.style.setProperty("--room",room+"px");
+        // If even one row won't fit, expose it with the smallest possible board scroll.
+        if(nativeTrip){
+          const inputTop=field.current.getBoundingClientRect().top-board.getBoundingClientRect().top+board.scrollTop;
+          board.scrollTop=Math.max(0,Math.min(Math.floor(inputTop-3),Math.ceil(room-space)));
+        }
         const active=Math.floor(highlight/5),first=Math.round(list.scrollTop/pitch);
-        if(!highlight)list.scrollTop=0;
+        if(!highlight){if(!nativeTrip)list.scrollTop=0;}
         else if(active<first)list.scrollTop=active*pitch;
         else if(active>=first+visible)list.scrollTop=(active+1-visible)*pitch;
         meter();
       }
+      if(nativeTrip&&!highlight)list.scrollTop=0;
       fit();
       const observer=new ResizeObserver(fit);
       for(const node of [board,end,row,board.querySelector(".between")])if(node)observer.observe(node);
-      return ()=>{observer.disconnect();list.removeEventListener("scroll",meter);};
-    },[query,matches.length,highlight,phone]);
+      return ()=>{observer.disconnect();if(zone)zone.style.removeProperty("max-height");list.removeEventListener("scroll",meter);};
+    },[query,matches.length,highlight,phone,nativeTrip,drill]);
     function change(value){
       setBase(value);setPresses([]);setUpper(false);setHighlight(0);
     }
@@ -21299,9 +21342,11 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
     }
     function select(name,typed=false){
       if(!options.includes(name))return;
-      if((!sub||typed)&&children.has(name)&&(!typed||groups[name])){
+      if(!drill&&(!sub||typed)&&children.has(name)&&(!typed||groups[name])){
+        if(nativeTrip){change("");setArea("전남광주");setSub(name);focus();return;}
         stage("전남광주",name);return;
       }
+      if(nativeTrip)field.current?.blur();
       choose(side,name);
     }
     function navigate(name){
@@ -21360,6 +21405,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
       }
     }
     function nativeInput(e){
+      if(nativeTrip&&sub)setSub("");
       change(e.currentTarget.value);
       if(!direct&&e.currentTarget.value)setDirect(true);
     }
@@ -21390,22 +21436,22 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
       h("label",{className:"label"},h("small",null,title),
         h("input",{ref:field,id:"query",value:input,"aria-label":title+" 검색",placeholder:pcPicker?(name||"지역명 또는 초성 입력"):"출발지와 도착지를 입력하세요.",
           inputMode:pcPicker?"none":"text",onFocus:pcPicker?undefined:()=>setDirect(true),autoComplete:"off",spellCheck:false,enterKeyHint:"search",role:"combobox",
-          "aria-autocomplete":"list","aria-controls":query?"place-matches":undefined,"aria-expanded":!!query,
-          "aria-activedescendant":query&&matches[highlight]?"hit-"+highlight:undefined,
+          "aria-autocomplete":"list","aria-controls":showHits?"place-matches":undefined,"aria-expanded":showHits,
+          "aria-activedescendant":showHits&&matches[highlight]?"hit-"+highlight:undefined,
           onCompositionStart:()=>{ime.current=true},onCompositionEnd:()=>{ime.current=false},
           onKeyDown,onChange:nativeInput,onClick:activate,onSelect:e=>{
             if(presses.length&&e.target.selectionStart!==input.length)change(input);
           }})),
       h("button",{type:"button",className:"lens","aria-label":input?"입력 지우기":direct?"닫기":title+" 검색",
-        onMouseDown:keepFocus,onClick:input?()=>{change("");focus()}:direct?close:activate},icon(input||direct?"close":"search")),
+        onPointerDown:nativeTrip?keepFocus:undefined,onMouseDown:keepFocus,onClick:input?()=>{change("");focus()}:direct?close:activate},icon(input||direct?"close":"search")),
       ReactDOM.createPortal(h(React.Fragment,null,
-      query?h("div",{className:"matchDock"},h("div",{className:"padHits",id:"place-matches",ref:strip,role:"listbox","aria-label":"검색 결과",onMouseDown:keepFocus},
+      showHits?h("div",{className:"matchDock"},h("div",{className:"padHits",id:"place-matches",ref:strip,role:"listbox","aria-label":"검색 결과",onPointerDown:nativeTrip?e=>e.preventDefault():undefined,onMouseDown:keepFocus},
         matches.length?matches.map((place,i)=>h("button",{type:"button",key:place,id:"hit-"+i,role:"option",tabIndex:-1,
           "aria-selected":highlight===i,"data-place":place,className:highlight===i?"chosen":"",
           "aria-label":place,onClick:()=>select(place,true)},
           h("b",null,place.split("(")[0].trimEnd()),place.includes("(")?h("small",null,place.slice(place.indexOf("("))):null)):
         h("span",{role:"status"},"검색 결과가 없어요"))):null,
-      pad),phone));
+      pad),nativeTrip?phone.querySelector("#board"):phone));
   }
 
   // These lookups select artwork only. Never substitute a parent in the route or in a search result.
