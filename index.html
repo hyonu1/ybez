@@ -21095,7 +21095,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit;border:none;backg
     const month = Number(new Intl.DateTimeFormat("en-US", {timeZone:"Asia/Seoul",month:"numeric"}).format(now));
     const season = ["winter","spring","summer","autumn"][Math.floor((month % 12) / 3)];
     const region = random() < 0.5 ? "west" : "east";
-    const pair = 1 + Math.floor(random() * 10);
+    const pair = 1 + Math.floor(random() * 15);
     return {
       map: season === "winter" && region === "west"
         ? "./assets/winter/coast.webp"
@@ -22741,7 +22741,7 @@ const DesktopPanorama = React.memo(function DesktopPanorama({idle}) {
     const [art] = React.useState(() => {
         const month = Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric'}).format(Date.now()));
         const season = ['winter','spring','summer','autumn'][Math.floor(month%12/3)];
-        const pair = 1+Math.floor(Math.random()*10);
+        const pair = 1+Math.floor(Math.random()*15);
         return {
             map:'./assets/panorama/'+season+'.webp',
             cats:'./assets/'+(season==='winter'?'winter':'season')+'/pair-'+pair+'.webp',
