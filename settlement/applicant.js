@@ -141,7 +141,7 @@ export function useApplicantSync(change){
         error&&h("small",{role:"alert"},error));
 }
 export function Author(){
-    return h("small",{className:"st-author"},"전현우 ",h("span",null,"|")," 우수영초등학교");
+    return h("small",{className:"st-author"},"I'm 현우 ",h("span",null,"|")," 우수영초등학교");
 }
 
 // Only the display flag is shared across tabs. Never put applicant data in a cookie.
