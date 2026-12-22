@@ -1,6 +1,6 @@
 {
-  "version": "YBEZ_mascot_map_f5k_20260825_patch4f_v1",
-  "updated_at": "2026-08-25 18:51:00",
+  "version": "YBEZ_mascot_map_f5k_20260825_patch4f_v1_jb14_20261222",
+  "updated_at": "2026-12-22 17:10:14",
   "default_format": "webp",
   "image_standard": {
     "ratio": "1:1",
@@ -928,6 +928,160 @@
         "nationwide_mascot",
         "stage2_ready"
       ]
+    },
+    "jb_ik_gunsan": {
+      "label_ko": "군산",
+      "mascot_id": "jb_ik_gunsan",
+      "image": "assets/mascots/jb_ik_gunsan.webp",
+      "alt": "군산시 마스코트",
+      "concept": "전북 군산시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_ik_iksan": {
+      "label_ko": "익산",
+      "mascot_id": "jb_ik_iksan",
+      "image": "assets/mascots/jb_ik_iksan.webp",
+      "alt": "익산시 마스코트",
+      "concept": "전북 익산시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_jb_buan": {
+      "label_ko": "부안",
+      "mascot_id": "jb_jb_buan",
+      "image": "assets/mascots/jb_jb_buan.webp",
+      "alt": "부안군 마스코트",
+      "concept": "전북 부안군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_jb_gochang": {
+      "label_ko": "고창",
+      "mascot_id": "jb_jb_gochang",
+      "image": "assets/mascots/jb_jb_gochang.webp",
+      "alt": "고창군 마스코트",
+      "concept": "전북 고창군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_jb_jeongeup": {
+      "label_ko": "정읍",
+      "mascot_id": "jb_jb_jeongeup",
+      "image": "assets/mascots/jb_jb_jeongeup.webp",
+      "alt": "정읍시 마스코트",
+      "concept": "전북 정읍시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_jw_gimje": {
+      "label_ko": "김제",
+      "mascot_id": "jb_jw_gimje",
+      "image": "assets/mascots/jb_jw_gimje.webp",
+      "alt": "김제시 마스코트",
+      "concept": "전북 김제시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_jw_jeonju": {
+      "label_ko": "전주",
+      "mascot_id": "jb_jw_jeonju",
+      "image": "assets/mascots/jb_jw_jeonju.webp",
+      "alt": "전주시 마스코트",
+      "concept": "전북 전주시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_jw_wanju": {
+      "label_ko": "완주",
+      "mascot_id": "jb_jw_wanju",
+      "image": "assets/mascots/jb_jw_wanju.webp",
+      "alt": "완주군 마스코트",
+      "concept": "전북 완주군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_mj_jangsu": {
+      "label_ko": "장수",
+      "mascot_id": "jb_mj_jangsu",
+      "image": "assets/mascots/jb_mj_jangsu.webp",
+      "alt": "장수군 마스코트",
+      "concept": "전북 장수군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_mj_jinan": {
+      "label_ko": "진안",
+      "mascot_id": "jb_mj_jinan",
+      "image": "assets/mascots/jb_mj_jinan.webp",
+      "alt": "진안군 마스코트",
+      "concept": "전북 진안군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_mj_muju": {
+      "label_ko": "무주",
+      "mascot_id": "jb_mj_muju",
+      "image": "assets/mascots/jb_mj_muju.webp",
+      "alt": "무주군 마스코트",
+      "concept": "전북 무주군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_nw_imsil": {
+      "label_ko": "임실",
+      "mascot_id": "jb_nw_imsil",
+      "image": "assets/mascots/jb_nw_imsil.webp",
+      "alt": "임실군 마스코트",
+      "concept": "전북 임실군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_nw_namwon": {
+      "label_ko": "남원",
+      "mascot_id": "jb_nw_namwon",
+      "image": "assets/mascots/jb_nw_namwon.webp",
+      "alt": "남원시 마스코트",
+      "concept": "전북 남원시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
+    },
+    "jb_nw_sunchang": {
+      "label_ko": "순창",
+      "mascot_id": "jb_nw_sunchang",
+      "image": "assets/mascots/jb_nw_sunchang.webp",
+      "alt": "순창군 마스코트",
+      "concept": "전북 순창군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "jeonbuk"
+      ]
     }
   },
   "by_region_name": {
@@ -1054,7 +1208,35 @@
     "삼향": "jg_mu",
     "제주": "kr_jeju",
     "제주도": "kr_jeju",
-    "제주특별자치도": "kr_jeju"
+    "제주특별자치도": "kr_jeju",
+    "군산": "jb_ik_gunsan",
+    "군산시": "jb_ik_gunsan",
+    "익산": "jb_ik_iksan",
+    "익산시": "jb_ik_iksan",
+    "부안": "jb_jb_buan",
+    "부안군": "jb_jb_buan",
+    "고창": "jb_jb_gochang",
+    "고창군": "jb_jb_gochang",
+    "정읍": "jb_jb_jeongeup",
+    "정읍시": "jb_jb_jeongeup",
+    "김제": "jb_jw_gimje",
+    "김제시": "jb_jw_gimje",
+    "전주": "jb_jw_jeonju",
+    "전주시": "jb_jw_jeonju",
+    "완주": "jb_jw_wanju",
+    "완주군": "jb_jw_wanju",
+    "장수": "jb_mj_jangsu",
+    "장수군": "jb_mj_jangsu",
+    "진안": "jb_mj_jinan",
+    "진안군": "jb_mj_jinan",
+    "무주": "jb_mj_muju",
+    "무주군": "jb_mj_muju",
+    "임실": "jb_nw_imsil",
+    "임실군": "jb_nw_imsil",
+    "남원": "jb_nw_namwon",
+    "남원시": "jb_nw_namwon",
+    "순창": "jb_nw_sunchang",
+    "순창군": "jb_nw_sunchang"
   },
   "popup": {
     "columns": {
