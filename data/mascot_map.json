@@ -1,6 +1,6 @@
 {
-  "version": "YBEZ_mascot_map_f5k_20260825_patch4f_v1_jb14_20261222_gn8_20261224",
-  "updated_at": "2026-12-24 11:02:28",
+  "version": "YBEZ_mascot_map_f5k_20260825_patch4f_v1_jb14_20261222_gn18_20261224",
+  "updated_at": "2026-12-24 16:35:57",
   "default_format": "webp",
   "image_standard": {
     "ratio": "1:1",
@@ -1170,6 +1170,116 @@
       "tags": [
         "gyeongnam"
       ]
+    },
+    "gn_uiryeong": {
+      "label_ko": "의령",
+      "mascot_id": "gn_uiryeong",
+      "image": "assets/mascots/gn_uiryeong.webp",
+      "alt": "의령군 마스코트",
+      "concept": "경남 의령군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_haman": {
+      "label_ko": "함안",
+      "mascot_id": "gn_haman",
+      "image": "assets/mascots/gn_haman.webp",
+      "alt": "함안군 마스코트",
+      "concept": "경남 함안군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_changnyeong": {
+      "label_ko": "창녕",
+      "mascot_id": "gn_changnyeong",
+      "image": "assets/mascots/gn_changnyeong.webp",
+      "alt": "창녕군 마스코트",
+      "concept": "경남 창녕군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_goseong": {
+      "label_ko": "고성",
+      "mascot_id": "gn_goseong",
+      "image": "assets/mascots/gn_goseong.webp",
+      "alt": "고성군 마스코트",
+      "concept": "경남 고성군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_namhae": {
+      "label_ko": "남해",
+      "mascot_id": "gn_namhae",
+      "image": "assets/mascots/gn_namhae.webp",
+      "alt": "남해군 마스코트",
+      "concept": "경남 남해군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_hadong": {
+      "label_ko": "하동",
+      "mascot_id": "gn_hadong",
+      "image": "assets/mascots/gn_hadong.webp",
+      "alt": "하동군 마스코트",
+      "concept": "경남 하동군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_sancheong": {
+      "label_ko": "산청",
+      "mascot_id": "gn_sancheong",
+      "image": "assets/mascots/gn_sancheong.webp",
+      "alt": "산청군 마스코트",
+      "concept": "경남 산청군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_hamyang": {
+      "label_ko": "함양",
+      "mascot_id": "gn_hamyang",
+      "image": "assets/mascots/gn_hamyang.webp",
+      "alt": "함양군 마스코트",
+      "concept": "경남 함양군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_geochang": {
+      "label_ko": "거창",
+      "mascot_id": "gn_geochang",
+      "image": "assets/mascots/gn_geochang.webp",
+      "alt": "거창군 마스코트",
+      "concept": "경남 거창군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_hapcheon": {
+      "label_ko": "합천",
+      "mascot_id": "gn_hapcheon",
+      "image": "assets/mascots/gn_hapcheon.webp",
+      "alt": "합천군 마스코트",
+      "concept": "경남 합천군 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
     }
   },
   "by_region_name": {
@@ -1340,7 +1450,53 @@
     "거제": "gn_geoje",
     "거제시": "gn_geoje",
     "양산": "gn_yangsan",
-    "양산시": "gn_yangsan"
+    "양산시": "gn_yangsan",
+    "의령": "gn_uiryeong",
+    "의령군": "gn_uiryeong",
+    "함안": "gn_haman",
+    "함안군": "gn_haman",
+    "창녕": "gn_changnyeong",
+    "창녕군": "gn_changnyeong",
+    "고성(경남)": "gn_goseong",
+    "고성군(경남)": "gn_goseong",
+    "경남 고성": "gn_goseong",
+    "경남 고성군": "gn_goseong",
+    "경상남도 고성군": "gn_goseong",
+    "남해": "gn_namhae",
+    "남해군": "gn_namhae",
+    "하동": "gn_hadong",
+    "하동군": "gn_hadong",
+    "산청": "gn_sancheong",
+    "산청군": "gn_sancheong",
+    "함양": "gn_hamyang",
+    "함양군": "gn_hamyang",
+    "거창": "gn_geochang",
+    "거창군": "gn_geochang",
+    "합천": "gn_hapcheon",
+    "합천군": "gn_hapcheon",
+    "마산": "gn_changwon",
+    "마산시": "gn_changwon",
+    "마산합포구": "gn_changwon",
+    "마산회원구": "gn_changwon",
+    "R234": "gn_changwon",
+    "R235": "gn_changwon",
+    "R236": "gn_jinju",
+    "R237": "gn_sacheon",
+    "R239": "gn_hamyang",
+    "R240": "gn_geochang",
+    "R241": "gn_hapcheon",
+    "R242": "gn_gimhae",
+    "R243": "gn_yangsan",
+    "R244": "gn_miryang",
+    "R245": "gn_tongyeong",
+    "R246": "gn_geoje",
+    "R247": "gn_goseong",
+    "R249": "gn_haman",
+    "R250": "gn_uiryeong",
+    "R251": "gn_changnyeong",
+    "R252": "gn_namhae",
+    "R253": "gn_hadong",
+    "R254": "gn_sancheong"
   },
   "popup": {
     "columns": {
