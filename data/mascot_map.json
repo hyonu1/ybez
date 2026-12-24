@@ -1,6 +1,6 @@
 {
-  "version": "YBEZ_mascot_map_f5k_20260825_patch4f_v1_jb14_20261222",
-  "updated_at": "2026-12-22 17:10:14",
+  "version": "YBEZ_mascot_map_f5k_20260825_patch4f_v1_jb14_20261222_gn8_20261224",
+  "updated_at": "2026-12-24 11:02:28",
   "default_format": "webp",
   "image_standard": {
     "ratio": "1:1",
@@ -1082,6 +1082,94 @@
       "tags": [
         "jeonbuk"
       ]
+    },
+    "gn_changwon": {
+      "label_ko": "창원",
+      "mascot_id": "gn_changwon",
+      "image": "assets/mascots/gn_changwon.webp",
+      "alt": "창원시 마스코트",
+      "concept": "경남 창원시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_jinju": {
+      "label_ko": "진주",
+      "mascot_id": "gn_jinju",
+      "image": "assets/mascots/gn_jinju.webp",
+      "alt": "진주시 마스코트",
+      "concept": "경남 진주시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_tongyeong": {
+      "label_ko": "통영",
+      "mascot_id": "gn_tongyeong",
+      "image": "assets/mascots/gn_tongyeong.webp",
+      "alt": "통영시 마스코트",
+      "concept": "경남 통영시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_sacheon": {
+      "label_ko": "사천",
+      "mascot_id": "gn_sacheon",
+      "image": "assets/mascots/gn_sacheon.webp",
+      "alt": "사천시 마스코트",
+      "concept": "경남 사천시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_gimhae": {
+      "label_ko": "김해",
+      "mascot_id": "gn_gimhae",
+      "image": "assets/mascots/gn_gimhae.webp",
+      "alt": "김해시 마스코트",
+      "concept": "경남 김해시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_miryang": {
+      "label_ko": "밀양",
+      "mascot_id": "gn_miryang",
+      "image": "assets/mascots/gn_miryang.webp",
+      "alt": "밀양시 마스코트",
+      "concept": "경남 밀양시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_geoje": {
+      "label_ko": "거제",
+      "mascot_id": "gn_geoje",
+      "image": "assets/mascots/gn_geoje.webp",
+      "alt": "거제시 마스코트",
+      "concept": "경남 거제시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
+    },
+    "gn_yangsan": {
+      "label_ko": "양산",
+      "mascot_id": "gn_yangsan",
+      "image": "assets/mascots/gn_yangsan.webp",
+      "alt": "양산시 마스코트",
+      "concept": "경남 양산시 지역 마스코트",
+      "status": "ready",
+      "tags": [
+        "gyeongnam"
+      ]
     }
   },
   "by_region_name": {
@@ -1236,7 +1324,23 @@
     "남원": "jb_nw_namwon",
     "남원시": "jb_nw_namwon",
     "순창": "jb_nw_sunchang",
-    "순창군": "jb_nw_sunchang"
+    "순창군": "jb_nw_sunchang",
+    "창원": "gn_changwon",
+    "창원시": "gn_changwon",
+    "진주": "gn_jinju",
+    "진주시": "gn_jinju",
+    "통영": "gn_tongyeong",
+    "통영시": "gn_tongyeong",
+    "사천": "gn_sacheon",
+    "사천시": "gn_sacheon",
+    "김해": "gn_gimhae",
+    "김해시": "gn_gimhae",
+    "밀양": "gn_miryang",
+    "밀양시": "gn_miryang",
+    "거제": "gn_geoje",
+    "거제시": "gn_geoje",
+    "양산": "gn_yangsan",
+    "양산시": "gn_yangsan"
   },
   "popup": {
     "columns": {
